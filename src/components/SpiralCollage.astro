@@ -1,0 +1,179 @@
+---
+/**
+ * Four albums laid out as a Fibonacci square tiling — the classic construction
+ * behind the golden spiral.
+ *
+ * The frame is 13 × 8 (ratio 1.625, within 0.5% of φ) and is subdivided into
+ * squares of side 8, 5 and 3, spiralling inward, with the final 2 × 3 remainder
+ * closing the figure so there is no hole:
+ *
+ *     ┌───────────────┬─────────┐
+ *     │               │         │
+ *     │       8       │    5    │
+ *     │      (a)      │   (b)   │
+ *     │               ├───┬─────┤
+ *     │               │ 2 │  3  │
+ *     └───────────────┴───┴─────┘
+ *
+ * Everything is static: Astro resolves the covers and emits plain CSS grid
+ * placement at build time, so there is no layout scripting at all.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+export interface CollageAlbum {
+  title: string;
+  href: string;
+  count: number;
+  cover?: ImageMetadata;
+}
+
+interface Props {
+  albums: CollageAlbum[];
+}
+
+const { albums } = Astro.props;
+
+/** Subfigure labels, as a multi-panel figure is keyed in a paper. */
+const KEYS = ["a", "b", "c", "d"];
+
+const tiles = albums.slice(0, 4);
+/** The spiral tiling is only defined for four panels; fall back to a row. */
+const isSpiral = tiles.length === 4;
+
+/*
+ * Covers are requested by width only, so the `width`/`height` attributes
+ * describe the file that is actually served. Unlike a plate, a tile still crops
+ * its cover to the square: that is the figure's geometry — a Fibonacci
+ * subdivision is squares — not a judgement about the photograph, and the CSS
+ * below enforces it with `object-fit: cover`.
+ */
+---
+
+<div class:list={["collage", { "collage--spiral": isSpiral }]}>
+  {
+    tiles.map((album, i) => (
+      <a href={album.href} class="collage__tile plain" aria-label={`${album.title} — ${album.count} plates`}>
+        {
+          album.cover ? (
+            <Image
+              src={album.cover}
+              alt={album.title}
+              width={Math.min(album.cover.width, 900)}
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <span class="collage__placeholder">[ {album.title} ]</span>
+          )
+        }
+        <span class="collage__key">({KEYS[i]})</span>
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .collage {
+    display: grid;
+    gap: 3px;
+    margin-bottom: 0.6rem;
+  }
+
+  /* Fibonacci subdivision: squares of 8, 5 and 3 plus a 2x3 remainder. */
+  .collage--spiral {
+    grid-template-columns: repeat(13, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    aspect-ratio: 13 / 8;
+  }
+
+  .collage--spiral .collage__tile:nth-child(1) {
+    grid-column: 1 / 9;
+    grid-row: 1 / 9;
+  }
+
+  .collage--spiral .collage__tile:nth-child(2) {
+    grid-column: 9 / 14;
+    grid-row: 1 / 6;
+  }
+
+  .collage--spiral .collage__tile:nth-child(3) {
+    grid-column: 11 / 14;
+    grid-row: 6 / 9;
+  }
+
+  .collage--spiral .collage__tile:nth-child(4) {
+    grid-column: 9 / 11;
+    grid-row: 6 / 9;
+  }
+
+  /* Fewer or more than four: an even row of squares. */
+  .collage:not(.collage--spiral) {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+
+  .collage:not(.collage--spiral) .collage__tile {
+    aspect-ratio: 1;
+  }
+
+  .collage__tile {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: var(--paper-shade);
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+  }
+
+  .collage__tile :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .collage__placeholder {
+    padding: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: var(--ink-mute);
+    text-align: center;
+  }
+
+  /* Panel key, set as a figure label would be. */
+  .collage__key {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 0.1rem 0.4rem;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+
+  .collage__tile:hover {
+    border-color: var(--rule-strong);
+  }
+
+  @media (max-width: 560px) {
+    /* The spiral collapses below phone width; two even columns read better. */
+    .collage--spiral {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      aspect-ratio: auto;
+    }
+
+    .collage--spiral .collage__tile:nth-child(1),
+    .collage--spiral .collage__tile:nth-child(2),
+    .collage--spiral .collage__tile:nth-child(3),
+    .collage--spiral .collage__tile:nth-child(4) {
+      grid-column: auto;
+      grid-row: auto;
+      aspect-ratio: 1;
+    }
+  }
+</style>

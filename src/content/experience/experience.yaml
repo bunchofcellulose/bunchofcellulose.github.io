@@ -1,0 +1,18 @@
+# Fields: role, org, orgHref (optional), period, note (optional)
+items:
+  - role: Founder and lead author
+    org: AO Guide
+    orgHref: https://www.aoguide.app
+    period: Apr 2025 - present
+    note: >-
+      An open guide to the astronomy olympiads: structured notes, practice
+      problems and community resources, maintained continuously.
+  
+  - role: Instructor
+    org: olyprep.io
+    orgHref: https://linktr.ee/olyprep.io
+    period: Nov 2025 - Jan 2026
+    note: >-
+      Made handouts and problem sets to train students and prepare them 
+      for the US Astronomy and Astrophysics Olympiad.
+    

@@ -1,40 +1,217 @@
 ---
+import { getCollection, getEntry } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import Hero from "../components/Hero.astro";
-import About from "../components/About.astro";
-import Projects from "../components/Projects.astro";
-import Blog from "../components/Blog.astro";
-import Contact from "../components/Contact.astro";
-import { getEntry } from "astro:content";
+import TitleBlock from "../components/TitleBlock.astro";
+import Section from "../components/Section.astro";
+import ItemList from "../components/ItemList.astro";
+import ResearchList from "../components/ResearchList.astro";
+import SpiralCollage from "../components/SpiralCollage.astro";
+import Notes from "../components/Notes.astro";
 import { siteConfig } from "../config";
+import { period, publishedAndRevised } from "../lib/format";
+import { byPostRecency, byProjectRecency } from "../lib/order";
 
-// Load Hero singleton
-const heroEntry = await getEntry("hero", "index");
+const profile = await getEntry("profile", "profile");
+if (!profile) throw new Error("Missing src/content/profile/profile.yaml");
 
-if (!heroEntry) {
-  throw new Error("Hero entry not found");
-}
+const honors = await getEntry("honors", "honors");
+const research = await getEntry("research", "research");
+
+const { previewCount, collageCount, sections } = siteConfig;
+
+const projects = (await getCollection("projects")).sort(byProjectRecency);
+
+const posts = (await getCollection("blog")).sort(byPostRecency);
+
+const albums = (await getCollection("albums")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const papers = (research?.data.items ?? []).slice(0, previewCount);
+
+const projectItems = projects.slice(0, previewCount).map((entry) => ({
+  title: entry.data.title,
+  href: `/work/${entry.id}`,
+  meta: period(entry.data.startDate, entry.data.endDate),
+  note: entry.data.description,
+}));
+
+const postItems = posts.slice(0, previewCount).map((entry) => ({
+  title: entry.data.title,
+  href: `/blog/${entry.id}`,
+  meta: publishedAndRevised(entry.data.publishDate, entry.data.updatedDate),
+  note: entry.data.description,
+}));
+
+const honorItems = (honors?.data.featured ?? [])
+  .slice(0, previewCount)
+  .map((h) => ({ title: h.title, meta: h.date, note: h.note }));
+
+// Cover falls back to the first plate that actually has an image.
+const collageAlbums = albums.slice(0, collageCount).map((album) => ({
+  title: album.data.title,
+  href: "/plates",
+  count: album.data.photos.length,
+  cover: album.data.cover ?? album.data.photos.find((p) => p.image)?.image,
+}));
+
+/** Expand the collage panel keys in its caption, as a paper would. */
+const KEYS = ["a", "b", "c", "d"];
+const collageCaption = collageAlbums
+  .map((album, i) => `(${KEYS[i]}) ${album.title}`)
+  .join("; ");
+
+const contents = [
+  { label: "Introduction", href: "#introduction" },
+  { label: "Research", href: "#research" },
+  { label: "Selected projects", href: "#projects" },
+  { label: "Writing", href: "#writing" },
+  { label: "Honours and awards", href: "#honors" },
+  { label: "Plates", href: "#plates" },
+];
 ---
 
 <Layout
-  title="Pengu's Hub"
+  title={siteConfig.title}
   description={siteConfig.description}
   currentPage="home"
 >
-  <main>
-    <!-- Hero Section (Always visible) -->
-    {heroEntry && <Hero hero={heroEntry.data} />}
+  <main class="sheet paper">
+    <TitleBlock
+      title={profile.data.title}
+      author={profile.data.name}
+      affiliation={profile.data.affiliation}
+      contacts={profile.data.contacts}
+      portrait={profile.data.portrait}
+      portraitAlt={profile.data.portraitAlt}
+      portraitCaption="The author."
+    />
 
-    <!-- About Section -->
-    <About />
+    <div class="abstract">
+      <p>
+        <span class="runin">Abstract:</span>{" "}
+        <span set:html={profile.data.abstract[0]} />
+      </p>
+      {
+        profile.data.abstract.slice(1).map((paragraph) => (
+          <p set:html={paragraph} />
+        ))
+      }
+    </div>
 
-    <!-- Projects Section -->
-    {siteConfig.sections.projects && <Projects />}
+    {
+      profile.data.keywords.length > 0 && (
+        <p class="keywords">
+          <span class="runin">Keywords:</span> {profile.data.keywords.join(", ")}
+        </p>
+      )
+    }
 
-    <!-- Blog Section -->
-    {siteConfig.sections.blog && <Blog />}
+    <div class="contents-block">
+      <p class="contents-block__label">Contents</p>
+      <ol class="contents">
+        {
+          contents.map((entry, i) => (
+            <li>
+              <span class="contents__num">{i + 1}</span>
+              <a href={entry.href} class="plain">{entry.label}</a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
 
-    <!-- Contact Section -->
-    {siteConfig.sections.contact && <Contact />}
+    <Section heading="Introduction" id="introduction">
+      <div class="introduction__prose">
+        {
+          profile.data.introduction.map((paragraph) => (
+            <p set:html={paragraph} />
+          ))
+        }
+      </div>
+    </Section>
+
+    {
+      sections.research && papers.length > 0 && (
+        <Section heading="Research" id="research">
+          <ResearchList items={papers} />
+        </Section>
+      )
+    }
+
+    {
+      sections.projects && projectItems.length > 0 && (
+        <Section heading="Selected projects" id="projects">
+          <ItemList items={projectItems} />
+          <p class="seealso">
+            {/* Said "including simulations" while that section is commented out. */}
+            More can be found in <a href="/work">the work index</a>.
+          </p>
+        </Section>
+      )
+    }
+
+    {
+      sections.writing && postItems.length > 0 && (
+        <Section heading="Writing" id="writing">
+          <ItemList items={postItems} />
+          <p class="seealso">
+            Further essays appear in <a href="/blog">the writing index</a>.
+          </p>
+        </Section>
+      )
+    }
+
+    {
+      sections.honors && honorItems.length > 0 && (
+        <Section heading="Honours and awards" id="honors">
+          <ItemList items={honorItems} />
+          <p class="seealso">
+            A complete record appears in{" "}
+            <a href="/honors">Appendix A</a>.
+          </p>
+        </Section>
+      )
+    }
+
+    {
+      sections.plates && collageAlbums.length > 0 && (
+        <Section heading="Plates" id="plates">
+          <figure class="figure collage-figure">
+            <SpiralCollage albums={collageAlbums} />
+            <figcaption class="figure__caption">
+              Selected albums: {collageCaption}. Every plate appears
+              in <a href="/plates">Appendix B</a>.
+            </figcaption>
+          </figure>
+        </Section>
+      )
+    }
+
+    <Notes notes={profile.data.footnotes} />
   </main>
 </Layout>
+
+<style>
+  .seealso {
+    margin-top: 0.9rem;
+    max-width: var(--measure);
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--ink-mute);
+  }
+
+  .collage-figure {
+    margin-top: 0;
+  }
+
+  /* Running prose, set on the reading measure and separated by blank lines
+     rather than first-line indents — paper look, web reading habits. */
+  .introduction__prose p {
+    max-width: var(--measure);
+  }
+
+  .introduction__prose p + p {
+    margin-top: 0.85rem;
+  }
+</style>

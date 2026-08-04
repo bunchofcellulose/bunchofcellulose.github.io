@@ -1,0 +1,54 @@
+work:
+  label: Index
+  title: Work
+  lead: >-
+    Papers and proposals, positions held, and things built.
+  description: >-
+    Papers and proposals, positions held, and things built.
+
+blog:
+  label: Index
+  title: Writing
+  lead: >-
+    My personal thoughts, and the things I have learned along the way.
+  description: >-
+    My personal thoughts, and the things I have learned along the way.
+
+honors:
+  label: Appendix A
+  title: Honours and awards
+  lead: A complete record of my journey.
+  description: Olympiad results, awards and academic records.
+
+plates:
+  label: Appendix B
+  title: Plates
+  lead: >-
+    My favorite moments captured in {photographs} photographs across {albums} albums.
+  description: Photographs, grouped into albums.
+
+faq:
+  label: Appendix C
+  title: Frequently asked questions
+  lead: >-
+    Questions that arrive often enough to be worth answering once. If you were
+    sent this page in reply to a message, the answer is here. I was inspired to write this
+    after reading <a href="https://samikgoyal.com/posts/faq/" target="_blank">FAQ</a> by Samik Goyal.
+  description: >-
+    Answers to the questions I am asked most often about astronomy olympiads,
+    AO Guide, research, university admissions, and myself.
+
+links:
+  title: Links
+  lead: >-
+    Programmes, tools, and people worth knowing about.
+  description: Programmes, tools and people worth knowing about.
+
+# The 404 page.
+notFound:
+  label: Error 404
+  title: Reference not found
+  lead: >-
+    This page is not part of the document. It may have been moved, renamed, or
+    never written.
+  description: That page does not exist.

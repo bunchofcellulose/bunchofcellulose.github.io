@@ -1,0 +1,56 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Section from "../../components/Section.astro";
+import Plates from "../../components/Plates.astro";
+import { pageHead } from "../../lib/pagehead";
+
+const albums = (await getCollection("albums")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const total = albums.reduce((sum, album) => sum + album.data.photos.length, 0);
+
+const head = await pageHead("plates", {
+  photographs: total,
+  albums: albums.length,
+});
+---
+
+<Layout
+  title={head.title}
+  description={head.description}
+  currentPage="plates"
+  runningHead={head.title}
+>
+  <main class="sheet paper">
+    <PageHead label={head.label} title={head.title} lead={head.lead} />
+
+    {
+      albums.map((album) => (
+        <Section heading={album.data.title}>
+          <p class="album__meta">
+            {[album.data.place, album.data.date].filter(Boolean).join(" · ")}
+          </p>
+          {album.data.caption && <p class="album__caption">{album.data.caption}</p>}
+          <Plates plates={album.data.photos} />
+        </Section>
+      ))
+    }
+  </main>
+</Layout>
+
+<style>
+  .album__meta {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-mute);
+  }
+
+  .album__caption {
+    margin-top: 0.4rem;
+    max-width: var(--measure);
+    color: var(--ink-soft);
+  }
+</style>

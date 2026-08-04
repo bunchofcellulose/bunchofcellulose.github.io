@@ -1,0 +1,133 @@
+featured:
+  - title: Gold Medal, IOAA
+    date: "IOAA, Aug 2025"
+    note: World rank 29 at the International Olympiad on Astronomy and Astrophysics
+  - title: C.L. Bhat Memorial Award, Astronomy OCSC
+    date: "HBCSE, May 2026"
+    note: Ranked 1st with the best overall performance, and best performance in the observational round
+  - title: Team shortlisted, CERN Beamline for Schools
+    date: "CERN BL4S, Jun 2025"
+    note: Shortlisted among the top 50 teams worldwide
+
+categories:
+  - title: Astronomy
+    items:
+      - title: Gold Medal, IOAA
+        date: "IOAA, Aug 2025"
+        note: World rank 29 at the International Olympiad on Astronomy and Astrophysics
+      - title: C.L. Bhat Memorial Award, Astronomy OCSC
+        date: "HBCSE, May 2026"
+        note: Ranked 1st with the best overall performance, and best performance in the observational round
+      - title: Best Solution to a Challenging Problem, Astronomy OCSC
+        date: "IISER Mohali, May 2025"
+        note: Ranked 5th; awarded in both the theory and the data analysis rounds
+      - title: Ranked 7th, Astronomy OCSC
+        date: "HBCSE, May 2024"
+        note: Ranked 7th overall, with the highest score in two of the seven tests
+      - title: Gold Medal, NAC
+        date: "USAAAO, 2026"
+        note: Awarded a Gold medal at USA's National Astronomy Competition
+      - title: Silver Medal, NAC
+        date: "USAAAO, 2025"
+        note: Awarded a Silver medal at USA's National Astronomy Competition
+      - title: All India Rank under 5, NSEA
+        date: "IAPT, 2024"
+        note: Placed in top 5 scorers in NSEA (Delhi NCR region)
+
+  - title: Physics
+    items:
+      - title: Team shortlisted, CERN Beamline for Schools
+        date: "CERN BL4S, Jun 2025"
+        note: Shortlisted among the top 50 teams worldwide
+      - title: Highest score in Physics in STEMS
+        date: "CMI, 2026"
+        note: Scored highest in Physics in STEMS conducted by CMI, invited to the residential camp
+      - title: National Top 1%, NSEP
+        date: "IAPT, 2025"
+        note: Placed in the top 1% of students in India in NSEP
+      - title: International Rank 6, PhysicsBrawl
+        date: "PhysicsBrawl, 2024"
+        note: Category B
+      - title: International Rank 24, OPhO Invitationals
+        date: "OPhO, 2025"
+      - title: International Rank 18, OPhO Open
+        date: "OPhO, 2025"
+      - title: International Rank 21, PhysicsBrawl
+        date: "PhysicsBrawl, 2025"
+        note: Category A
+      - title: International Rank 101, PhysicsBrawl
+        date: "PhysicsBrawl, 2023"
+        note: Category B
+
+  - title: Mathematics
+    items:
+      - title: International Rank 11, ISI LIMIT
+        date: "ISI, 2025"
+        note: Ranked 11th internationally in ISI's LIMIT mathematics competition
+      - title: Merit Awardee, IOQM
+        date: "IOQM, 2023-2025"
+        note: Placed in the top 10% of students in India in IOQM for three consecutive years
+
+  - title: Others
+    items:
+      - title: All India Rank 32, PLO
+        date: "PLO, 2025"
+        note: Ranked 32 across India in the senior category in Panini Linguistics Olympiad
+      - title: Placed 5th, Timathon
+        date: "TWT, 2022"
+        note: Ranked 5th in the Timathon, a two week long online hackathon
+      - title: Crossed 2000 Elo, Lichess
+        date: "Lichess, 2022"
+        note: Achieved an elo rating of 2000 in Rapid chess, placing in the top 10% of players on Lichess.org
+      - title: Placed 3rd in school, CBSE Grade XII Board Examination
+        date: "Narayana E-Techno School, 2026"
+        note: Honoured with a trophy
+      - title: Placed 3rd in school, CBSE Grade X Board Examination
+        date: "St. Peter's Academy, 2024"
+        note: Honoured with a trophy
+
+scores:
+  - exam: JEE Advanced
+    year: "2026"
+    score: AIR 4393
+  - exam: JEE Main
+    year: "2026"
+    score: 99.654%ile
+  - exam: SAT (Superscore)
+    year: "2025"
+    score: 730 EBRW, 800 Math
+  - exam: CBSE Grade XII Board Examination
+    year: "2026"
+    score: 94.8%
+  - exam: CBSE Grade X Board Examination
+    year: "2024"
+    score: 98.0%
+
+# Rendered as footnotes, numbered by where each is first cited in the listings
+# above — so this order is documentation, not the page's. Every entry must be
+# cited somewhere above or the build fails.
+abbreviations:
+  - abbr: IOAA
+    full: International Olympiad on Astronomy and Astrophysics
+  - abbr: OCSC
+    full: Orientation-cum-Selection Camp for International Olympiads (the final stage of the Indian National Astronomy Olympiad)
+  - abbr: NAC
+    full: USA National Astronomy Competition (the national level Astronomy competition in the USA)
+  - abbr: USAAAO
+    full: USA Astronomy and Astrophysics Olympiad
+  - abbr: NSEA
+    full: National Standard Examination in Astronomy (the first stage of the Indian National Astronomy Olympiad)
+  - abbr: BL4S
+    full: CERN's Beamline for Schools competition
+  - abbr: STEMS
+    full: Chennai Mathematical Institute's Scholastic Test of Excellence in Mathematical Sciences
+  - abbr: NSEP
+    full: National Standard Examination in Physics (the first stage of the Indian National Physics Olympiad)
+  - abbr: OPhO
+    full: Online Physics Olympiad
+  - abbr: ISI LIMIT
+    full: Indian Statistical Institute's Mathematics Competition
+  - abbr: IOQM
+    full: Indian Olympiad Qualifier in Mathematics (the first stage of the Indian National Mathematics Olympiad)
+  - abbr: PLO
+    full: Panini Linguistics Olympiad (the national Linguistics Olympiad in India)

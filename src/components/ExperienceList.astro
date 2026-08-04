@@ -1,0 +1,115 @@
+---
+/**
+ * Positions, set the way a CV sets them:
+ *
+ *   Founder and organiser                              Jul – Nov 2025
+ *   Online Astronomy Competition
+ *   Set up a free international astronomy competition …
+ */
+export interface Position {
+  role: string;
+  org: string;
+  orgHref?: string;
+  period?: string;
+  note?: string;
+}
+
+interface Props {
+  items: Position[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="posts">
+  {
+    items.map((item) => (
+      <li>
+        <div class="posts__head">
+          <span class="posts__role">{item.role}</span>
+          {item.period && <span class="posts__period">{item.period}</span>}
+        </div>
+        <p class="posts__org">
+          {
+            item.orgHref ? (
+              <a
+                href={item.orgHref}
+                target={item.orgHref.startsWith("http") ? "_blank" : undefined}
+                rel={item.orgHref.startsWith("http") ? "noopener noreferrer" : undefined}
+              >
+                {item.org}
+              </a>
+            ) : (
+              item.org
+            )
+          }
+        </p>
+        {item.note && <p class="posts__note">{item.note}</p>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Hairline between entries, matching the other indexes. */
+  .posts > li {
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .posts > li:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .posts__head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .posts__role {
+    font-weight: 600;
+  }
+
+  .posts__period {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-mute);
+    white-space: nowrap;
+  }
+
+  .posts__org {
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .posts__note {
+    margin-top: 0.2rem;
+    max-width: var(--measure);
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 560px) {
+    .posts__head {
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .posts__period {
+      margin-left: 0;
+    }
+  }
+</style>

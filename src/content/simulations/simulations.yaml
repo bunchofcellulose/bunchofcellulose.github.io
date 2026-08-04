@@ -1,0 +1,38 @@
+# Media, in order of preference:
+#   still — a static image or diagram under src/assets/simulations/.
+#           Optimised by Astro. Use for plots and screenshots.
+#   clip  — a path under public/ for animated media (.mp4, .webm, .gif).
+#           Served untouched, because Astro's image pipeline would strip the
+#           animation out of a GIF. Videos autoplay muted and loop, and are
+#           paused automatically for prefers-reduced-motion.
+items:
+  - title: Celestial sphere
+    caption: >-
+      An interactive model of the celestial sphere: drag to rotate, and read off
+      altitude, azimuth, declination and hour angle. Written in Rust and compiled
+      to WebAssembly.
+    year: "2025"
+    href: https://bunchofcellulose.github.io/celestialsphere/
+    linkLabel: Open the tool
+
+  - title: Screened gravity
+    caption: >-
+      Numerical integration of orbits in a screened-gravity potential, showing
+      how the precession rate varies with the screening length.
+    year: "2025"
+    # TODO: add href once this is published somewhere.
+
+  - title: Particle straggling
+    caption: >-
+      Monte-Carlo simulation of energy-loss straggling for charged particles in
+      a thin absorber, compared against the Landau distribution.
+    year: "2025"
+    # TODO: add href once this is published somewhere.
+
+  - title: INAO topic distribution
+    caption: >-
+      Topic weighting across twelve years of INAO papers, plotted from the
+      question-by-question breakdown.
+    year: "2026"
+    href: /blog/indian-astronomy-olympiads
+    linkLabel: Read the analysis

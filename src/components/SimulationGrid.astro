@@ -1,0 +1,160 @@
+---
+/**
+ * Simulations, animations and plots, set as numbered figures.
+ *
+ * Media is letterboxed with `object-fit: contain` on a flat panel, so items of
+ * mismatched aspect ratio still line up in a grid — the same trick a journal
+ * uses to normalise a plate of heterogeneous figures.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+export interface Simulation {
+  title: string;
+  caption: string;
+  year?: string;
+  still?: ImageMetadata;
+  clip?: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+interface Props {
+  items: Simulation[];
+}
+
+const { items } = Astro.props;
+
+const isVideo = (path: string) => /\.(mp4|webm|mov)$/i.test(path);
+---
+
+<div class="sims">
+  {
+    items.map((item) => (
+      <figure class="sim">
+        <div class="sim__frame">
+          {
+            item.clip ? (
+              isVideo(item.clip) ? (
+                <video src={item.clip} autoplay loop muted playsinline data-sim-video />
+              ) : (
+                <img src={item.clip} alt={item.title} loading="lazy" decoding="async" />
+              )
+            ) : item.still ? (
+              <Image
+                src={item.still}
+                alt={item.title}
+                width={960}
+                height={600}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="sim__placeholder">[ figure to follow ]</span>
+            )
+          }
+        </div>
+
+        <figcaption class="sim__caption">
+          <span class="sim__title">{item.title}.</span> {item.caption}
+          {
+            item.href && (
+              <>
+                {" "}
+                <a
+                  href={item.href}
+                  target={item.href.startsWith("http") ? "_blank" : undefined}
+                  rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  set:text={item.linkLabel ?? "See it"}
+                />.
+              </>
+            )
+          }
+          {item.year && <span class="sim__year">{item.year}</span>}
+        </figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<script>
+  // Autoplaying loops are motion. Honour the user's preference.
+  function respectReducedMotion() {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document
+      .querySelectorAll<HTMLVideoElement>("[data-sim-video]")
+      .forEach((video) => {
+        video.autoplay = false;
+        video.loop = false;
+        video.controls = true;
+        video.pause();
+      });
+  }
+
+  document.addEventListener("astro:page-load", respectReducedMotion);
+</script>
+
+<style>
+  .sims {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1.6rem 1.5rem;
+    margin-top: 0.4rem;
+    max-width: var(--measure-wide);
+  }
+
+  .sim {
+    margin: 0;
+  }
+
+  /* One aspect ratio for every panel; `contain` letterboxes the odd ones. */
+  .sim__frame {
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--rule);
+    background: var(--paper-shade);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .sim__frame :global(img),
+  .sim__frame video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .sim__placeholder {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-mute);
+  }
+
+  .sim__caption {
+    margin-top: 0.5rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .sim__caption::before {
+    counter-increment: figure;
+    content: "Fig. " counter(figure) ". ";
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sim__title {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sim__year {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-mute);
+  }
+</style>

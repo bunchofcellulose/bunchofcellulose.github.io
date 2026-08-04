@@ -1,0 +1,51 @@
+---
+/**
+ * The head of a sub-page: a small label above the title, the title, a rule,
+ * and an optional lead paragraph.
+ *
+ * `lead` is rendered with `set:html`, so it may carry inline anchors, `<b>` and
+ * `<i>` — the same licence `profile.abstract` and `profile.introduction` have.
+ * The label and title stay plain text, and so does `description`: that one goes
+ * into `<meta name="description">`, where markup would be a defect.
+ */
+interface Props {
+  label?: string;
+  title: string;
+  lead?: string;
+}
+
+const { label, title, lead } = Astro.props;
+---
+
+<header class="pagehead" id="top">
+  {label && <p class="smallcaps">{label}</p>}
+  <h1 class="pagehead__title">{title}</h1>
+  <hr class="pagehead__rule" />
+  {lead && <p class="pagehead__lead" set:html={lead} />}
+</header>
+
+<style>
+  .pagehead {
+    padding-block: 2.5rem 0;
+  }
+
+  .pagehead__title {
+    margin-top: 0.35rem;
+    font-size: clamp(1.55rem, 3.2vw, 1.95rem);
+    font-weight: 600;
+    line-height: 1.22;
+  }
+
+  .pagehead__rule {
+    border: none;
+    border-top: 1.5px solid var(--rule-strong);
+    margin: 1rem 0 1.1rem;
+  }
+
+  .pagehead__lead {
+    max-width: var(--measure);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+</style>

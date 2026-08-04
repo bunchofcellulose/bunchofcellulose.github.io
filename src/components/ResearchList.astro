@@ -1,0 +1,142 @@
+---
+/**
+ * Papers and proposals, set as a publication list:
+ *
+ *   Stationary points in the Yukawa-corrected N + 1 Maxwell ring        2025
+ *     Paper
+ *     The equilibrium landscape and zero-velocity geometry of …
+ *     PDF
+ */
+export interface Work {
+  title: string;
+  kind?: string;
+  venue?: string;
+  year?: string;
+  note?: string;
+  pdf?: string;
+  href?: string;
+}
+
+interface Props {
+  items: Work[];
+}
+
+const { items } = Astro.props;
+
+const descriptor = (item: Work) =>
+  [item.kind, item.venue].filter(Boolean).join(" · ");
+---
+
+<ol class="worklist">
+  {
+    items.map((item) => (
+      <li>
+        <div class="worklist__head">
+          <span class="worklist__title">
+            {item.href ? <a href={item.href}>{item.title}</a> : item.title}
+          </span>
+          {item.year && <span class="worklist__year">{item.year}</span>}
+        </div>
+
+        {descriptor(item) && <p class="worklist__kind">{descriptor(item)}</p>}
+        {item.note && <p class="worklist__note">{item.note}</p>}
+
+        {
+          item.pdf && (
+            <p class="worklist__links">
+              <a href={item.pdf} target="_blank" rel="noopener noreferrer">
+                PDF
+              </a>
+            </p>
+          )
+        }
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  /* Numbered, with the numeral hanging in the margin, as a reference list is. */
+  .worklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: work;
+  }
+
+  /* Hairline between entries, matching the other indexes. */
+  .worklist > li {
+    counter-increment: work;
+    position: relative;
+    padding-left: 2rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .worklist > li:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .worklist > li::before {
+    content: "[" counter(work) "]";
+    position: absolute;
+    left: 0;
+    top: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-mute);
+  }
+
+  .worklist__head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .worklist__title {
+    font-weight: 600;
+  }
+
+  .worklist__year {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-mute);
+    white-space: nowrap;
+  }
+
+  .worklist__kind {
+    font-style: italic;
+    font-size: 0.92rem;
+    color: var(--ink-mute);
+  }
+
+  .worklist__note {
+    margin-top: 0.25rem;
+    max-width: var(--measure);
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .worklist__links {
+    margin-top: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 560px) {
+    .worklist__head {
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .worklist__year {
+      margin-left: 0;
+    }
+  }
+</style>

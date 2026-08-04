@@ -1,0 +1,24 @@
+---
+/**
+ * A numbered section. The number comes from a CSS counter on `.paper`, so
+ * sections renumber themselves and nothing has to be kept in sync.
+ *
+ * Pass `plain` for an unnumbered section (Contents, Notes, References).
+ */
+interface Props {
+  heading: string;
+  id?: string;
+  plain?: boolean;
+}
+
+const { heading, id, plain = false } = Astro.props;
+---
+
+<section class="section" id={id}>
+  <h2 class:list={["section__heading", { "section__heading--plain": plain }]}>
+    {heading}
+  </h2>
+  <div class="section__body">
+    <slot />
+  </div>
+</section>

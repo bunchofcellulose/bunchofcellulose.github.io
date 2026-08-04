@@ -1,0 +1,73 @@
+---
+/**
+ * A row-justified set of numbered plates. Replaces the old carousel: a paper
+ * presents photographs as captioned figures, not as something you swipe.
+ *
+ * Every plate is set at the shape of its own photograph — the albums run from
+ * 3:4 upright to 3:2 landscape — and each row is filled exactly, so nothing is
+ * cropped and no letterbox bars appear. The ratio is measured here, at build
+ * time, and handed to CSS as `--plate-ar`; the layout itself is plain flexbox
+ * (see `.plates`), with no measuring script.
+ *
+ * Figure numbers come from the same `figure` counter as inline figures, so they
+ * stay in sequence across the whole document, and flex keeps DOM order, so they
+ * still read left to right.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+export interface Plate {
+  image?: ImageMetadata;
+  caption: string;
+}
+
+interface Props {
+  plates: Plate[];
+}
+
+const { plates } = Astro.props;
+
+/** A plate with no photograph yet has no shape of its own to be set at. */
+const PLACEHOLDER_RATIO = 4 / 3;
+
+/**
+ * Wide enough for a plate at 2× on the widest row, and never wider than the
+ * source: asking for more than the original gives back the original, which
+ * would leave the `width`/`height` attributes describing a file that does not
+ * exist and reserve the wrong space while the page loads.
+ */
+const MAX_WIDTH = 640;
+
+const rendered = plates.map((plate) => ({
+  ...plate,
+  ratio: plate.image
+    ? plate.image.width / plate.image.height
+    : PLACEHOLDER_RATIO,
+  width: plate.image ? Math.min(plate.image.width, MAX_WIDTH) : MAX_WIDTH,
+}));
+---
+
+<div class="plates">
+  {
+    rendered.map((plate) => (
+      <figure class="plate" style={`--plate-ar: ${plate.ratio.toFixed(4)}`}>
+        <div class="plate__frame">
+          {
+            plate.image ? (
+              <Image
+                src={plate.image}
+                alt={plate.caption}
+                width={plate.width}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="plate__placeholder">[ plate to follow ]</span>
+            )
+          }
+        </div>
+        <figcaption class="plate__caption">{plate.caption}</figcaption>
+      </figure>
+    ))
+  }
+</div>

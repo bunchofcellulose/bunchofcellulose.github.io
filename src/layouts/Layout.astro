@@ -1,135 +1,301 @@
 ---
 import "../styles/global.css";
-import TopNav from "../components/TopNav.astro";
-import FabFlower from "../components/FabFlower.astro";
-import { ClientRouter } from "astro:transitions";
-import { siteConfig } from "../config";
+import { ClientRouter, fade } from "astro:transitions";
 import Analytics from "@vercel/analytics/astro";
+import { siteConfig, navLinks, type PageId } from "../config";
 
 interface Props {
   title?: string;
   description?: string;
-  currentPage?: "home" | "blog" | "projects" | "honors" | "links";
+  currentPage?: PageId;
   image?: string;
+  /** Shown in the running head, top right. */
+  runningHead?: string;
 }
 
 const {
-  title = "Portfolio",
-  description = "A modern portfolio template built with Astro and DaisyUI",
+  title = siteConfig.title,
+  description = siteConfig.description,
   currentPage = "home",
   image,
+  runningHead,
 } = Astro.props;
 
-// Custom blur-fade animation configuration
-const blurFadeAnimation = {
-  old: {
-    name: "blurFadeOut",
-    duration: "0.3s",
-    easing: "ease-in-out",
-    fillMode: "forwards",
-  },
-  new: {
-    name: "blurFadeIn",
-    duration: "0.3s",
-    easing: "ease-in-out",
-    fillMode: "backwards",
-  },
-};
+const fullTitle =
+  currentPage === "home" ? title : `${title} · ${siteConfig.name}`;
 
-const pageTransition = {
-  forwards: blurFadeAnimation,
-  backwards: blurFadeAnimation,
-};
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 
-const origin = Astro.url.origin;
+/**
+ * Share image. Pages that have their own (essays, projects) pass one; everything
+ * else falls back to the card at /og.jpg, which is generated from the /og-card
+ * route — see "Regenerating the share card" in CLAUDE.md.
+ */
+const ogImage = new URL(image ?? "/og.jpg", canonical).href;
+// Describe the image, not the page: the fallback is the share card itself.
+const ogImageAlt = image
+  ? title
+  : `Title card for ${siteConfig.name}'s personal site`;
+const year = new Date().getFullYear();
+
+// Vercel Analytics only reports from a Vercel deployment. On GitHub Pages it
+// would load a third-party script that can never send anything, so it is
+// omitted there rather than costing every visitor a pointless request.
+const onVercel = process.env.VERCEL === "1";
 ---
 
 <!doctype html>
-<html lang="en" transition:animate={pageTransition}>
+<html lang="en" transition:animate={fade({ duration: "0.15s" })}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
 
-    <!-- View Transitions -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href={canonical.href} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteConfig.name} — Writing`}
+      href="/rss.xml"
+    />
+
+    <!-- Resolve the theme before first paint so there is no flash. -->
+    <script is:inline>
+      (function () {
+        function apply(theme) {
+          document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.style.colorScheme = theme;
+        }
+        function resolve() {
+          try {
+            const saved = localStorage.getItem("theme");
+            if (saved === "light" || saved === "dark") return saved;
+          } catch {}
+          return window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        apply(resolve());
+        document.addEventListener("astro:after-swap", () => apply(resolve()));
+      })();
+    </script>
+
     <ClientRouter />
 
-    <!-- Open Graph / Social Media -->
-    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={origin} />
-    {image && <meta property="og:image" content={`${origin}${image}`} />}
+    <meta property="og:type" content={currentPage === "blog" ? "article" : "website"} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:locale" content="en" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
 
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    {image && <meta name="twitter:image" content={`${origin}${image}`} />}
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <meta name="google-site-verification" content="hy2FN2bArjABxDY4262bazfdQiHyU5-xzDs9-8XNkKA" />
+    <meta
+      name="google-site-verification"
+      content="hy2FN2bArjABxDY4262bazfdQiHyU5-xzDs9-8XNkKA"
+    />
   </head>
-  <body class="min-h-screen">
-    <!-- Top Navigation - Fixed Position -->
-    <TopNav currentPage={currentPage} />
+
+  <body>
+    <!-- Running head: the thin line at the top of every page of a document. -->
+    <header class="site-head">
+      <div class="sheet site-head__inner">
+        <a href="/" class="plain site-head__brand">{siteConfig.name}</a>
+
+        <nav class="site-head__nav" aria-label="Sections">
+          {
+            navLinks.map((link) => (
+              <a
+                href={link.href}
+                class:list={["plain", "site-head__link", { "is-active": currentPage === link.id }]}
+                aria-current={currentPage === link.id ? "page" : undefined}
+              >
+                {link.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <button
+          type="button"
+          class="site-head__toggle"
+          data-theme-toggle
+          aria-label="Toggle light or dark"
+          title="Toggle light or dark"
+        >
+          <span data-theme-icon>☾</span>
+        </button>
+      </div>
+      {runningHead && <div class="sheet site-head__folio">{runningHead}</div>}
+    </header>
 
     <slot />
 
-    {
-      siteConfig.extraLinks.enable && (
-        <FabFlower extraLinks={siteConfig.extraLinks} />
-      )
-    }
+    <footer class="site-foot">
+      <div class="sheet site-foot__inner">
+        <span>© {year} {siteConfig.name}</span>
+        <a href="#top" class="plain site-foot__top">Back to top</a>
+      </div>
+    </footer>
 
-    <Analytics />
+    {onVercel && <Analytics />}
 
-    <!-- Smooth Scroll -->
+    <script>
+      let fadeTimer: number | undefined;
+
+      function bindThemeToggle() {
+        const button = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+        const icon = document.querySelector<HTMLElement>("[data-theme-icon]");
+        if (!button || !icon) return;
+
+        const root = document.documentElement;
+
+        const sync = () => {
+          const isDark = root.getAttribute("data-theme") === "dark";
+          icon.textContent = isDark ? "☀" : "☾";
+          button.setAttribute("aria-pressed", String(isDark));
+        };
+
+        button.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+
+          // Enable transitions only around the swap, then drop the class so
+          // hover states and navigation stay instant.
+          root.classList.add("theme-fade");
+          window.clearTimeout(fadeTimer);
+          fadeTimer = window.setTimeout(
+            () => root.classList.remove("theme-fade"),
+            360,
+          );
+
+          root.setAttribute("data-theme", next);
+          root.style.colorScheme = next;
+          try {
+            localStorage.setItem("theme", next);
+          } catch {}
+          sync();
+        });
+
+        sync();
+      }
+
+      document.addEventListener("astro:page-load", bindThemeToggle);
+    </script>
+
     <style is:global>
-      html {
-        scroll-behavior: smooth;
+      .site-head {
+        border-bottom: 1px solid var(--rule);
       }
 
-      /* Initial Page Load Blur-Fade Animation */
-      @keyframes pageLoadBlurFade {
-        0% {
-          opacity: 0;
-          filter: blur(8px);
-        }
-        100% {
-          opacity: 1;
-          filter: blur(0px);
-        }
+      .site-head__inner {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        padding-block: 0.7rem;
       }
 
-      html {
-        animation: pageLoadBlurFade 0.3s ease-in-out;
-        animation-fill-mode: both;
+      .site-head__brand {
+        font-variant-caps: small-caps;
+        letter-spacing: 0.06em;
+        font-size: 0.92rem;
       }
 
-      /* Blur Fade View Transitions (for page-to-page navigation) */
-      @keyframes blurFadeIn {
-        0% {
-          opacity: 0;
-          filter: blur(10px);
-        }
-        100% {
-          opacity: 1;
-          filter: blur(0px);
-        }
+      .site-head__nav {
+        margin-left: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.15rem 0;
+        font-size: 0.86rem;
       }
 
-      @keyframes blurFadeOut {
-        0% {
-          opacity: 1;
-          filter: blur(0px);
-        }
-        100% {
-          opacity: 0;
-          filter: blur(10px);
-        }
+      /* Hairline separators between nav items, not bullets. */
+      .site-head__link {
+        position: relative;
+        padding-inline: 0.7rem;
+        color: var(--ink-mute);
+      }
+
+      .site-head__link + .site-head__link::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.2em;
+        bottom: 0.2em;
+        width: 1px;
+        background: var(--rule);
+      }
+
+      .site-head__link:hover {
+        color: var(--ink);
+      }
+
+      .site-head__link.is-active {
+        color: var(--ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+
+      .site-head__toggle {
+        margin-left: 0.5rem;
+        width: 2rem;
+        height: 2rem;
+        margin-block: -0.6rem;
+        display: inline-grid;
+        place-items: center;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        font-size: 0.95rem;
+        line-height: 1;
+        color: var(--ink-mute);
+        font-family: var(--font-serif);
+      }
+
+      .site-head__toggle:hover {
+        color: var(--ink);
+      }
+
+      /* Right-aligned italic folio line, as a running head is set. */
+      .site-head__folio {
+        padding-bottom: 0.5rem;
+        text-align: right;
+        font-style: italic;
+        font-size: 0.84rem;
+        color: var(--ink-mute);
+      }
+
+      .site-foot {
+        margin-top: 3rem;
+        border-top: 1px solid var(--rule);
+      }
+
+      .site-foot__inner {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 1rem 2rem;
+        font-size: 0.84rem;
+        color: var(--ink-mute);
+      }
+
+      .site-foot__top:hover {
+        color: var(--ink);
       }
     </style>
   </body>

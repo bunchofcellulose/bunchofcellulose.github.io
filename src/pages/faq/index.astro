@@ -1,0 +1,34 @@
+---
+import { getEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Section from "../../components/Section.astro";
+import FaqList from "../../components/FaqList.astro";
+import { pageHead } from "../../lib/pagehead";
+
+const faq = await getEntry("faq", "faq");
+if (!faq) throw new Error("Missing src/content/faq/faq.yaml");
+
+const { sections } = faq.data;
+
+const head = await pageHead("faq");
+---
+
+<Layout
+  title={head.title}
+  description={head.description}
+  currentPage="faq"
+  runningHead={head.title}
+>
+  <main class="sheet paper">
+    <PageHead label={head.label} title={head.title} lead={head.lead} />
+
+    {
+      sections.map((section) => (
+        <Section heading={section.title}>
+          <FaqList items={section.items} />
+        </Section>
+      ))
+    }
+  </main>
+</Layout>

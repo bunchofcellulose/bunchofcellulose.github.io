@@ -1,0 +1,75 @@
+---
+/**
+ * An annotated list of links. Deliberately not a bibliography — these are
+ * places worth visiting, not works cited, so there is no bracketed numbering.
+ *
+ * Set as a definition list: title, then note and host on the line below.
+ */
+export interface LinkEntry {
+  title: string;
+  note?: string;
+  href: string;
+}
+
+interface Props {
+  items: LinkEntry[];
+}
+
+const { items } = Astro.props;
+
+/** Show the bare host, the way a printed address is given. */
+function host(href: string): string {
+  return href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+---
+
+<dl class="linklist">
+  {
+    items.map((item) => (
+      <div class="linklist__row">
+        <dt class="linklist__name">
+          <a href={item.href} target="_blank" rel="noopener noreferrer">
+            {item.title}
+          </a>
+        </dt>
+        <dd class="linklist__detail">
+          {item.note && <span>{item.note} </span>}
+          <span class="linklist__host">{host(item.href)}</span>
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .linklist {
+    margin: 0;
+  }
+
+  .linklist__row {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--rule-soft);
+    max-width: var(--measure-wide);
+  }
+
+  .linklist__row:last-child {
+    border-bottom: none;
+  }
+
+  .linklist__name {
+    font-weight: 600;
+  }
+
+  .linklist__detail {
+    margin: 0.1rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink-mute);
+  }
+
+  .linklist__host {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+</style>

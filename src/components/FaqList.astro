@@ -1,0 +1,59 @@
+---
+/**
+ * Question-and-answer entries, set as a definition list.
+ *
+ * No "Q:" / "A:" markers: the question is set semibold and the answer is
+ * ordinary text under it, which is unambiguous without adding furniture. The
+ * hairline is here for the same reason it is on `LinkList` — entries run
+ * several lines, so the gap between two of them would otherwise be no larger
+ * than the gap inside one.
+ */
+export interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqEntry[];
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="faqlist">
+  {
+    items.map((item) => (
+      <div class="faqlist__row">
+        <dt class="faqlist__question">{item.question}</dt>
+        <dd class="faqlist__answer" set:html={item.answer} />
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .faqlist {
+    margin: 0;
+  }
+
+  .faqlist__row {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--rule-soft);
+    max-width: var(--measure);
+  }
+
+  .faqlist__row:last-child {
+    border-bottom: none;
+  }
+
+  .faqlist__question {
+    font-weight: 600;
+  }
+
+  .faqlist__answer {
+    margin: 0.3rem 0 0;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+</style>

@@ -1,26 +1,59 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
-import react from "@astrojs/react";
-import markdoc from "@astrojs/markdoc";
+import sitemap from "@astrojs/sitemap";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
-// 1. Define your URLs
-const GITHUB_URL = 'https://yourusername.github.io'; // Replace with your real GitHub URL
-const VERCEL_URL = 'https://bunchofcells.vercel.app';
-
-// 2. Logic to pick the right one
-// Vercel automatically sets process.env.VERCEL to '1' during build
-const isVercel = process.env.VERCEL === '1';
-const site = isVercel ? VERCEL_URL : GITHUB_URL;
+// Deploys go to GitHub Pages; the Vercel URL is used when Vercel builds it.
+const GITHUB_URL = "https://bunchofcellulose.github.io";
+const VERCEL_URL = "https://bunchofcells.vercel.app";
+const site = process.env.VERCEL === "1" ? VERCEL_URL : GITHUB_URL;
 
 // https://astro.build/config
 export default defineConfig({
-  site: site, // Apply the dynamic URL
+  site,
 
-  integrations: [react(), markdoc()],
+  integrations: [
+    sitemap({
+      // /projects only exists to redirect to /work; /og-card is the authoring
+      // surface for the share card, not a page.
+      filter: (page) =>
+        !page.includes("/projects") && !page.includes("/og-card"),
+    }),
+  ],
+
+  // Maths in every `.md` — `$x$` inline, `$$…$$` display. KaTeX renders at build
+  // time to plain HTML, so no script ships and nothing is fetched at runtime; the
+  // stylesheet and its fonts are self-hosted from the npm package by `global.css`,
+  // like every other face here. `strict: false` downgrades KaTeX's warnings (an
+  // unknown macro, a Unicode character outside its tables) from a thrown error
+  // that would fail the whole build to a console note, so one typo in one essay
+  // cannot take the site down.
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [[rehypeKatex, { strict: false, throwOnError: false }]],
+  },
+
+  // The projects index became /work when research was split out of it. Keep the
+  // old paths alive; in a static build Astro emits a redirecting HTML page for
+  // each, including one per project slug.
+  redirects: {
+    "/projects": "/work",
+    "/projects/[...slug]": "/work/[...slug]",
+  },
 
   vite: {
     plugins: [tailwindcss()],
+
+    optimizeDeps: {
+      // Pre-bundle Chart.js when the dev server starts instead of letting Vite
+      // discover it on first request. Discovered lazily, it 503s for a second or
+      // two while the optimiser runs, the chart module fails to import, and the
+      // chart silently renders as an empty box until a reload. Production is
+      // unaffected — there the dependency is bundled at build time.
+      include: ["chart.js"],
+    },
   },
 
   output: "static",

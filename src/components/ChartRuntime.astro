@@ -1,0 +1,170 @@
+---
+/**
+ * Renders any `<div class="chart" data-chart='…'>` on the page with Chart.js.
+ *
+ * This exists so posts can be plain Markdown. Markdoc gave us a `{% Chart %}`
+ * tag, but that required the .mdoc extension; a raw HTML div with a JSON data
+ * attribute works in ordinary Markdown and needs no build integration.
+ *
+ * Include it once per page that might contain a chart.
+ *
+ * Series colours come from the content; axes, gridlines, title and legend are
+ * read from the theme tokens, and the chart re-renders when the theme changes.
+ */
+---
+
+<script>
+  import {
+    Chart,
+    BarController,
+    BarElement,
+    LineController,
+    LineElement,
+    PointElement,
+    PieController,
+    DoughnutController,
+    ArcElement,
+    CategoryScale,
+    LinearScale,
+    Legend,
+    Tooltip,
+  } from "chart.js";
+
+  Chart.register(
+    BarController,
+    BarElement,
+    LineController,
+    LineElement,
+    PointElement,
+    PieController,
+    DoughnutController,
+    ArcElement,
+    CategoryScale,
+    LinearScale,
+    Legend,
+    Tooltip,
+  );
+
+  interface ChartConfig {
+    type: "bar" | "line" | "pie" | "doughnut";
+    labels: string[];
+    datasets: unknown[];
+    legend?: boolean;
+  }
+
+  const SERIF = "Libertinus Serif, Georgia, serif";
+  const instances = new Set<Chart>();
+
+  function token(name: string): string {
+    return getComputedStyle(document.documentElement)
+      .getPropertyValue(name)
+      .trim();
+  }
+
+  function build(container: HTMLElement) {
+    const raw = container.dataset.chart;
+    if (!raw) return;
+
+    let config: ChartConfig;
+    try {
+      config = JSON.parse(raw);
+    } catch (error) {
+      console.error("Chart: could not parse data-chart", error);
+      return;
+    }
+
+    // The canvas is created here rather than authored in the Markdown, so the
+    // markup stays a single empty div.
+    container.replaceChildren();
+    const canvas = document.createElement("canvas");
+    container.appendChild(canvas);
+
+    const height = container.dataset.chartHeight;
+    if (height) container.style.height = `${height}px`;
+
+    const mute = token("--ink-mute");
+    const rule = token("--rule");
+    const isCircular = config.type === "pie" || config.type === "doughnut";
+
+    instances.add(
+      new Chart(canvas, {
+        type: config.type,
+        data: { labels: config.labels, datasets: config.datasets as never },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            // No in-canvas title: the numbered <figcaption> carries it.
+            title: { display: false },
+            legend: {
+              display: config.legend !== false,
+              position: "top",
+              labels: {
+                color: mute,
+                boxWidth: 12,
+                font: { size: 11, family: SERIF },
+              },
+            },
+          },
+          scales: isCircular
+            ? undefined
+            : {
+                x: {
+                  stacked: true,
+                  ticks: { color: mute, font: { size: 11, family: SERIF } },
+                  grid: { color: rule },
+                  border: { color: rule },
+                },
+                y: {
+                  stacked: true,
+                  beginAtZero: true,
+                  ticks: { color: mute, font: { size: 11, family: SERIF } },
+                  grid: { color: rule },
+                  border: { color: rule },
+                },
+              },
+        },
+      }),
+    );
+  }
+
+  function renderAll() {
+    for (const chart of instances) chart.destroy();
+    instances.clear();
+    document
+      .querySelectorAll<HTMLElement>("[data-chart]")
+      .forEach((container) => build(container));
+  }
+
+  // This module imports Chart.js, so it can finish executing *after*
+  // `astro:page-load` has already fired — registering the listener alone would
+  // miss the first render. Render now as well; renderAll() destroys existing
+  // instances first, so calling it twice is harmless.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderAll, { once: true });
+  } else {
+    renderAll();
+  }
+
+  // Subsequent client-side navigations.
+  document.addEventListener("astro:page-load", renderAll);
+
+  // Keep axis and legend colours legible across a theme change.
+  new MutationObserver(() => {
+    if (instances.size > 0) renderAll();
+  }).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+</script>
+
+<style is:global>
+  .chart {
+    position: relative;
+    margin-block: 1.6rem;
+    max-width: min(100%, var(--measure-wide));
+    padding: 0.9rem 0.2rem 0.2rem;
+    border-top: 1.5px solid var(--rule-strong);
+    border-bottom: 1.5px solid var(--rule-strong);
+  }
+</style>

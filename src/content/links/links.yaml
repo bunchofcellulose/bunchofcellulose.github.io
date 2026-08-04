@@ -1,0 +1,77 @@
+sections:
+  - title: STEM
+    items:
+      - title: LingHacks
+        note: Computational linguistics & NLP
+        href: https://www.linghacks.tech/home
+      - title: PROMYS India
+        note: Math summer program for high school students
+        href: https://promys-india.org/
+      - title: CMI STEMS
+        note: Scholastic Test of Excellence in Mathematical Sciences
+        href: https://tessellate.cmi.ac.in/stems/
+      - title: ESPR & PAIR
+        note: FABRIC Camps
+        href: https://www.fabric.camp/
+      - title: SPARC
+        note: Summer Program for Applied Rationality and Cognition
+        href: https://www.sparc.camp/
+      - title: Research Science Initiative India
+        note: RSI India, an intensive STEM research program
+        href: http://cee.org/RSI_India
+      - title: Online Physics Olympiad (OPhO)
+        href: https://opho.physoly.org/
+      - title: Panini Linguistics Olympiad (PLO)
+        note: India's national linguistics olympiad
+        href: https://ltrc.iiit.ac.in/plo/
+      - title: IRIS National Fair
+        note: Selection camp for ISEF in India
+        href: https://iris.exstemplar.com/
+      - title: International Young Physicists' Tournament (IYPT)
+        note: Team-based physics competition. Selection of Indian team is through InYPT.
+        href: https://iypt.org/
+
+  - title: Tools
+    items:
+      - title: Excalidraw
+        note: Virtual whiteboard for diagrams
+        href: https://excalidraw.com
+      - title: Pixlr Express
+        note: Online image editor and design tool
+        href: https://pixlr.com/express/
+      - title: iLovePDF
+        note: PDF editor and converter
+        href: https://www.ilovepdf.com/
+      - title: KaTeX Guide
+        note: Handy guide to KaTeX syntax for math typesetting
+        href: https://katex.org/docs/supported.html
+
+  - title: Cool people
+    items:
+      - title: Matías Páez
+        note: A good friend, and a great physics guy
+        href: https://matiasfpaez.github.io/
+      - title: Richard Yang
+        note: Math, physics & CS enthusiast
+        href: https://riyang25.github.io/
+      - title: amatAf
+        note: A cool person
+        href: https://amataf.github.io/
+      - title: Ashmit Dutta
+        note: Software engineer & researcher
+        href: https://ashmitdutta.xyz/
+      - title: Samik Goyal
+        note: My home buddy, IOI'24, IOI'25, IOAI'25 Silver medalist
+        href: https://samikgoyal.com/
+      - title: Ryan Tang
+        note: MIT student & astrophotographer
+        href: https://turtlely.github.io/
+      - title: Avighna Chhatrapati
+        note: Competitive programmer & systems enthusiast. A really chill guy
+        href: https://avighnac.com/
+      - title: Tristan YK
+        note: Developer & builder. Babysits PhODS.
+        href: https://tristan-yk.github.io/
+      - title: Will Lancer
+        note: Theoretical physicist
+        href: https://will-lancer.github.io/

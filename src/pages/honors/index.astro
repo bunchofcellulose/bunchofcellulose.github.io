@@ -1,227 +1,98 @@
 ---
+import { getEntry } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Section from "../../components/Section.astro";
+import ItemList from "../../components/ItemList.astro";
+import Notes from "../../components/Notes.astro";
+import { abbreviationFootnotes } from "../../lib/abbr";
+import { pageHead } from "../../lib/pagehead";
+
+const head = await pageHead("honors");
+
+const honors = await getEntry("honors", "honors");
+if (!honors) throw new Error("Missing src/content/honors/honors.yaml");
+
+const { categories, scores, abbreviations } = honors.data;
+
+const footnotes = abbreviationFootnotes(abbreviations);
+
+/*
+ * Marked here rather than in the template, and in reading order — title, then
+ * the date set right, then the note — because a footnote's number is its
+ * position on the page, so the whole listing has to be walked before `notes()`
+ * knows what it holds.
+ */
+const marked = categories.map((category) => ({
+  title: category.title,
+  items: category.items.map((item) => ({
+    title: footnotes.mark(item.title),
+    meta: footnotes.mark(item.date),
+    note: footnotes.mark(item.note),
+  })),
+}));
+
+const dangling = footnotes.unreferenced();
+if (dangling.length > 0) {
+  throw new Error(
+    `Abbreviations defined in honors.yaml but never used in a listing, so their ` +
+      `footnotes would have nothing to link back to: ${dangling.join(", ")}. ` +
+      `Either use them in an entry or remove them.`,
+  );
+}
 ---
 
 <Layout
-  title="Honors & Awards"
-  description="Recognition and awards I've received"
+  title={head.title}
+  description={head.description}
   currentPage="honors"
+  runningHead={head.title}
 >
-  <main class="max-w-6xl mx-auto px-4 py-20">
-    <!-- Header -->
-    <div class="text-center mb-16">
-      <h1 class="text-5xl font-bold mb-4">Honors & Awards</h1>
-      <p class="text-xl text-base-content/70">
-        Recognition and achievements throughout my academic journey
-      </p>
-    </div>
+  <main class="sheet paper">
+    <PageHead label={head.label} title={head.title} lead={head.lead} />
 
-    <!-- Back to Home -->
-    <div class="mb-8">
-      <a href="/" class="btn btn-ghost btn-sm">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m15 18-6-6 6-6"></path>
-        </svg>
-        Back to Home
-      </a>
-    </div>
+    {
+      marked.map((category) => (
+        <Section heading={category.title}>
+          {/* Rendered in file order: prestige, which no comparator can derive. */}
+          <ItemList items={category.items} html />
+        </Section>
+      ))
+    }
 
-    <!-- Content -->
-    <div class="space-y-12">
-      <!-- Astronomy -->
-      <section class="space-y-4">
-        <h2 class="text-3xl font-bold">Astronomy</h2>
-        <ul class="space-y-2 ml-4 list-disc list-inside text-base-content/70">
-          <li>Gold Medal, IOAA 2025 (World Rank 29)</li>
-          <li>
-            Awarded the Best Performance in Observational Round and the C.L. Bhat Memorial Award for the best overall performance in the Astronomy OCSC 2026
-          </li>
-          <li>
-            Awarded the Best Solution to a Challenging Problem Award in both
-            Theory and Data Analysis in Astronomy OCSC 2025
-          </li>
-          <li>Gold Medal, NAC 2026</li>
-          <li>Silver Medal, NAC 2025</li>
-          <li>Ranked 1st in the Astronomy OCSC 2026</li>
-          <li>Ranked 5th in the Astronomy OCSC 2025</li>
-          <li>Ranked 7th in the Astronomy OCSC 2024</li>
-          <li>All India Rank under 5 in NSEA 2024 (Delhi NCR region)</li>
-        </ul>
-      </section>
+    {
+      scores.length > 0 && (
+        <Section heading="Scores and grades">
+          <figure class="table-figure">
+            <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Examination</th>
+                  <th scope="col">Year</th>
+                  <th scope="col">Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {scores.map((row) => (
+                  <tr>
+                    <td>{row.exam}</td>
+                    <td>{row.year}</td>
+                    <td>{row.score}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+            <figcaption class="table__caption">
+              Examination results.
+            </figcaption>
+          </figure>
+        </Section>
+      )
+    }
 
-      <!-- Physics -->
-      <section class="space-y-4">
-        <h2 class="text-3xl font-bold">Physics</h2>
-        <ul class="space-y-2 ml-4 list-disc list-inside text-base-content/70">
-          <li>Team shortlisted amongst the top 50 teams in BL4S 2025</li>
-          <li>National Top 1% in NSEP 2025</li>
-          <li>Invited to STEMS Residential Camp 2026</li>
-          <li>International Rank 18 in OPhO Open 2025</li>
-          <li>International Rank 24 in OPhO Invitationals 2025</li>
-          <li>International Rank 21 in Category A in PhysicsBrawl 2025</li>
-          <li>International Rank 6 in Category B in PhysicsBrawl 2024</li>
-          <li>International Rank 101 in Category B in PhysicsBrawl 2023</li>
-        </ul>
-      </section>
-
-      <!-- Mathematics -->
-      <section class="space-y-4">
-        <h2 class="text-3xl font-bold">Mathematics</h2>
-        <ul class="space-y-2 ml-4 list-disc list-inside text-base-content/70">
-          <li>IOQM 2025 Merit Awardee</li>
-          <li>IOQM 2024 Merit Awardee</li>
-          <li>IOQM 2023 Merit Awardee</li>
-          <li>International Rank 11 in ISI LIMIT 2025</li>
-        </ul>
-      </section>
-
-      <!-- Linguistics -->
-      <section class="space-y-4">
-        <h2 class="text-3xl font-bold">Linguistics</h2>
-        <ul class="space-y-2 ml-4 list-disc list-inside text-base-content/70">
-          <li>All India Rank 32 in Senior category in PLO 2025</li>
-        </ul>
-      </section>
-
-      <!-- Academic Excellence -->
-      <section class="space-y-4">
-        <h2 class="text-3xl font-bold">Academic</h2>
-        <ul class="space-y-2 ml-4 list-disc list-inside text-base-content/70">
-          <li>Placed 1st in my school in XI Finals</li>
-          <li>
-            Placed 3rd in my school in CBSE Board Examinations and was honoured
-            with a trophy
-          </li>
-        </ul>
-      </section>
-
-      <!-- Other Achievements -->
-      <section class="space-y-4">
-        <h2 class="text-3xl font-bold">Others</h2>
-        <ul class="space-y-2 ml-4 list-disc list-inside text-base-content/70">
-          <li>Lichess: Crossed 2000 elo in Rapid Chess</li>
-          <li>
-            Timathon: Placed 5th in the Timathon 2022, a 2-week long coding
-            contest
-          </li>
-        </ul>
-      </section>
-
-      <!-- Scores and Grades -->
-      <section class="space-y-4">
-        <h2 class="text-3xl font-bold">Scores and Grades</h2>
-        <div class="overflow-x-auto">
-          <table class="table w-full">
-            <thead>
-              <tr>
-                <th>Exam/Test</th>
-                <th>Year</th>
-                <th>Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>CBSE Grade 10 Board Examination</td>
-                <td>2024</td>
-                <td>98.0%</td>
-              </tr>
-              <tr>
-                <td>CBSE Grade 11 Final Examination</td>
-                <td>2025</td>
-                <td>97.0%</td>
-              </tr>
-              <tr>
-                <td>SAT (Superscore)</td>
-                <td>2025</td>
-                <td>730 EBRW, 800 Math</td>
-              </tr>
-              <tr>
-                <td>JEE Main</td>
-                <td>2026</td>
-                <td>99.654%ile</td>
-              </tr>
-              <tr>
-                <td>JEE Advanced</td>
-                <td>2026</td>
-                <td>AIR 4393</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Abbreviations -->
-      <section class="space-y-4 mt-12 pt-8 border-t border-base-300">
-        <h2 class="text-2xl font-bold">Abbreviations</h2>
-        <div
-          class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-base-content/70"
-        >
-          <div>
-            <p>
-              <strong>NSEA:</strong> National Standard Examination in Astronomy (The
-              first stage of the Indian National Astronomy Olympiad)
-            </p>
-            <p>
-              <strong>NSEP:</strong> National Standard Examination in Physics (The
-              first stage of the Indian National Physics Olympiad)
-            </p>
-            <p>
-              <strong>INAO:</strong> Indian National Astronomy Olympiad (The second
-              stage of the Indian National Astronomy Olympiad)
-            </p>
-            <p>
-              <strong>OCSC:</strong> Orientation-cum-Selection Camp for International
-              Olympiads (The final stage of the Indian National Astronomy Olympiad)
-            </p>
-            <p>
-              <strong>IOAA:</strong> International Olympiad on Astronomy and Astrophysics
-            </p>
-            <p>
-              <strong>IOQM:</strong> Indian Olympiad Qualifier in Mathematics (The
-              first stage of the Indian National Mathematics Olympiad)
-            </p>
-          </div>
-          <div>
-            <p>
-              <strong>RMO:</strong> Regional Mathematics Olympiad (The second stage
-              of the Indian National Mathematics Olympiad)
-            </p>
-            <p>
-              <strong>PLO:</strong> Panini Linguistics Olympiad (The national Linguistics
-              Olympiad in India)
-            </p>
-            <p>
-              <strong>ISI LIMIT:</strong> Indian Statistical Institute's Mathematics
-              Competition
-            </p>
-            <p><strong>OPhO:</strong> Online Physics Olympiad</p>
-            <p>
-              <strong>NAC:</strong> USA National Astronomy Competition (The national
-              level Astronomy competition in the USA)
-            </p>
-            <p>
-              <strong>USAAAO:</strong> USA Astronomy and Astrophysics Olympiad
-            </p>
-            <p>
-              <strong>BL4S:</strong> CERN's Beamline for Schools competition
-            </p>
-            <p>
-              <strong>STEMS:</strong> Chennai Mathematical Institute's Scholastic
-              Test of Excellence in Mathematical Sciences
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
+    {/* The abbreviations, as footnotes: numbered by where they are first cited. */}
+    <Notes notes={footnotes.notes()} />
   </main>
 </Layout>

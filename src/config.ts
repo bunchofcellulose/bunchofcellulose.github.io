@@ -1,123 +1,72 @@
 /**
- * Site Configuration
+ * Site configuration.
  *
- * This file contains all the configuration settings for the portfolio.
- * Update these values to personalize your portfolio site.
+ * Content (profile, research, albums, honors, links) lives in `src/content/`.
+ * This file holds only the things that are structural: identity, navigation,
+ * and which homepage sections are switched on.
  */
 
-import { BookOpen, FileText, CodeXml } from "@lucide/astro";
-import { Code } from "astro:components";
+export type PageId =
+  | "home"
+  | "work"
+  | "blog"
+  | "plates"
+  | "honors"
+  | "faq"
+  | "links";
 
-/**
- * Social media links configuration
- */
-export interface SocialLinks {
-  github?: string;
-  linkedin?: string;
-  twitter?: string;
-  bluesky?: string;
-  instagram?: string;
-  youTube?: string;
-  codetips?: string;
-  discord?: string;
-}
-
-/**
- * Extra link configuration for FAB component
- */
-export interface ExtraLink {
-  /** URL or path for the link */
-  link: string;
-  /** Lucide icon component */
-  icon: any;
-  /** Tooltip label for the link */
+export interface NavLink {
+  id: PageId;
   label: string;
+  href: string;
 }
 
-/**
- * Extra links configuration
- */
-export interface ExtraLinks {
-  /** Enable or disable the FAB component */
-  enable: boolean;
-  /** Array of extra links to display */
-  links: ExtraLink[];
-}
-
-/**
- * Sections visibility configuration
- * Control which sections appear on the index page
- */
-export interface SectionsConfig {
-  /** Show/hide About section */
-  about: boolean;
-  /** Show/hide Projects section */
-  projects: boolean;
-  /** Show/hide Blog section */
-  blog: boolean;
-  /** Show/hide Contact section */
-  contact: boolean;
-}
-
-/**
- * Main site configuration interface
- */
 export interface SiteConfig {
-  /** Site/Portfolio name */
+  /** Full name, used in the masthead and footer. */
   name: string;
-  /** Main title/headline */
+  /** Default <title> for the homepage. */
   title: string;
-  /** Site description for SEO and hero section */
+  /** Default meta description. */
   description: string;
-  /** Path to avatar/logo image */
-  avatar: string;
-  /** Location/City */
-  location: string;
-  /** Contact email */
-  email: string;
-  /** Social media profile links */
-  socialLinks: SocialLinks;
-  /** Enable ThemeSelector (dropdown) instead of ThemeToggle (checkbox) */
-  enableThemeSelector: boolean;
-  /** Extra links configuration for FAB component */
-  extraLinks: ExtraLinks;
-  /** Sections visibility configuration (Hero is always visible) */
-  sections: SectionsConfig;
+  /**
+   * Homepage sections that can be switched off. The title block, abstract and
+   * introduction are always shown.
+   */
+  sections: {
+    research: boolean;
+    projects: boolean;
+    writing: boolean;
+    honors: boolean;
+    plates: boolean;
+  };
+  /** How many entries each homepage index section shows. */
+  previewCount: number;
+  /** How many albums are laid out in the front-page collage. */
+  collageCount: number;
 }
 
-/**
- * Site configuration object
- * Update these values to customize your portfolio
- */
 export const siteConfig: SiteConfig = {
   name: "Akshat Srivastava",
-  title: "Personal Website",
+  title: "Akshat Srivastava",
   description:
-    "A place for me to share my projects, blog posts, and more about my journey.",
-  avatar: "../assets/hero/pengu.jpg",
-  location: "🇮🇳 Gurugram, India",
-  email: "akshat.srivastava2255@gmail.com",
-  socialLinks: {
-    github: "https://github.com/bunchofcellulose",
-    linkedin: "https://www.linkedin.com/in/iam-akshat-srivastava/",
-    instagram: "https://www.instagram.com/bunchofcellulose",
-    discord: "https://discord.gg/bV8bxvTmzU",
-  },
-  enableThemeSelector: true,
-  extraLinks: {
-    enable: false,
-    links: [
-      {
-        link: "https://github.com/bunchofcellulose/bunchofcellulose.github.io",
-        icon: CodeXml,
-        label: "GitHub Repo",
-      },
-    ],
-  },
+    "Physics and mathematics at NTU. Astronomy olympiads, problem-solving, and the occasional dad joke.",
   sections: {
-    about: true,
+    research: true,
     projects: true,
-    blog: true,
-    contact: true,
+    writing: true,
+    honors: true,
+    plates: true,
   },
+  previewCount: 3,
+  collageCount: 4,
 };
+
+export const navLinks: NavLink[] = [
+  { id: "work", label: "Work", href: "/work" },
+  { id: "blog", label: "Writing", href: "/blog" },
+  // Appendix order: Honours is A, Plates is B, the FAQ is C.
+  { id: "honors", label: "Honors", href: "/honors" },
+  { id: "plates", label: "Plates", href: "/plates" },
+  { id: "faq", label: "FAQ", href: "/faq" },
+  { id: "links", label: "Links", href: "/links" },
+];

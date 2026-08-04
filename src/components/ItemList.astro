@@ -1,0 +1,58 @@
+---
+/**
+ * A list of entries: title on the left, one line of metadata set right, note
+ * underneath. `meta` is a date on every index that uses this.
+ */
+import { escapeHtml } from "../lib/html";
+
+export interface Item {
+  title: string;
+  href?: string;
+  meta?: string;
+  note?: string;
+}
+
+interface Props {
+  items: Item[];
+  /**
+   * The entries already hold HTML, escaped by their caller. Only Appendix A
+   * passes this, so it can set abbreviation footnote markers inside a title.
+   * Everything else hands over plain text and is escaped here, so the default
+   * stays "content is text".
+   */
+  html?: boolean;
+}
+
+const { items, html = false } = Astro.props;
+
+const rendered = items.map((item) =>
+  html
+    ? item
+    : {
+        ...item,
+        title: escapeHtml(item.title),
+        meta: item.meta && escapeHtml(item.meta),
+        note: item.note && escapeHtml(item.note),
+      },
+);
+---
+
+<ul class="itemlist">
+  {
+    rendered.map((item) => (
+      <li>
+        <div class="item__head">
+          <span class="item__title">
+            {item.href ? (
+              <a href={item.href} set:html={item.title} />
+            ) : (
+              <Fragment set:html={item.title} />
+            )}
+          </span>
+          {item.meta && <span class="item__meta" set:html={item.meta} />}
+        </div>
+        {item.note && <span class="item__note" set:html={item.note} />}
+      </li>
+    ))
+  }
+</ul>

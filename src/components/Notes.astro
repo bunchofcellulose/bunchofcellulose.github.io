@@ -1,0 +1,28 @@
+---
+/**
+ * Footnote apparatus. The separator is a short stub rule, as it is set in
+ * print, and each note carries a ↩ link back to its reference.
+ */
+interface Props {
+  notes: string[];
+}
+
+const { notes } = Astro.props;
+---
+
+{
+  notes.length > 0 && (
+    <aside class="notes" aria-label="Notes">
+      <ol class="notes__list">
+        {notes.map((note, i) => (
+          <li id={`fn-${i + 1}`}>
+            <span set:html={note} />
+            <a href={`#fnref-${i + 1}`} class="notes__back" aria-label="Back to reference">
+              ↩
+            </a>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  )
+}

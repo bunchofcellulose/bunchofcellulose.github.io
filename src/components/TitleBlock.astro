@@ -1,0 +1,95 @@
+---
+/**
+ * The head of the document: title, structural rule, author, then hanging
+ * affiliation and contact lines. Flush left, as preprint classes set it.
+ * A portrait may sit to the right, captioned like a plate.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+export interface ContactLine {
+  label: string;
+  text: string;
+  href?: string;
+  italic?: boolean;
+}
+
+interface Props {
+  title: string;
+  author: string;
+  /** One entry per line; each hangs under the author, as in a paper. */
+  affiliation?: string[];
+  contacts?: ContactLine[];
+  portrait?: ImageMetadata;
+  portraitAlt?: string;
+  portraitCaption?: string;
+}
+
+const {
+  title,
+  author,
+  affiliation,
+  contacts = [],
+  portrait,
+  portraitAlt,
+  portraitCaption,
+} = Astro.props;
+---
+
+<header class="titleblock" id="top">
+  <div class="titleblock__inner">
+    <div class="titleblock__text">
+      <h1 class="titleblock__title">{title}</h1>
+
+      <hr class="titleblock__rule" />
+
+      <p class="titleblock__author">{author}</p>
+
+      {
+        (affiliation ?? []).map((line) => (
+          <p class="titleblock__meta titleblock__meta--italic">{line}</p>
+        ))
+      }
+
+      {
+        contacts.map((line) => (
+          <p class="titleblock__meta">
+            <span class="titleblock__meta--italic">{line.label}:</span>{" "}
+            {
+              line.href ? (
+                <a
+                  href={line.href}
+                  class="mono"
+                  target={line.href.startsWith("http") ? "_blank" : undefined}
+                  rel={line.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                >
+                  {line.text}
+                </a>
+              ) : (
+                <span class="mono">{line.text}</span>
+              )
+            }
+          </p>
+        ))
+      }
+    </div>
+
+    {
+      portrait && (
+        <figure class="titleblock__portrait">
+          {/* Width only: the height follows the photograph, so the `width` and
+              `height` attributes describe the file that is actually served and
+              the space is reserved correctly before it loads. */}
+          <Image
+            src={portrait}
+            alt={portraitAlt ?? author}
+            width={Math.min(portrait.width, 320)}
+            loading="eager"
+            densities={[1, 2]}
+          />
+          {portraitCaption && <figcaption>{portraitCaption}</figcaption>}
+        </figure>
+      )
+    }
+  </div>
+</header>

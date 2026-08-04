@@ -1,0 +1,114 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Section from "../../components/Section.astro";
+import ResearchList from "../../components/ResearchList.astro";
+import ExperienceList from "../../components/ExperienceList.astro";
+import ItemList from "../../components/ItemList.astro";
+// import SimulationGrid from "../../components/SimulationGrid.astro";
+import { period } from "../../lib/format";
+import { byProjectRecency } from "../../lib/order";
+import { pageHead } from "../../lib/pagehead";
+
+const head = await pageHead("work");
+
+const projects = (await getCollection("projects")).sort(byProjectRecency);
+
+const research = await getEntry("research", "research");
+const papers = research?.data.items ?? [];
+
+const experience = await getEntry("experience", "experience");
+const positions = experience?.data.items ?? [];
+
+// Simulations are commented out for now — the section, its data and its import.
+// The collection, its schema and `SimulationGrid` are all untouched, so
+// restoring it is uncommenting these lines and the block in the template.
+// const simulations = await getEntry("simulations", "simulations");
+// const sims = simulations?.data.items ?? [];
+
+const items = projects.map((entry) => ({
+  title: entry.data.title,
+  href: `/work/${entry.id}`,
+  meta: period(entry.data.startDate, entry.data.endDate),
+  note: entry.data.description,
+}));
+---
+
+<Layout
+  title={head.title}
+  description={head.description}
+  currentPage="work"
+  runningHead={head.title}
+>
+  <main class="sheet paper">
+    <PageHead label={head.label} title={head.title} lead={head.lead} />
+
+    {
+      papers.length > 0 && (
+        <Section heading="Research">
+          <ResearchList items={papers} />
+        </Section>
+      )
+    }
+
+    {
+      positions.length > 0 && (
+        <Section heading="Experience">
+          <ExperienceList items={positions} />
+        </Section>
+      )
+    }
+
+    <Section heading="Projects">
+      {
+        items.length > 0 ? (
+          <ItemList items={items} />
+        ) : (
+          <p class="empty">No entries.</p>
+        )
+      }
+    </Section>
+
+    {/*
+      sims.length > 0 && (
+        <Section heading="Simulations and animations">
+          <p class="lead">
+            Small interactive pieces and plots — mostly things built to
+            understand a problem rather than to be published.
+          </p>
+          <SimulationGrid items={sims} />
+        </Section>
+      )
+    */}
+
+    <p class="colophon">
+      A consolidated portfolio is available as a{" "}
+      <a href="/assets/portfolio.pdf" target="_blank" rel="noopener noreferrer">
+        PDF
+      </a>.
+    </p>
+  </main>
+</Layout>
+
+<style>
+  .empty {
+    font-style: italic;
+    color: var(--ink-mute);
+  }
+
+  .lead {
+    max-width: var(--measure);
+    margin-bottom: 1rem;
+    color: var(--ink-soft);
+  }
+
+  .colophon {
+    margin-top: 2.25rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+    max-width: var(--measure);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+</style>

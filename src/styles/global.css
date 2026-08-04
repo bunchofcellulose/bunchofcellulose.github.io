@@ -1,4 +1,1187 @@
+/* ==========================================================================
+   Design system — academic preprint
+   Monochrome paper, one serif, a narrow measure, and real paper apparatus:
+   numbered sections, an abstract, figures, booktabs tables, footnotes and a
+   reference list. Restraint is the whole point — no cards, no tints, no
+   shadows, no decoration.
+   ========================================================================== */
+
 @import "tailwindcss";
-@plugin "daisyui" {
-  themes: light --default, dark --prefersdark, synthwave, retro, valentine, dim;
-};
+
+/* Libertinus Serif — the Linux Libertine successor, the closest freely
+   licensed face to a LaTeX document that still reads well on screen. */
+@import "@fontsource/libertinus-serif/latin-400.css";
+@import "@fontsource/libertinus-serif/latin-400-italic.css";
+@import "@fontsource/libertinus-serif/latin-600.css";
+@import "@fontsource/libertinus-serif/latin-600-italic.css";
+@import "@fontsource/libertinus-serif/latin-700.css";
+@import "@fontsource-variable/inconsolata/wght.css";
+
+/* KaTeX, for maths in Markdown. Imported from the package rather than a CDN so
+   the stylesheet and its Computer Modern fonts are self-hosted and fingerprinted
+   like every other face here — no third-party request. */
+@import "katex/dist/katex.min.css";
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Cool, slightly grey paper — never pure white, and never pure black ink.
+     Both themes are deliberately held below full contrast so neither glares. */
+  --paper: #f6f7f9;
+  --paper-shade: #ebeef2;
+  --ink: #2b313a;
+  --ink-soft: #454c57;
+  --ink-mute: #767e8a;
+  /* Two rule weights only: structural rules are 1.5px and near-ink,
+     soft dividers are 1px at low contrast. */
+  --rule-strong: #3d444e;
+  --rule: #ccd2da;
+  --rule-soft: #e1e5eb;
+
+  /* Monochrome links: ink coloured, distinguished by the underline. */
+  --link: var(--ink);
+  --link-rule: rgba(43, 49, 58, 0.36);
+
+  --selection: rgba(43, 49, 58, 0.11);
+
+  /* Body measure: ~68 characters at the base size. */
+  --measure: 34rem;
+  --measure-wide: 46rem;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* Cool charcoal, not black; ink is a soft blue-grey white, not #fff. */
+  --paper: #1b1f25;
+  --paper-shade: #232831;
+  --ink: #d2d8e0;
+  --ink-soft: #b4bbc6;
+  --ink-mute: #838c99;
+  --rule-strong: #b0b8c3;
+  --rule: #363d48;
+  --rule-soft: #2a3038;
+
+  --link: var(--ink);
+  --link-rule: rgba(210, 216, 224, 0.38);
+
+  --selection: rgba(210, 216, 224, 0.14);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-shade: var(--paper-shade);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+  --color-rule: var(--rule);
+
+  --font-serif: "Libertinus Serif", "Linux Libertine", Palatino, Georgia, serif;
+  --font-mono: "Inconsolata Variable", ui-monospace, "SF Mono", monospace;
+}
+
+/* --------------------------------------------------------------------------
+   2. Base
+   -------------------------------------------------------------------------- */
+
+html {
+  /* Libertinus has a modest x-height, so it wants a larger base size. */
+  font-size: 19px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+/* Applied only for the duration of a theme toggle (see Layout.astro), so the
+   whole page cross-fades instead of snapping, and nothing else feels laggy. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fade,
+  html.theme-fade *,
+  html.theme-fade *::before,
+  html.theme-fade *::after {
+    transition:
+      background-color 300ms ease,
+      color 300ms ease,
+      border-color 300ms ease,
+      text-decoration-color 300ms ease,
+      fill 300ms ease,
+      stroke 300ms ease !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.62;
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+/* Links carry an underline, not a colour. */
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-rule);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 0.12s ease;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+a.plain {
+  text-decoration: none;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 2rem 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+sup {
+  /* Raise by a fixed amount rather than `vertical-align: super`, which rides
+     too high, and keep it out of the line box so leading stays even. */
+  position: relative;
+  top: -0.42em;
+  vertical-align: baseline;
+  line-height: 0;
+  font-size: 0.74em;
+}
+
+/* --------------------------------------------------------------------------
+   3. Page frame
+   -------------------------------------------------------------------------- */
+
+.sheet {
+  max-width: var(--measure-wide);
+  margin: 0 auto;
+  padding-inline: 1.5rem;
+}
+
+/* Small-caps label, used for the running head, nav and metadata. */
+.smallcaps {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.07em;
+  font-size: 0.86rem;
+  color: var(--ink-mute);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. Title block — set like the head of a paper
+   -------------------------------------------------------------------------- */
+
+/* Flush left, as most preprint classes set it. A photo may sit beside it. */
+.titleblock {
+  padding-block: 2.75rem 1.75rem;
+}
+
+.titleblock__inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.titleblock__text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.titleblock__portrait {
+  flex-shrink: 0;
+  width: clamp(140px, 22vw, 208px);
+}
+
+/* The photograph's own shape. It was forced square with `object-fit: cover`,
+   which cut the top and bottom off an upright portrait; the width above is the
+   only dimension set, and the height follows the picture. */
+.titleblock__portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.titleblock__portrait figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--ink-mute);
+  text-align: center;
+}
+
+.titleblock__title {
+  /* Deliberately restrained: a paper title is not a hero headline. */
+  font-size: clamp(1.6rem, 3.4vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.22;
+}
+
+.titleblock__rule {
+  border: none;
+  border-top: 1.5px solid var(--rule-strong);
+  margin: 1.15rem 0 1rem;
+}
+
+.titleblock__author {
+  font-weight: 600;
+}
+
+/* Affiliation and contact lines hang, as in a real author block. */
+.titleblock__meta {
+  margin-top: 0.25rem;
+  margin-left: 1.1em;
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+}
+
+.titleblock__meta--italic {
+  font-style: italic;
+}
+
+.runin {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .titleblock__inner {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Abstract
+   -------------------------------------------------------------------------- */
+
+/* Run-in "Abstract:" label, as preprint classes set it. */
+.abstract {
+  margin-bottom: 1.5rem;
+  max-width: var(--measure);
+  font-size: 0.97rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.abstract p + p {
+  margin-top: 0.7rem;
+}
+
+.keywords {
+  margin-bottom: 1.75rem;
+  max-width: var(--measure);
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+}
+
+/* --------------------------------------------------------------------------
+   6. Numbered sections
+   Counters live on the article so numbering is automatic and gapless.
+   -------------------------------------------------------------------------- */
+
+.paper {
+  counter-reset: section figure table chart;
+}
+
+.section {
+  margin-top: 2.5rem;
+}
+
+.section__heading {
+  counter-increment: section;
+  counter-reset: subsection;
+  /* Only ~1.2x body: a flat scale is what makes it read as a document. */
+  font-size: 1.18rem;
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+}
+
+.section__heading::before {
+  content: counter(section);
+  /* Hanging number, so headings align with the text below. */
+  display: inline-block;
+  min-width: 1.6rem;
+  margin-left: -1.6rem;
+  color: var(--ink-mute);
+  font-weight: 400;
+}
+
+.subsection__heading {
+  counter-increment: subsection;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.subsection__heading::before {
+  content: counter(section) "." counter(subsection);
+  display: inline-block;
+  min-width: 2.4rem;
+  margin-left: -2.4rem;
+  color: var(--ink-mute);
+  font-weight: 400;
+}
+
+/* Unnumbered headings (Contents, References, Notes). */
+.section__heading--plain {
+  counter-increment: none;
+}
+
+.section__heading--plain::before {
+  content: none;
+  margin-left: 0;
+  min-width: 0;
+}
+
+/* Indent the section bodies so the hanging numbers have room. */
+.section__body {
+  padding-left: 1.6rem;
+}
+
+@media (max-width: 640px) {
+  .section__heading::before,
+  .subsection__heading::before {
+    margin-left: 0;
+  }
+
+  .section__body {
+    padding-left: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Contents list
+   -------------------------------------------------------------------------- */
+
+/* Set between two structural rules, as a paper's table of contents is. */
+.contents-block {
+  margin: 2.25rem 0 0;
+  padding-block: 0.9rem;
+  border-top: 1.5px solid var(--rule-strong);
+  border-bottom: 1.5px solid var(--rule-strong);
+}
+
+.contents-block__label {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+}
+
+.contents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 2.5rem;
+  font-size: 0.96rem;
+}
+
+.contents li {
+  margin-bottom: 0.3rem;
+  break-inside: avoid;
+}
+
+.contents__num {
+  display: inline-block;
+  min-width: 1.5rem;
+  color: var(--ink-mute);
+}
+
+@media (max-width: 560px) {
+  .contents {
+    columns: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Item lists — publications, projects, honors
+   A hanging-indent entry with the date set to the right.
+   -------------------------------------------------------------------------- */
+
+.itemlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* An index page puts its list straight under the page head, where the lead
+   paragraph would otherwise sit hard against the first title and read as part
+   of the entry. Sectioned pages need nothing: `.section` brings its own
+   2.5rem. */
+.pagehead + .itemlist {
+  margin-top: 1.6rem;
+}
+
+/* No hairline here, deliberately. These entries are only two lines — a bold
+   title with a right-set date, then a muted note — so whitespace already
+   separates them, and a rule between every pair reads as a ladder. Rules are
+   reserved for lists whose entries are tall enough to be ambiguous
+   (see ResearchList, ExperienceList, LinkList), the same principle as booktabs
+   having no interior rules. */
+.itemlist > li {
+  margin-bottom: 1rem;
+}
+
+.itemlist > li:last-child {
+  margin-bottom: 0;
+}
+
+.item__head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.item__title {
+  font-weight: 600;
+}
+
+.item__meta {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-mute);
+  white-space: nowrap;
+}
+
+.item__note {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 560px) {
+  .item__head {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .item__meta {
+    margin-left: 0;
+  }
+}
+
+/* A tight itemised list, as in LaTeX's itemize. Tailwind's preflight strips
+   list markers, so they have to be asked for explicitly. */
+.tightlist {
+  margin: 0;
+  padding-left: 1.35rem;
+  list-style: disc;
+}
+
+.tightlist > li {
+  margin-bottom: 0.35rem;
+}
+
+.tightlist > li::marker {
+  color: var(--ink-mute);
+}
+
+/* --------------------------------------------------------------------------
+   9. Figures
+   -------------------------------------------------------------------------- */
+
+.figure {
+  margin: 1.75rem 0;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.figure__caption {
+  margin-top: 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.figure__caption::before {
+  counter-increment: figure;
+  content: "Figure " counter(figure) ": ";
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Plates in justified rows, each numbered in sequence.
+
+   This was an `auto-fill` grid of 4:3 cells, which cropped every upright
+   photograph to a landscape box and threw away a third of it. Instead each
+   plate is set at its own aspect ratio, published by `Plates.astro` as
+   `--plate-ar`, and the row is justified: `flex-basis` and `flex-grow` are both
+   proportional to that ratio, so a row's free space is shared out in proportion
+   to width — which is exactly the condition for every plate in the row to
+   resolve to the *same height*. Wide photographs earn more of the row than tall
+   ones, nothing is cropped, and no letterbox bars appear.
+
+   10rem is the target row *height*, not a width; the flex-basis derives each
+   width from it. It is deliberately smaller than it looks like it should be:
+   a row only reaches the target when it is full, so a large target puts two
+   plates in a row and then grows them enormously to fill it. Measured against
+   the real albums, 13rem produced rows from 247px to 405px tall; 10rem gives
+   three plates a row and holds them between 190px and 239px. */
+.plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.35rem 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.plate figure,
+.plate {
+  margin: 0;
+}
+
+.plate {
+  --plate-ar: 1.3333;
+  flex-grow: var(--plate-ar);
+  flex-shrink: 1;
+  flex-basis: calc(var(--plate-ar) * 10rem);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Without this the final row stretches its one or two orphans across the whole
+   sheet, several times taller than every row above. A spacer that outgrows any
+   real plate absorbs the leftover instead, leaving the last row at target
+   height. */
+.plates::after {
+  content: "";
+  flex-grow: 1000000;
+  flex-basis: 0;
+}
+
+.plate__frame {
+  /* The shape of the photograph itself. */
+  aspect-ratio: var(--plate-ar);
+  border: 1px solid var(--rule);
+  background: var(--paper-shade);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.plate__frame img {
+  width: 100%;
+  height: 100%;
+  /* A no-op now that the frame is the image's own ratio — kept so sub-pixel
+     rounding trims a hairline rather than squashing the picture. */
+  object-fit: cover;
+  display: block;
+  border: none;
+}
+
+/* A phone is narrower than one row of plates, so shorten the target row. */
+@media (max-width: 560px) {
+  .plate {
+    flex-basis: calc(var(--plate-ar) * 7rem);
+  }
+}
+
+.plate__placeholder {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-mute);
+}
+
+.plate__caption {
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.plate__caption::before {
+  counter-increment: figure;
+  content: "Fig. " counter(figure) ". ";
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   10. Tables — booktabs: rules above and below the head, and at the foot.
+   No vertical rules, ever.
+   -------------------------------------------------------------------------- */
+
+/* A table and its caption. The caption sits outside .table-wrap so it does not
+   scroll sideways with a wide table. */
+.table-figure {
+  margin: 1.75rem 0;
+  max-width: min(100%, var(--measure-wide));
+}
+
+.table-wrap {
+  margin: 1.75rem 0;
+  overflow-x: auto;
+}
+
+.table-figure .table-wrap {
+  margin: 0;
+}
+
+/* Captions sit below the table, matching figures, plates and charts. Journals
+   usually set table captions above; consistency within the page wins here. */
+.table__caption {
+  margin-top: 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.table__caption::before {
+  counter-increment: table;
+  content: "Table " counter(table) ": ";
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Charts carry their own sequence, separate from figures and tables. The
+   caption is authored in the Markdown so the number is in the static HTML
+   rather than depending on the runtime. */
+.chart-figure {
+  margin: 1.75rem 0;
+  max-width: min(100%, var(--measure-wide));
+}
+
+.chart-figure .chart {
+  margin-block: 0;
+}
+
+.chart__caption {
+  margin-top: 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.chart__caption::before {
+  counter-increment: chart;
+  content: "Chart " counter(chart) ": ";
+  font-weight: 600;
+  color: var(--ink);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+table th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.4rem 1.1rem 0.4rem 0;
+  border-top: 1.5px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+table td {
+  padding: 0.4rem 1.1rem 0.4rem 0;
+  color: var(--ink-soft);
+}
+
+table tbody tr:last-child td {
+  border-bottom: 1.5px solid var(--rule-strong);
+}
+
+table th:last-child,
+table td:last-child {
+  padding-right: 0;
+}
+
+/* Figures in numeric columns line up. */
+table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   11. Footnotes
+   -------------------------------------------------------------------------- */
+
+/* A reference marker is apparatus, not part of the sentence it sits in: mono
+   against the serif, always regular weight — it hangs off bold titles in
+   Appendix A and would otherwise inherit their weight and read as a numeral in
+   the title — and muted, so the eye steps over it. */
+.fnref {
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--ink-mute);
+}
+
+.fnref:hover {
+  text-decoration: underline;
+  color: var(--ink);
+}
+
+.notes {
+  margin-top: 2.75rem;
+  padding-top: 0.9rem;
+  position: relative;
+}
+
+/* A short stub rule, as a footnote separator is set in print. */
+.notes::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8rem;
+  border-top: 1px solid var(--rule);
+}
+
+.notes__list {
+  margin: 0;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.notes__list li {
+  margin-bottom: 0.4rem;
+}
+
+.notes__list li::marker {
+  color: var(--ink-mute);
+}
+
+.notes__list li:target {
+  background: var(--selection);
+}
+
+.notes__back {
+  text-decoration: none;
+  margin-left: 0.3rem;
+  color: var(--ink-mute);
+}
+
+/* The abbreviation a footnote defines. Three things hold it apart from its
+   expansion — the mono face, full ink against the note's soft grey, and a wide
+   word space — which is why no dash sits between them.
+
+   Sized in `em`, deliberately not with the `.mono` utility: that is a fixed
+   0.84rem, so inside this 0.9rem list it came out visibly smaller than the
+   expansion it labels. 1.04 rather than 1 because an abbreviation is all caps
+   and Inconsolata's cap height is ~4% short of Libertinus's at the same size —
+   matching the caps is what makes the two read as one line of text. */
+.notes__abbr {
+  font-family: var(--font-mono);
+  font-size: 1.04em;
+  color: var(--ink);
+  margin-right: 0.3em;
+}
+
+/* --------------------------------------------------------------------------
+   12. References — hanging indent, bracketed numbers
+   -------------------------------------------------------------------------- */
+
+.references {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: ref;
+  font-size: 0.94rem;
+}
+
+.references > li {
+  counter-increment: ref;
+  position: relative;
+  padding-left: 2.6rem;
+  margin-bottom: 0.65rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.references > li::before {
+  content: "[" counter(ref) "]";
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-mute);
+}
+
+.references__title {
+  color: var(--ink);
+}
+
+.references__url {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------------------
+   13. Prose — long-form content (blog posts, project write-ups)
+   Descendant selectors, and margins rather than `* + *`, on purpose: they work
+   whether or not the renderer wraps the content. Markdoc used to wrap it in an
+   <article>, which made every `.prose > *` rule match only the wrapper.
+   -------------------------------------------------------------------------- */
+
+.prose {
+  counter-reset: prose-section figure table chart;
+  font-size: 1rem;
+  line-height: 1.68;
+  color: var(--ink-soft);
+}
+
+.prose :is(p, ul, ol, dl, blockquote, pre, figure, hr, h1, h2, h3, h4, h5, h6) {
+  max-width: var(--measure);
+}
+
+.prose :is(pre, table, figure, img, .chart, .embed, .table-wrap) {
+  max-width: min(100%, var(--measure-wide));
+}
+
+/* Vertical rhythm from bottom margins, since the wrapper defeats `* + *`. */
+.prose :is(p, ul, ol, dl, blockquote, pre, figure, .chart, .embed, .table-wrap) {
+  margin-top: 0;
+  margin-bottom: 1.15rem;
+}
+
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--ink);
+  margin-top: 2.1rem;
+  margin-bottom: 0.55rem;
+}
+
+/* Numbered headings, as in a paper. */
+.prose h2 {
+  counter-increment: prose-section;
+  counter-reset: prose-subsection;
+  font-size: 1.26rem;
+}
+
+.prose h2::before {
+  content: counter(prose-section) "\2003";
+  color: var(--ink-mute);
+  font-weight: 400;
+}
+
+.prose h3 {
+  counter-increment: prose-subsection;
+  font-size: 1.08rem;
+}
+
+.prose h3::before {
+  content: counter(prose-section) "." counter(prose-subsection) "\2003";
+  color: var(--ink-mute);
+  font-weight: 400;
+}
+
+.prose h4 {
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.4rem;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ul ul {
+  list-style: circle;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin-bottom: 0.3rem;
+}
+
+.prose li::marker {
+  color: var(--ink-mute);
+}
+
+.prose li :is(ul, ol) {
+  margin-top: 0.3rem;
+  margin-bottom: 0;
+}
+
+/* Block quotation: smaller and indented, not decorated with a bar. */
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ink-mute);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--paper-shade);
+  padding: 0.08em 0.28em;
+}
+
+.prose pre {
+  background: var(--paper-shade);
+  border: 1px solid var(--rule-soft);
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.prose figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+/* A caption authored as a <p> after a Markdown table would otherwise pick up
+   `margin-top: 0` from the block rule above, which outranks .table__caption. */
+.prose .table__caption {
+  margin-top: 0.55rem;
+}
+
+.prose hr {
+  margin-block: 2.25rem;
+  max-width: var(--measure);
+}
+
+.prose > :first-child,
+.prose > :first-child > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child,
+.prose > :last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   14. Maths — KaTeX, rendered at build time
+   `$x$` inline and `$$…$$` display, in any `.md`. The stylesheet is imported at
+   the top of this file; everything here is the fit to *this* document.
+   -------------------------------------------------------------------------- */
+
+/* KaTeX ships `font-size: 1.21em`, a compensation for body faces with a larger
+   x-height than Computer Modern's. Libertinus is not one of them — it is why the
+   root size is 19px — so the default set every equation a quarter too large
+   beside its own paragraph. Measured from the font files: KaTeX_Main's x-height
+   is 0.4420em and Libertinus Serif's is 0.4290em, and 0.4290/0.4420 = 0.97, so
+   an `x` in maths is exactly as tall as an `x` in the sentence around it. */
+.katex {
+  font-size: 0.97em;
+}
+
+/* Display maths is centred by KaTeX, which also sets `white-space: nowrap` on
+   it — so a long equation would push the page sideways. Same rule as wide tables
+   and charts: it scrolls inside its own container and the page never does. The
+   padding leaves room for the scrollbar without clipping descenders. */
+.katex-display {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.35rem;
+}
+
+/* An equation is not a paragraph: no first-line indent follows it in `typeset`
+   mode, which is how LaTeX resumes text after a display. */
+.typeset .prose .katex-display + p {
+  text-indent: 0;
+}
+
+/* KaTeX's error markup is red, the one colour this palette does not have. If an
+   expression fails to parse, show it as literal source in the mono face instead,
+   so a broken formula reads as a mistake rather than as decoration. */
+.katex-error {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--ink-mute) !important;
+  border-bottom: 1px dotted var(--ink-mute);
+}
+
+/* --------------------------------------------------------------------------
+   15. Optional: true typeset paragraph texture
+   Off by default — we set ragged-right with a blank line between paragraphs,
+   which is the more comfortable way to read on screen. Add `typeset` to the
+   <body> (see Layout.astro) to switch to justified, first-line-indented
+   paragraphs with hyphenation, as a printed paper actually sets them.
+   -------------------------------------------------------------------------- */
+
+.typeset .prose :is(p, li) {
+  text-align: justify;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+
+.typeset .prose p {
+  margin-bottom: 0;
+}
+
+/* First paragraph after a heading stays flush, as \parindent is suppressed. */
+.typeset .prose p + p {
+  text-indent: 1.5em;
+}
+
+/* Justification at a narrow measure produces rivers; go ragged instead. */
+@media (max-width: 620px) {
+  .typeset .prose :is(p, li) {
+    text-align: left;
+    hyphens: manual;
+  }
+
+  .typeset .prose p {
+    margin-bottom: 1.15rem;
+  }
+
+  .typeset .prose p + p {
+    text-indent: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. Print — return the page to actual paper
+   -------------------------------------------------------------------------- */
+
+@media print {
+  :root {
+    --paper: #ffffff;
+    --paper-shade: #ffffff;
+    --ink: #000000;
+    --ink-soft: #000000;
+    --ink-mute: #333333;
+    --rule-strong: #000000;
+    --rule: #888888;
+    --rule-soft: #bbbbbb;
+    --link: #000000;
+    --link-rule: transparent;
+  }
+
+  html {
+    font-size: 11pt;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  /* Screen-only chrome. */
+  .site-head,
+  .site-foot,
+  [data-theme-toggle],
+  .backlink {
+    display: none !important;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  /* Spell out link targets, as a printed document must. */
+  .prose a[href^="http"]::after,
+  .references a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  :is(h1, h2, h3, .section__heading, .subsection__heading) {
+    break-after: avoid-page;
+  }
+
+  .figure,
+  .table-wrap,
+  .plate,
+  .katex-display {
+    break-inside: avoid;
+  }
+
+  /* Paper does not scroll. A wide equation would be silently clipped at the
+     container edge, so let it run over instead — visible and fixable. */
+  .katex-display {
+    overflow: visible;
+  }
+}

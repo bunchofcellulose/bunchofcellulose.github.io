@@ -9,23 +9,22 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdoc": "^0.15.10",
-    "@astrojs/mdx": "^4.3.9",
-    "@astrojs/node": "^9.5.1",
-    "@astrojs/react": "^4.4.2",
-    "@astrojs/vercel": "^8.0.4",
-    "@keystatic/astro": "^5.0.6",
-    "@keystatic/core": "^0.5.48",
-    "@lucide/astro": "^0.552.0",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.3",
+    "@fontsource-variable/inconsolata": "^5.3.0",
+    "@fontsource/libertinus-serif": "^5.3.0",
     "@tailwindcss/vite": "^4.1.16",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
     "@vercel/analytics": "^1.6.1",
     "astro": "^5.15.2",
     "chart.js": "^4.5.1",
-    "daisyui": "^5.3.10",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
+    "katex": "^0.18.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "^4.1.16"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.3"
   }
 }
