@@ -1,5 +1,20 @@
 # Fields: role, org, orgHref (optional), period, note (optional)
 items:
+  - role: Problem Writer
+    org: Artificial Intelligence Physics Olympiad
+    orgHref: https://aipho.org/
+    period: Sep 2026 - present
+    note: >-
+      Writing high quality physics problems to test the capabilities of leading AI models.
+
+  - role: Problem Writer
+    org: Online Physics Olympiad
+    orgHref: https://opho.physoly.org
+    period: Aug 2026 - Sep 2026
+    note: >-
+      Wrote problems for the Online Physics Olympiad, a virtual competition for 
+      high school students testing them on their physics skills.
+
   - role: Founder and lead author
     org: AO Guide
     orgHref: https://www.aoguide.app
