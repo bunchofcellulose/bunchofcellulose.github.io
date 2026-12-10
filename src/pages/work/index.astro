@@ -22,6 +22,9 @@ const papers = research?.data.items ?? [];
 const experience = await getEntry("experience", "experience");
 const positions = experience?.data.items ?? [];
 
+const extracurriculars = await getEntry("extracurriculars", "extracurriculars");
+const activities = extracurriculars?.data.items ?? [];
+
 // Simulations are commented out for now — the section, its data and its import.
 // The collection, its schema and `SimulationGrid` are all untouched, so
 // restoring it is uncommenting these lines and the block in the template.
@@ -33,6 +36,7 @@ const parts = [
   { label: "Research", href: "#research", n: papers.length },
   { label: "Experience", href: "#experience", n: positions.length },
   { label: "Projects", href: "#projects", n: projects.length },
+  { label: "Extracurriculars", href: "#extracurriculars", n: activities.length },
 ].filter((p) => p.n > 0);
 
 const items = projects.map((entry) => ({
@@ -79,6 +83,14 @@ const items = projects.map((entry) => ({
         )
       }
     </Section>
+
+    {
+      activities.length > 0 && (
+        <Section heading="Leadership and extracurriculars" id="extracurriculars">
+          <ExperienceList items={activities} />
+        </Section>
+      )
+    }
 
     {/*
       sims.length > 0 && (

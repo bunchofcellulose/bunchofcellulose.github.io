@@ -145,6 +145,12 @@ const experience = defineCollection({
   }),
 });
 
+/** Leadership and extracurriculars: the same shape as `experience`. */
+const extracurriculars = defineCollection({
+  loader: glob({ pattern: GLOB, base: "./src/content/extracurriculars" }),
+  schema: experience.schema,
+});
+
 /**
  * Interactive simulations, animations and plots, shown as numbered figures
  * below the project list.
@@ -340,6 +346,7 @@ export const collections = {
   albums,
   research,
   experience,
+  extracurriculars,
   simulations,
   honors,
   faq,

@@ -366,6 +366,7 @@ identity, `navLinks`, and which homepage sections are on.
 | `pages/pages.yaml` | the head of every sub-page, keyed by page: `label` (eyebrow), `title`, `lead`, `description` | `/work`, `/blog`, `/honors`, `/plates`, `/links`, `/404` |
 | `research/research.yaml` | `items[]`: papers and proposals, with `kind`, `venue`, `year`, `pdf`. Keep `note` to a sentence or two | §Research + `/work` |
 | `experience/experience.yaml` | `items[]`: `role`, `org`, `orgHref`, `period`, `note` | `/work` |
+| `extracurriculars/extracurriculars.yaml` | same shape as `experience`: leadership and extracurriculars, as the CV lists them | `/work` (last section) |
 | `simulations/simulations.yaml` | `items[]`: interactive pieces, with `still` or `clip` media | `/work` |
 | `albums/*.yaml` | one album per file: `title`, `order`, `place`, `date`, `caption`, `cover?`, `photos[]` | Front-page collage + Appendix B |
 | `honors/honors.yaml` | `featured[]` and `categories[].items[]` both hold `{title, date, note}` (the shared `honor` schema); plus `scores`, `abbreviations` | §5 + Appendix A |
