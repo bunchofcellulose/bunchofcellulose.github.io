@@ -13,7 +13,8 @@ export type PageId =
   | "plates"
   | "honors"
   | "faq"
-  | "links";
+  | "links"
+  | "academics";
 
 export interface NavLink {
   id: PageId;
@@ -63,12 +64,20 @@ export const siteConfig: SiteConfig = {
   collageCount: 4,
 };
 
+/** The header: the sections a visitor browses. */
 export const navLinks: NavLink[] = [
   { id: "work", label: "Work", href: "/work" },
+  { id: "academics", label: "Academics", href: "/academics" },
   { id: "blog", label: "Writing", href: "/blog" },
-  // Appendix order: Honours is A, Plates is B, the FAQ is C.
   { id: "honors", label: "Honors", href: "/honors" },
   { id: "plates", label: "Plates", href: "/plates" },
+];
+
+/**
+ * The footer: reference pages that are linked to more than browsed. They left
+ * the header when Academics arrived and seven links crowded it.
+ */
+export const footLinks: NavLink[] = [
   { id: "faq", label: "FAQ", href: "/faq" },
   { id: "links", label: "Links", href: "/links" },
 ];

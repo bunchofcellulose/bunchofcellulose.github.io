@@ -52,27 +52,7 @@ const items = projects.map((entry) => ({
   <main class="sheet paper">
     <PageHead label={head.label} title={head.title} lead={head.lead} />
 
-    <p class="supplement">
-      <span class="runin">Supplementary material:</span>{" "}
-      <a href="/assets/portfolio.pdf" target="_blank" rel="noopener noreferrer">my portfolio</a> (PDF).
-    </p>
 
-    <div class="contents-block">
-      <p class="contents-block__label">Contents</p>
-      <ol class="contents">
-        {
-          parts.map((part, i) => (
-            <li>
-              <span class="contents__num">{i + 1}</span>
-              <a href={part.href} class="plain">
-                {part.label}{" "}
-                <span class="contents__count">({part.n})</span>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
 
     {
       papers.length > 0 && (
@@ -136,7 +116,8 @@ const items = projects.map((entry) => ({
   }
 
   .contents__count {
-    font-family: var(--font-mono);
+    font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
     font-size: 0.78em;
     color: var(--ink-mute);
   }

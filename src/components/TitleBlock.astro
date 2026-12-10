@@ -60,7 +60,7 @@ const {
                 <a
                   href={line.href}
                   class="mono"
-                  target={line.href.startsWith("http") ? "_blank" : undefined}
+                  target={line.href.startsWith("http") || line.href.endsWith(".pdf") ? "_blank" : undefined}
                   rel={line.href.startsWith("http") ? "noopener noreferrer" : undefined}
                 >
                   {line.text}

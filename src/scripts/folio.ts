@@ -82,8 +82,6 @@ onPage((signal) => {
 
     progressEl.style.transform = `scaleX(${Math.min(1, y / max).toFixed(4)})`;
 
-    const pages = Math.max(1, Math.ceil(doc.scrollHeight / vh));
-    const page = Math.min(pages, Math.floor((y + vh * 0.5) / vh) + 1);
     // On an essay, how much reading is left, from its expected reading time.
     let left = "";
     if (essay && minutes > 0) {
@@ -91,9 +89,10 @@ onPage((signal) => {
       const span = Math.max(1, essay.offsetHeight - vh * 0.6);
       const done = Math.min(1, Math.max(0, (y - top + vh * 0.4) / span));
       const remaining = Math.ceil(minutes * (1 - done));
-      left = remaining > 0 ? ` · ${remaining} min left` : " · finished";
+      left = remaining > 0 ? `${remaining} min left` : "finished";
     }
-    pageEl.textContent = `p. ${page} of ${pages}${left}`;
+    // "p. 2 of 6" counted viewports, not pages: decoration posing as data.
+    pageEl.textContent = left;
 
     // The current section is the last numbered heading above a reading line a
     // third of the way down the viewport.

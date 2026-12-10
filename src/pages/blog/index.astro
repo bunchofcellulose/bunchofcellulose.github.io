@@ -5,11 +5,14 @@
  * abstract beneath, and a mono line giving the expected reading time and the
  * essay's keywords.
  *
- * The keywords of every essay are gathered at the head, as a paper's are; on
- * interactive pages each one filters the index to the essays that carry it
- * (src/scripts/filter.ts). Without the script it is simply the list of topics.
+ * Each essay's tags sit in its own line under the note; on interactive pages a
+ * tag filters the index to the essays that carry it (src/scripts/filter.ts).
+ * A Keywords line under the lead did this once and was removed as clutter.
+ *
+ * The FAQ lives at /faq, but it is writing too, so it heads the index as an
+ * undated entry above the years.
  */
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
 import Section from "../../components/Section.astro";
@@ -32,14 +35,12 @@ const entries = posts.map((entry) => ({
   reading: readingTime(entry.body ?? ""),
 }));
 
+const faq = await getEntry("faq", "faq");
+const faqHead = await pageHead("faq");
+const questions = faq?.data.sections.reduce((n, s) => n + s.items.length, 0) ?? 0;
+
 const years = [...new Set(entries.map((e) => e.year))].sort((a, b) => b - a);
 
-/** Every keyword, most used first, then alphabetically. */
-const tally = new Map<string, number>();
-entries.forEach((e) => e.tags.forEach((t) => tally.set(t, (tally.get(t) ?? 0) + 1)));
-const keywords = [...tally.entries()]
-  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  .map(([tag]) => tag);
 ---
 
 <Layout
@@ -51,22 +52,30 @@ const keywords = [...tally.entries()]
   <main class="sheet paper" data-filter-scope>
     <PageHead label={head.label} title={head.title} lead={head.lead} />
 
-    {
-      keywords.length > 0 && (
-        <p class="keywords writing__keywords">
-          <span class="runin">Keywords:</span>{" "}
-          {keywords.map((tag, i) => (
-            <>
-              <button type="button" class="filter" data-filter={tag} aria-pressed="false">{tag}</button>{i < keywords.length - 1 ? ", " : ""}
-            </>
-          ))}
-          <span class="filter__count" data-filter-count aria-live="polite" />
-        </p>
-      )
-    }
+    {/* Shown only while a tag is pressed (src/scripts/filter.ts). */}
+    <p class="filter__status" data-filter-status hidden aria-live="polite">
+      Essays tagged <i data-filter-name></i><span data-filter-count></span>.{" "}
+      <button type="button" class="filter" data-filter-clear>Show all</button>
+    </p>
 
     {
       entries.length === 0 && <p class="empty">No entries.</p>
+    }
+
+    {
+      questions > 0 && (
+        <ul class="itemlist writing__pinned">
+          <li>
+            <div class="item__head">
+              <span class="item__title">
+                <a href="/faq">{faqHead.title}</a>
+              </span>
+            </div>
+            <span class="item__note">{faqHead.description}</span>
+            <span class="item__aside">{questions} questions</span>
+          </li>
+        </ul>
+      )
     }
 
     {
@@ -86,7 +95,12 @@ const keywords = [...tally.entries()]
                   {e.note && <span class="item__note">{e.note}</span>}
                   <span class="item__aside">
                     {e.reading}
-                    {e.tags.length > 0 && <> · {e.tags.join(", ")}</>}
+                    {e.tags.length > 0 && " · "}
+                    {e.tags.map((tag, i) => (
+                      <>
+                        <button type="button" class="filter" data-filter={tag} aria-pressed="false">{tag}</button>{i < e.tags.length - 1 ? ", " : ""}
+                      </>
+                    ))}
                   </span>
                 </li>
               ))}
@@ -107,15 +121,22 @@ const keywords = [...tally.entries()]
     color: var(--ink-mute);
   }
 
-  .writing__keywords {
+  .writing__pinned {
+    margin-top: 1.5rem;
+  }
+
+  .filter__status {
     margin-bottom: 1rem;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
   }
 
   .item__aside {
     display: block;
     margin-top: 0.2rem;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+    font-size: 0.84rem;
     color: var(--ink-mute);
   }
 

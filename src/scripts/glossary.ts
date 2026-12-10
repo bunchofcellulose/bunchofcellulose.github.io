@@ -14,7 +14,7 @@
  */
 import { onPage } from "./lifecycle";
 
-const SKIP = ".titleblock, .keywords, .notes, script, style, code, pre, .gloss, .folio, .preview";
+const SKIP = ".titleblock, .keywords, .notes, script, style, code, pre, .gloss, .folio, .preview, h1, h2, h3, h4";
 
 function textNodes(root: Element): Text[] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -45,6 +45,9 @@ function glossary(main: HTMLElement) {
     "g",
   );
 
+  // Only the first mention of each is marked: a dotted rule under every
+  // "NTU" on the page was noise, and one explanation is enough.
+  const seen = new Set<string>();
   for (const node of textNodes(main)) {
     const text = node.textContent ?? "";
     pattern.lastIndex = 0;
@@ -52,7 +55,11 @@ function glossary(main: HTMLElement) {
     pattern.lastIndex = 0;
     const frag = document.createDocumentFragment();
     let last = 0;
+    let marked = false;
     for (const match of text.matchAll(pattern)) {
+      if (seen.has(match[0])) continue;
+      seen.add(match[0]);
+      marked = true;
       frag.append(text.slice(last, match.index));
       const span = document.createElement("span");
       span.className = "gloss";
@@ -62,6 +69,7 @@ function glossary(main: HTMLElement) {
       frag.append(span);
       last = match.index! + match[0].length;
     }
+    if (!marked) continue;
     frag.append(text.slice(last));
     node.replaceWith(frag);
   }

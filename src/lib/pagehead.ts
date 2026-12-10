@@ -11,6 +11,7 @@ export type PageKey =
   | "plates"
   | "faq"
   | "links"
+  | "academics"
   | "notFound";
 
 export interface PageHeadText {

@@ -67,6 +67,7 @@ const pages = defineCollection({
     plates: pageHead,
     faq: pageHead,
     links: pageHead,
+    academics: pageHead,
     notFound: pageHead,
   }),
 });
@@ -240,6 +241,48 @@ const faq = defineCollection({
   }),
 });
 
+/**
+ * /academics: courses by semester. A course may carry a booklet, a PDF of my
+ * own that teaches the whole course; `pages` is printed beside its link.
+ */
+const academics = defineCollection({
+  loader: glob({ pattern: GLOB, base: "./src/content/academics" }),
+  schema: z.object({
+    programme: z.string(),
+    semesters: z.array(
+      z.object({
+        title: z.string(),
+        period: z.string(),
+        courses: z.array(
+          z.object({
+            code: z.string(),
+            title: z.string(),
+            units: z.number().int().positive(),
+            booklet: z.string().optional(),
+            pages: z.number().int().positive().optional(),
+          }),
+        ),
+      }),
+    ),
+    /** Lists of documents after the semesters: booklets, workbooks, notes. */
+    sections: z
+      .array(
+        z.object({
+          title: z.string(),
+          items: z.array(
+            z.object({
+              title: z.string(),
+              note: z.string().optional(),
+              href: z.string(),
+              pages: z.number().int().positive(),
+            }),
+          ),
+        }),
+      )
+      .default([]),
+  }),
+});
+
 /** Links: homepage summary plus the full /links page. */
 const links = defineCollection({
   loader: glob({ pattern: GLOB, base: "./src/content/links" }),
@@ -301,6 +344,7 @@ export const collections = {
   honors,
   faq,
   links,
+  academics,
   projects,
   blog,
 };

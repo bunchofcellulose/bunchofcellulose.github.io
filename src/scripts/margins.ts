@@ -4,9 +4,8 @@
  * Dates. A date in an index's right-hand column turns, under the pointer, into
  * how long ago it was — "Oct 2026" becomes "2 months ago" — and back again.
  *
- * Contents. Each Contents entry gets a dotted leader and the page it falls on,
- * a "page" being one viewport, as the running head counts them, so the
- * Contents reads like a printed one and agrees with the folio.
+ * (Contents entries used to get dotted leaders and the "page" they fell on,
+ * counted in viewports; removed as decoration posing as information.)
  */
 import { onPage } from "./lifecycle";
 
@@ -73,31 +72,4 @@ onPage((signal) => {
     row.addEventListener("pointerleave", hide, { signal });
     signal.addEventListener("abort", () => (hide(), ago_.remove()));
   }
-
-  const contents = document.querySelectorAll<HTMLAnchorElement>(".contents a[href^='#']");
-  if (!contents.length) return;
-  const place = () => {
-    const vh = window.innerHeight;
-    contents.forEach((a) => {
-      const target = document.getElementById(a.getAttribute("href")!.slice(1));
-      if (!target) return;
-      const page = Math.floor((target.getBoundingClientRect().top + window.scrollY) / vh) + 1;
-      const li = a.closest("li")!;
-      let num = li.querySelector<HTMLElement>(".contents__page");
-      if (!num) {
-        li.classList.add("has-leader");
-        const leader = document.createElement("span");
-        leader.className = "contents__leader";
-        leader.setAttribute("aria-hidden", "true");
-        num = document.createElement("span");
-        num.className = "contents__page";
-        li.append(leader, num);
-      }
-      num.textContent = String(page);
-    });
-  };
-  place();
-  window.addEventListener("resize", place, { passive: true, signal });
-  // Fonts and images settle after first paint; measure again once they have.
-  window.addEventListener("load", place, { once: true, signal });
 });

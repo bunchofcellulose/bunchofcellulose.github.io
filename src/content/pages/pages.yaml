@@ -2,7 +2,9 @@ work:
   label: Index
   title: Work
   lead: >-
-    Everything I have worked on, research first.
+    Most of this is also collected in my
+    <a href="/assets/portfolio.pdf">portfolio (PDF)</a>, last updated in
+    February 2026, so it is missing the newest work.
   description: >-
     Akshat Srivastava's research papers, olympiad problem-writing and teaching roles, and projects.
 
@@ -10,30 +12,31 @@ blog:
   label: Index
   title: Writing
   lead: >-
-    My personal thoughts, and the things I have learned along the way.
+    Essays on whatever I have been thinking about.
   description: >-
     My personal thoughts, and the things I have learned along the way.
 
 honors:
   label: Appendix A
   title: Honours and awards
-  lead: A complete record of my journey.
+  lead: >-
+    Olympiads and competitions I have taken part in since school.
   description: Olympiad results, awards and academic records.
 
 plates:
   label: Appendix B
   title: Plates
   lead: >-
-    My favorite moments captured in {photographs} photographs across {albums} albums.
+    {photographs} photographs so far, in {albums} albums.
   description: Photographs, grouped into albums.
 
 faq:
   label: Appendix C
   title: Frequently asked questions
   lead: >-
-    Questions that arrive often enough to be worth answering once. If you were
-    sent this page in reply to a message, the answer is here. I was inspired to write this
-    after reading <a href="https://samikgoyal.com/posts/faq/" target="_blank">FAQ</a> by Samik Goyal.
+    Questions I get asked often enough to answer once. If I sent you this link,
+    your answer is probably below. I was inspired to write this by Samik Goyal's
+    <a href="https://samikgoyal.com/posts/faq/">FAQ</a>.
   description: >-
     Answers to the questions I am asked most often about astronomy olympiads,
     AO Guide, research, university admissions, and myself.
@@ -41,13 +44,21 @@ faq:
 links:
   title: Links
   lead: >-
-    Things I recommend, and my friends' websites.
+    Things I would point you to, and my friends' websites.
   description: Programmes and tools Akshat Srivastava recommends, and friends' websites.
+
+academics:
+  title: Academics
+  lead: >-
+    Course booklets I claude-ed for my courses at NTU Singapore, and other academic resources I use.
+  description: >-
+    Akshat Srivastava's courses at NTU Singapore, with course booklets he wrote
+    for them.
 
 # The 404 page.
 notFound:
   label: Error 404
-  title: Reference not found
+  title: Page not found
   lead: >-
     There is no page at this address. It may have moved.
   description: That page does not exist.

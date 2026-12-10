@@ -126,8 +126,9 @@ const descriptor = (item: Work) =>
     position: absolute;
     left: 0;
     top: 0.15rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+    font-size: 0.9rem;
     color: var(--ink-mute);
   }
 
@@ -144,8 +145,9 @@ const descriptor = (item: Work) =>
   .worklist__year {
     margin-left: auto;
     flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+    font-size: 0.9rem;
     color: var(--ink-mute);
     white-space: nowrap;
   }
@@ -210,8 +212,9 @@ const descriptor = (item: Work) =>
   }
 
   .worklist__pages {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+    font-size: 0.78rem;
     color: var(--ink-mute);
     white-space: nowrap;
   }
@@ -227,12 +230,18 @@ const descriptor = (item: Work) =>
   }
 
   @media (max-width: 560px) {
+    /* On a phone the text gets the full width; the title still opens the PDF. */
+    .worklist > li.has-paper {
+      display: block;
+    }
+
     .worklist__paper {
-      width: 3.6rem;
+      display: none;
     }
 
     .worklist__head {
       flex-direction: column;
+      align-items: flex-start;
       gap: 0.1rem;
     }
 

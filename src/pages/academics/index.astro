@@ -1,0 +1,98 @@
+---
+/**
+ * /academics: one numbered section per semester, each a booktabs table of
+ * its courses. Content is src/content/academics/academics.yaml.
+ */
+import { getEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Section from "../../components/Section.astro";
+import ItemList from "../../components/ItemList.astro";
+import { pageHead } from "../../lib/pagehead";
+
+const academics = await getEntry("academics", "academics");
+if (!academics) throw new Error("Missing src/content/academics/academics.yaml");
+const { programme, semesters, sections } = academics.data;
+
+/** A document's note ends with its length, as a reference list gives pages. */
+const withPages = (note: string | undefined, pages: number) =>
+  `${note ? note.replace(/\.?$/, ". ") : ""}${pages} ${pages === 1 ? "page" : "pages"}.`;
+
+const head = await pageHead("academics");
+---
+
+<Layout
+  title={head.title}
+  description={head.description}
+  currentPage="academics"
+  runningHead={head.title}
+>
+  <main class="sheet paper">
+    <PageHead label={head.label} title={head.title} lead={head.lead} />
+
+    {
+      semesters.map((semester) => {
+        const units = semester.courses.reduce((sum, c) => sum + c.units, 0);
+        return (
+          <Section heading={semester.title}>
+            <figure class="table-figure">
+              <div class="table-wrap">
+                <table class="courses">
+                  <thead>
+                    <tr>
+                      <th scope="col">Code</th>
+                      <th scope="col">Course</th>
+                      <th scope="col" class="courses__num">AU</th>
+                      <th scope="col">Booklet</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {semester.courses.map((course) => (
+                      <tr>
+                        <td>{course.code}</td>
+                        <td>{course.title}</td>
+                        <td class="courses__num">{course.units}</td>
+                        <td>
+                          {course.booklet && (
+                            <a href={course.booklet} target="_blank" rel="noopener">
+                              PDF{course.pages && `, ${course.pages}\u00a0pp.`}
+                            </a>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <figcaption class="table__caption">
+                {semester.period}: {semester.courses.length} courses, {units} academic
+                units. {programme}.
+              </figcaption>
+            </figure>
+          </Section>
+        );
+      })
+    }
+
+    {
+      sections.map((section) => (
+        <Section heading={section.title}>
+          <ItemList
+            items={section.items.map((item) => ({
+              title: item.title,
+              href: item.href,
+              note: withPages(item.note, item.pages),
+            }))}
+          />
+        </Section>
+      ))
+    }
+  </main>
+</Layout>
+
+<style>
+  .courses .courses__num {
+    text-align: right;
+    font-variant-numeric: oldstyle-nums tabular-nums;
+  }
+</style>

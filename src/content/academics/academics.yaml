@@ -1,0 +1,88 @@
+# /academics: one entry per semester, newest last. `booklet` is a PDF in
+# public/assets/academics/ (written by me, the whole course in one document);
+# `pages` is its page count, printed beside the link.
+programme: >-
+  Physics and Mathematical Sciences, CN Yang Scholars Programme, Nanyang
+  Technological University
+semesters:
+  - title: Year 1, Semester 1
+    period: Aug to Dec 2026
+    courses:
+      - code: CY1001
+        title: The Systems Architecture of Life
+        units: 3
+      - code: CY1101
+        title: Molecule
+        units: 4
+        booklet: /assets/academics/cy1101-molecule.pdf
+        pages: 126
+      - code: CY1308
+        title: Physics
+        units: 3
+      - code: CY1601
+        title: Mathematics I
+        units: 4
+        booklet: /assets/academics/cy1601-mathematics-i.pdf
+        pages: 128
+      - code: MH1300
+        title: Foundations of Mathematics
+        units: 4
+        booklet: /assets/academics/mh1300-foundations-of-mathematics.pdf
+        pages: 105
+      - code: PH1105
+        title: Optics, Vibrations and Waves
+        units: 3
+        booklet: /assets/academics/ph1105-optics-vibrations-waves.pdf
+        pages: 94
+      - code: PH1198
+        title: Physics Laboratory Ia
+        units: 2
+      - code: PS0001
+        title: Introduction to Computational Thinking
+        units: 3
+
+# Further sections after the semesters, each a list of documents I wrote.
+# `pages` is printed after the note.
+sections:
+  - title: Booklets for other NTU courses
+    items:
+      - title: Real Analysis I
+        note: >-
+          MH3100, Semester 1 of AY2026/27, following Abbott's Understanding
+          Analysis.
+        href: /assets/academics/mh3100-real-analysis-i.pdf
+        pages: 106
+      - title: Mathematics II
+        note: >-
+          CY1602, Semester 2 of AY2026/27. The second mathematics course of the
+          CN Yang Scholars Programme.
+        href: /assets/academics/cy1602-mathematics-ii.pdf
+        pages: 162
+      - title: Ordinary Differential Equations
+        note: MH3110, Semester 2 of AY2026/27.
+        href: /assets/academics/mh3110-ordinary-differential-equations.pdf
+        pages: 125
+      - title: Quantum Mechanics I
+        note: PH2101, Semester 2 of AY2026/27.
+        href: /assets/academics/ph2101-quantum-mechanics-i.pdf
+        pages: 132
+
+  - title: Outside coursework
+    items:
+      - title: Geometric Anatomy of Theoretical Physics
+        note: >-
+          A booklet of F. P. Schuller's 28 video lectures (Erlangen, 2013/14),
+          from logic and sets through manifolds and Lie theory to bundles and
+          gauge theory.
+        href: /assets/academics/schuller-geometric-anatomy.pdf
+        pages: 219
+      - title: Integration Bee workbook
+        note: >-
+          1795 integrals with answers, arranged from easiest to hardest, for the
+          UK University Integration Bee.
+        href: /assets/academics/integration-workbook.pdf
+        pages: 106
+      - title: Integration Bee cheatsheet
+        note: Series expansions and standard results for the Integration Bee.
+        href: /assets/academics/integration-cheatsheet.pdf
+        pages: 3

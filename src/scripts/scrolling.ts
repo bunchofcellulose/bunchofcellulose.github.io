@@ -53,9 +53,16 @@ onPage((signal) => {
     root.classList.remove("is-scrolling");
   });
 
+  // Off-site links and documents (a CV, a paper, a booklet) open in a new
+  // tab, so the reader keeps their place here.
   for (const a of document.querySelectorAll<HTMLAnchorElement>("a[href]")) {
     if (a.protocol !== "http:" && a.protocol !== "https:") continue;
-    if (a.host === location.host) continue;
+    if (a.host === location.host) {
+      if (!a.pathname.toLowerCase().endsWith(".pdf")) continue;
+      a.target = "_blank";
+      a.rel = "noopener";
+      continue;
+    }
     a.target = "_blank";
     a.rel = "noopener noreferrer";
   }

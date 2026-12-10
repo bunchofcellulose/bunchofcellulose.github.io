@@ -10,7 +10,7 @@ tags:
   - Ivy League
   - NTU
 ---
-Continuing my [failure](./failure) blog, I'll be hereby revealing where my next 4 years will be spent.
+Continuing my [failure](/blog/failure) blog, I'll be hereby revealing where my next 4 years will be spent.
 
 ## Europe and Asia
 

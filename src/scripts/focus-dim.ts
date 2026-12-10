@@ -15,7 +15,6 @@ import { onPage } from "./lifecycle";
 const LISTS: [list: string, entry: string][] = [
   [".itemlist", ":scope > li"],
   [".worklist", ":scope > li"],
-  [".introduction__prose", ":scope > p"],
   [".plates:not(.plates--sheet)", ":scope > .plate"],
   [".linklist", ":scope > .linklist__row"],
   [".faqlist", ":scope > *"],

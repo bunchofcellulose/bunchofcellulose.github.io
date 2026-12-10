@@ -29,20 +29,20 @@
 :root {
   /* Cool, slightly grey paper — never pure white, and never pure black ink.
      Both themes are deliberately held below full contrast so neither glares. */
-  --paper: #f6f7f9;
-  --paper-shade: #ebeef2;
-  --ink: #2b313a;
-  --ink-soft: #454c57;
-  --ink-mute: #767e8a;
+  --paper: #fbfbfb;
+  --paper-shade: #f0f0f0;
+  --ink: #1c1c1c;
+  --ink-soft: #3a3a3a;
+  --ink-mute: #6b6b6b;
   /* Two rule weights only: structural rules are 1.5px and near-ink,
      soft dividers are 1px at low contrast. */
-  --rule-strong: #3d444e;
-  --rule: #ccd2da;
-  --rule-soft: #e1e5eb;
+  --rule-strong: #262626;
+  --rule: #d9d9d9;
+  --rule-soft: #ebebeb;
 
   /* Monochrome links: ink coloured, distinguished by the underline. */
   --link: var(--ink);
-  --link-rule: rgba(43, 49, 58, 0.36);
+  --link-rule: rgba(28, 28, 28, 0.36);
 
   --selection: rgba(43, 49, 58, 0.11);
 
@@ -54,18 +54,17 @@
 }
 
 :root[data-theme="dark"] {
-  /* Cool charcoal, not black; ink is a soft blue-grey white, not #fff. */
-  --paper: #1b1f25;
-  --paper-shade: #232831;
-  --ink: #d2d8e0;
-  --ink-soft: #b4bbc6;
-  --ink-mute: #838c99;
-  --rule-strong: #b0b8c3;
-  --rule: #363d48;
-  --rule-soft: #2a3038;
+  --paper: #101010;
+  --paper-shade: #1a1a1a;
+  --ink: #e4e4e4;
+  --ink-soft: #c0c0c0;
+  --ink-mute: #8f8f8f;
+  --rule-strong: #cacaca;
+  --rule: #2e2e2e;
+  --rule-soft: #202020;
 
   --link: var(--ink);
-  --link-rule: rgba(210, 216, 224, 0.38);
+  --link-rule: rgba(228, 228, 228, 0.38);
 
   --selection: rgba(210, 216, 224, 0.14);
 
@@ -480,8 +479,9 @@ sup {
 .item__meta {
   margin-left: auto;
   flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  font-size: 0.9rem;
   color: var(--ink-mute);
   white-space: nowrap;
 }
@@ -703,8 +703,9 @@ sup {
 
 .viewer__count {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  font-size: 0.88rem;
   color: var(--ink-mute);
   font-variant-numeric: tabular-nums;
 }
@@ -852,6 +853,27 @@ table th {
 table td {
   padding: 0.4rem 1.1rem 0.4rem 0;
   color: var(--ink-soft);
+}
+
+/* A hanging mark or zoom chrome a pixel or two past the edge must not let a
+   phone scroll sideways. `clip` (unlike `hidden`) keeps sticky positioning. */
+@media (max-width: 560px) {
+  html {
+    overflow-x: clip;
+  }
+}
+
+/* On a phone a header may wrap, and cells sit closer, so a four-column
+   Markdown table (which has no .table-wrap to scroll in) fits the screen. */
+@media (max-width: 560px) {
+  table th {
+    white-space: normal;
+  }
+
+  table th,
+  table td {
+    padding-right: 0.7rem;
+  }
 }
 
 /* A row header is a label, not a column head: no rules of its own, so the
@@ -1303,8 +1325,9 @@ table td {
 }
 
 .folio__page {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  font-size: 0.86rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1445,8 +1468,9 @@ table td {
 
 .preview__meta {
   margin-top: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  font-size: 0.82rem;
   color: var(--ink-mute);
 }
 
@@ -1473,8 +1497,9 @@ table td {
   content: counter(pc);
   display: inline-block;
   width: 1.1rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  font-size: 0.8rem;
   color: var(--ink-mute);
 }
 
@@ -1513,10 +1538,8 @@ table td {
 }
 
 /* 16.4 Linked highlighting (brush.ts). One thing shown twice — a panel and
-   its key — lights up together; the rest goes quiet. */
-.is-brushing .collage__tile:not(.is-brushed) {
-  opacity: 0.35;
-}
+   its key — lights up together. The other panels are left alone: dimming
+   three photographs to point at a fourth was more theatre than help. */
 
 .collage__tile,
 [data-brush] {
@@ -1581,14 +1604,6 @@ table td {
   text-underline-offset: 0.2em;
 }
 
-/* 16.6 The theme toggle's ink spill (Layout.astro). The browser's default
-   cross-fade is replaced by a circle of the new palette growing from the
-   button; the old page simply stays beneath it. */
-html.theme-radial::view-transition-old(root),
-html.theme-radial::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
 
 /* 16.7 Words that answer back (glossary.ts, margins.ts, plates.ts). Each is
    a typographic change under the pointer, in the spirit of a printed page that
@@ -1649,6 +1664,13 @@ html.theme-radial::view-transition-new(root) {
   justify-items: end;
 }
 
+/* Stacked under a title on a phone, the date belongs at the left edge. */
+@media (max-width: 560px) {
+  .is-dated {
+    justify-items: start;
+  }
+}
+
 .is-dated > .date-orig,
 .is-dated > .date-ago {
   grid-area: 1 / 1;
@@ -1682,43 +1704,6 @@ html.theme-radial::view-transition-new(root) {
   translate: 0.3rem 0;
 }
 
-/* Paragraph marks in the margin, as a referee's draft numbers them. */
-.interactive :is(.introduction__prose, .abstract, .prose) {
-  counter-reset: para;
-}
-
-.interactive :is(.introduction__prose, .abstract, .prose) > p {
-  counter-increment: para;
-  position: relative;
-}
-
-.interactive :is(.introduction__prose, .abstract, .prose) > p::before {
-  content: "¶" counter(para);
-  position: absolute;
-  left: -2.4rem;
-  top: 0.32em;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--ink-mute);
-  opacity: 0;
-  translate: 0.3rem 0;
-  transition:
-    opacity 0.2s ease,
-    translate 0.2s ease;
-  pointer-events: none;
-}
-
-.interactive :is(.introduction__prose, .abstract, .prose) > p:hover::before {
-  opacity: 1;
-  translate: 0 0;
-}
-
-@media (max-width: 640px) {
-  .interactive :is(.introduction__prose, .abstract, .prose) > p::before {
-    display: none;
-  }
-}
-
 /* Contents with dotted leaders and page numbers, as a printed one is set.
    The leader darkens and the entry glides under the pointer. */
 .contents li.has-leader {
@@ -1736,8 +1721,9 @@ html.theme-radial::view-transition-new(root) {
 }
 
 .contents__page {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  font-size: 0.9rem;
   color: var(--ink-mute);
   font-variant-numeric: tabular-nums;
 }
@@ -1976,7 +1962,8 @@ html.zooming::view-transition-new(zoom-figure) {
 }
 
 .filter__count {
-  font-family: var(--font-mono);
+  font-family: var(--font-serif);
+  font-variant-numeric: oldstyle-nums tabular-nums;
   font-size: 0.78em;
   color: var(--ink-mute);
 }
@@ -2032,16 +2019,6 @@ html.zooming::view-transition-new(zoom-figure) {
 
 .interactive .contents li.is-here a {
   color: var(--ink);
-}
-
-/* Section heads open their tracking slightly under the pointer, after
-   lunalgia.me's labels. */
-.interactive .section__heading {
-  transition: letter-spacing 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.interactive .section__heading:hover {
-  letter-spacing: 0.025em;
 }
 
 /* Arriving at a section by link: a rule draws itself under the heading, so
@@ -2112,21 +2089,6 @@ html.zooming::view-transition-new(zoom-figure) {
 /* A table row is read across, so the others step back a little further. */
 .interactive tbody.dims.has-focus > tr:not(.is-focus) {
   opacity: 0.4;
-}
-
-/* The header's sections: a rule draws in under the one the pointer is on,
-   left to right, in the weight of the title rule. */
-.interactive .site-head__link {
-  background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0 1.5px;
-  transition:
-    background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-    letter-spacing 0.5s ease;
-}
-
-.interactive .site-head__link:hover,
-.interactive .site-head__link:focus-visible {
-  background-size: 100% 1.5px;
-  letter-spacing: 0.02em;
 }
 
 /* A footnote under the pointer marks the marker that cites it (focus.ts). */
@@ -2310,6 +2272,11 @@ html[data-source] .itemlist > li { position: relative; padding-left: 3.2rem; }
 html[data-source] .itemlist > li::before { content: "\\item"; position: absolute; left: 0; top: 0.15rem; }
 
 /* A figure in source is an \includegraphics, not a picture. */
+/* A white page in a dark theme glares; take the PDF thumbnails down a step. */
+[data-theme="dark"] .worklist__page img {
+  filter: brightness(0.82);
+}
+
 /* Dimmed with filter: opacity(), which multiplies with an image's own
    opacity. Setting `opacity` instead overrode the 0 that hides the collage's
    and the viewer's resting frames, so two photographs showed at once. */

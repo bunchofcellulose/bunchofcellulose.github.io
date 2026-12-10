@@ -47,12 +47,21 @@ and restart.
 
 This file is the single source of visual truth. Read it before styling anything.
 
-**Palette.** Monochrome and **cool**. Light is a slightly grey paper
-(`#f6f7f9`) with blue-grey ink (`#2b313a`); dark is cool charcoal (`#1b1f25`)
-with soft blue-grey white (`#d2d8e0`). Neither theme runs to full contrast —
-no pure white, no pure black — deliberately, so neither glares. Links are
+**Palette.** Monochrome and **neutral**: light is a soft white (`#fbfbfb`)
+with near-black ink (`#1c1c1c`); dark is a deep charcoal (`#101010`) with soft
+white ink (`#e4e4e4`). No hue either way. History: a cool slate grey-blue was
+called "vibecoded" (slate is what an assistant reaches for when asked for
+something restrained); a warm paper read as greenish; a neutral grey
+(`#f7f7f6` / `#1a1a1a`) was tried too. Links are
 **ink-coloured and distinguished only by their underline**; there is no link
-colour. Exactly two rule weights:
+colour. Neither theme runs to pure white or black.
+
+**There is one palette.** A paper-colour button (Soft white, White, Ivory,
+Grey) existed briefly to choose this one and was removed once soft white and
+the deep charcoal were picked; the head script clears any stored
+`localStorage.palette` left behind.
+
+Exactly two rule weights:
 
 | Token | Weight | Use |
 | --- | --- | --- |
@@ -190,19 +199,18 @@ there.
 
 | Script | What it does |
 | --- | --- |
-| `folio.ts` | Running head that slides in past the title: title, current `§N`, "p. N of M" (a page is one viewport), and a 1.5px rule that fills as you read |
+| `folio.ts` | Running head that slides in past the title: title, current `§N` and a 1.5px rule that fills as you read; on essays, minutes left. (A "p. N of M" count of viewports was removed as decoration posing as data.) |
 | `previews.ts` | Hover/focus previews (gwern-style): `.fnref` → the footnote, `#section` anchors → heading and first entry, same-site page links → that page's label, `h1`, meta description and its numbered sections as a two-column contents (an essay: its date line and reading time; `/page#id`: that section's heading and first entry), fetched and cached. Header and footer links preview too. Fine pointers only |
 | `permalinks.ts` | Hanging section number turns to `§` on hover; a click copies the section's URL |
 | `source-view.ts` | `\` (or the footer button) shows the page as LaTeX: `\section{…}`, `\begin{abstract}` and so on, drawn with CSS pseudo-elements under `html[data-source]`. Escape compiles it back |
-| `ink.ts` | The console "referee report" only (the title ink-in was removed, see below) |
-| `cite.ts` | Select a passage in `main` → a "Quote · Cite" strip: Quote copies it with author, title, `§N` and a section link; Cite copies BibTeX |
+| `cite.ts` | Select a passage in `main` → a "Quote · Cite" strip: Quote copies it with author, title, `§N` and a section link; Cite copies BibTeX. (Removed in the Dec 2026 trim and restored at the owner's request: keep it.) |
 | `brush.ts` | Linked highlighting: inside `[data-brush-group]`, elements sharing a `data-brush` key light up together (collage panel ↔ its caption key) |
 | `plates.ts` | Collage panels: hover widens the key into "(b) Album · place, date"; resting brings the panel up into the large square, where it cross-fades through the album ("(a) 3/7 · caption") — see below. Frames come from `SpiralCollage` when a caller passes `frames`, fetched on first hover |
 | `album-viewer.ts` | `/plates`: the viewer over each album's contact sheet (below) |
 | `zoom.ts` | Click a figure's photograph (portrait, viewer plate, essay figure, prose image — never one inside a link) and it glides out to fill the window via a view transition (`zoom-figure`, `html.zooming`), caption beneath; click, Escape or scroll glides it back. Over the viewer plate and essay figures, printer's crop marks draw in at the corners with a mono proof line ("4:3 · 1400 × 1050 px"); a magnifying loupe was tried and removed |
 | `paper-thumbs.ts` | Fallback only: draws a research paper's first page in the browser for an entry whose build-time render failed (`a[data-pdf-thumb]` is set only then), small, in idle time, cached in localStorage |
 | `focus-dim.ts` | Focus by subtraction: the entry under the pointer keeps `.is-focus`, its list `.has-focus`, and siblings drop to 45%. A class rather than `:has(:hover)` so the gap between entries keeps the last entry focused; with `:hover`, scrolling past entries flashed the whole list on and off |
-| `scrolling.ts` | Only while the page is *flicked* (smoothed speed over 2.2 px/ms, burst past 450px — a slow or short scroll is someone reading, and pausing hover then broke their flow), `html.is-scrolling` sets `pointer-events: none` on `main` and the collage until it has been still 180ms, so text sliding under a still pointer doesn't flicker through every hover state. Also gives every off-site link `target="_blank"` |
+| `scrolling.ts` | Only while the page is *flicked* (smoothed speed over 2.2 px/ms, burst past 450px — a slow or short scroll is someone reading, and pausing hover then broke their flow), `html.is-scrolling` sets `pointer-events: none` on `main` and the collage until it has been still 180ms, so text sliding under a still pointer doesn't flicker through every hover state. Also gives every off-site link, and every same-site PDF (CV, portfolio, papers, booklets), `target="_blank"` |
 | `filter.ts` | Keyword filters inside `[data-filter-scope]` (the writing index) |
 | `glossary.ts` | Wraps abbreviations from a page's `<script type="application/json" id="glossary">` in `.gloss` (expansion via the preview), and makes `.keywords [data-keyword]` live: hover marks every mention with the CSS Custom Highlight API (`::highlight(keyword)`, no DOM change) and shows the count; click steps through them |
 | `pdf-thumb.ts` | Used by `previews.ts`: a same-site `.pdf` link previews its first page, drawn by pdf.js, then leafs through pages 2–3 ("p. 2 of 6"). pdf.js (~1.7 MB with its worker) is a lazy chunk imported on the first PDF hover only, and reads byte ranges, so a large portfolio costs about its first page |
@@ -283,9 +291,14 @@ captions against that.
   on the large plate advances. Print hides the viewer and shows the sheet with
   captions.
 - **`/blog`** is grouped into plain sections by publication year, each entry
-  with a mono line "N min read · tags". All tags sit in a `Keywords:` line whose
-  words are `button.filter`s (`filter.ts`): one at a time, filters entries by
-  `data-tags` (`|`-separated), folds empty year sections, shows "3 of 5".
+  with a muted line "N min read · tags". Each tag is a `button.filter`
+  (`filter.ts`): one at a time, it filters entries by `data-tags`
+  (`|`-separated), folds empty year sections and shows "Essays tagged MIT, 3
+  of 5. Show all" under the lead. A `Keywords:` line of every tag under the
+  lead did this before and was removed as clutter. The FAQ heads the index as an
+  undated entry above the years (title, description and question count from
+  `faq.yaml` and `pages.yaml`); it carries no `data-tags`, so it stays put
+  while a tag filters the essays.
 - **Essays end with "Related essays"**: up to three sharing the most keywords,
   computed in `blog/[...slug].astro`; none listed if nothing shares a keyword.
   (A "How to cite" block was tried there and removed as unwanted; selecting a
@@ -303,6 +316,22 @@ captions against that.
 - **IOAA entries put the olympiad in the right-hand column** ("IOAA, Oct 2026") and the host city in the note ("…, held in Hanoi, Vietnam").
 - **Relative dates follow revision**: an entry dated "Oct 2025 · rev. Mar 2026" reads "rev. 9 months ago" on hover.
 - **Short sub-pages open with `InlineContents`** ("Astronomy 8 · Physics 8 · …"): `/links` and `/honors`. `links.yaml` sections take `columns: true` to set short entries two abreast (Cool people); `LinkList` sets the host right in mono where a date would stand, and a ↗ slides in after the name, outside the link so the underline stops at the name.
+- **`/academics`** is one numbered section per semester, each a booktabs
+  table (Code, Course, AU, Booklet) captioned with the period and the unit
+  total. Booklets are PDFs the owner wrote (the whole course in one document),
+  kept in `public/assets/academics/`; same-site PDFs get the PDF preview. The
+  courses come from the owner's NTU notes, not from the degree audit's grades,
+  which are not published. Booklet links open in a new tab. After the
+  semesters, `academics.yaml`'s `sections[]` are lists of documents (booklets
+  for other NTU courses, self-study such as the Schuller booklet and the
+  Integration Bee workbook), rendered with `ItemList`; each note ends with
+  the page count. Only documents the owner made go here, never the textbooks
+  and others' notes that share the Obsidian folders.
+- **The header holds five sections** (Work, Academics, Writing, Honors,
+  Plates: `navLinks`). FAQ and Links are `footLinks`, set in the footer beside
+  View source and Back to top: seven header links crowded the bar and wrapped
+  on a phone. Add a browsed section to `navLinks`, a reference page to
+  `footLinks`.
 - **`/work`** opens with a "Supplementary material" run-in (the portfolio PDF,
   so it gets the PDF preview) and a Contents block with entry counts.
 - **Glossary** (`components/Glossary.astro`) emits the JSON that `glossary.ts`
@@ -310,6 +339,20 @@ captions against that.
   `/work`, `/honors` and essays.
 - Table row headers (`tbody th[scope="row"]`) carry no rules of their own; the
   foot rule spans every cell.
+
+## Trimmed for looking "vibecoded" (Dec 2026)
+
+A friend said the site looked AI-made; an independent critique agreed the
+concept was applied to every surface. Removed, and not to be reintroduced:
+eyebrow labels over page titles ("Index", "Appendix A", "Essay"), the Work page's Contents block, dotted
+leaders and viewport "page numbers" in Contents, the folio's "p. N of M",
+the footer's "Compiled … rev." stamp and Print button, ¶ marks in the
+margin, the radial theme wipe (now a plain cross-fade), the title ink-in and console report (`ink.ts`),
+dimming of intro paragraphs and of the other collage panels, the nav's
+sliding underline and letter-spacing hovers, and pipes between nav links.
+Dates, years and counts are set in the serif with old-style tabular figures;
+mono is for addresses, URLs and code only. The glossary marks only the first
+mention of each abbreviation and never inside headings.
 
 ## Content
 
@@ -327,6 +370,7 @@ identity, `navLinks`, and which homepage sections are on.
 | `albums/*.yaml` | one album per file: `title`, `order`, `place`, `date`, `caption`, `cover?`, `photos[]` | Front-page collage + Appendix B |
 | `honors/honors.yaml` | `featured[]` and `categories[].items[]` both hold `{title, date, note}` (the shared `honor` schema); plus `scores`, `abbreviations` | §5 + Appendix A |
 | `faq/faq.yaml` | `sections[] {title, items[] {question, answer}}` | Appendix C |
+| `academics/academics.yaml` | `programme`, `semesters[] {title, period, courses[] {code, title, units, booklet?, pages?}}`, `sections[] {title, items[] {title, note?, href, pages}}` | `/academics` |
 | `links/links.yaml` | `sections[] {title, items[] {title, note, href}}` | `/links` |
 | `projects/*.md` | title, description, dates, skills, links | `/work` |
 | `blog/*.md` | title, description, publishDate, tags | `/blog` |
