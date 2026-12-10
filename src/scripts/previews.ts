@@ -338,12 +338,16 @@ onPage((signal) => {
   };
 
   const open = (link: HTMLElement) => {
-    const pending = resolve(link);
-    if (!pending) return;
     window.clearTimeout(hideTimer);
     window.clearTimeout(showTimer);
     current = link;
+    // Nothing is fetched or drawn until the pointer has rested: a pointer
+    // merely crossing a PDF link used to load pdf.js and render three pages,
+    // blocking the main thread mid-scroll for a preview nobody asked for.
     showTimer = window.setTimeout(async () => {
+      if (current !== link) return;
+      const pending = resolve(link);
+      if (!pending) return;
       const preview = await pending;
       if (current !== link || !preview || (!preview.title && !preview.body)) return;
       render(box, preview);

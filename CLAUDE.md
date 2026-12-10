@@ -200,7 +200,8 @@ there.
 | `plates.ts` | Collage panels: hover widens the key into "(b) Album · place, date"; resting brings the panel up into the large square, where it cross-fades through the album ("(a) 3/7 · caption") — see below. Frames come from `SpiralCollage` when a caller passes `frames`, fetched on first hover |
 | `album-viewer.ts` | `/plates`: the viewer over each album's contact sheet (below) |
 | `zoom.ts` | Click a figure's photograph (portrait, viewer plate, essay figure, prose image — never one inside a link) and it glides out to fill the window via a view transition (`zoom-figure`, `html.zooming`), caption beneath; click, Escape or scroll glides it back. Over the viewer plate and essay figures, printer's crop marks draw in at the corners with a mono proof line ("4:3 · 1400 × 1050 px"); a magnifying loupe was tried and removed |
-| `paper-thumbs.ts` | Draws each research paper's first page beside its entry (`ResearchList`, `a[data-pdf-thumb]`) with "PDF · 6 pp.", when it nears the viewport. A paper is the point of its entry, so its title also opens the PDF |
+| `paper-thumbs.ts` | Fallback only: draws a research paper's first page in the browser for an entry whose build-time render failed (`a[data-pdf-thumb]` is set only then), small, in idle time, cached in localStorage |
+| `focus-dim.ts` | Focus by subtraction: the entry under the pointer keeps `.is-focus`, its list `.has-focus`, and siblings drop to 45%. A class rather than `:has(:hover)` so the gap between entries keeps the last entry focused; with `:hover`, scrolling past entries flashed the whole list on and off |
 | `scrolling.ts` | Only while the page is *flicked* (smoothed speed over 2.2 px/ms, burst past 450px — a slow or short scroll is someone reading, and pausing hover then broke their flow), `html.is-scrolling` sets `pointer-events: none` on `main` and the collage until it has been still 180ms, so text sliding under a still pointer doesn't flicker through every hover state. Also gives every off-site link `target="_blank"` |
 | `filter.ts` | Keyword filters inside `[data-filter-scope]` (the writing index) |
 | `glossary.ts` | Wraps abbreviations from a page's `<script type="application/json" id="glossary">` in `.gloss` (expansion via the preview), and makes `.keywords [data-keyword]` live: hover marks every mention with the CSS Custom Highlight API (`::highlight(keyword)`, no DOM change) and shows the count; click steps through them |
@@ -445,6 +446,21 @@ and rebuild.
 There is no component syntax in Markdown any more. Write raw HTML — Astro passes
 it through. For a chart, use the `data-chart` div above; for video or audio, an
 `<iframe>` or `<video>` directly.
+
+## Performance notes
+
+- **Research thumbnails are rendered at build time** (`src/lib/paper-thumb.ts`):
+  pdf.js in Node on `@napi-rs/canvas` (pdf.js's own optional dependency, in the
+  lockfile for Linux CI too), WebP via sharp, inlined as a data URL with the
+  page count. Rendering them in the browser loaded pdf.js (~1.7 MB) and each
+  PDF, was slow to appear, and blocked the main thread ~0.5s mid-scroll at 4×
+  CPU throttle. A failed render logs `[paper-thumb]` and falls back.
+- **Previews resolve only after the pointer rests** (320ms). They used to
+  start fetching (and, for a PDF, load pdf.js and draw three pages) the moment
+  a pointer crossed a link.
+- To profile: Chrome for Testing via playwright-core, CPU throttle 4×, scroll
+  with the pointer moving, and read longtask totals and frame times. After the
+  above, every page holds 60fps with no long tasks.
 
 ## Search engines
 

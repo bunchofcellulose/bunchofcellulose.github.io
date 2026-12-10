@@ -2097,32 +2097,20 @@ html.zooming::view-transition-new(zoom-figure) {
   color: var(--ink-soft);
 }
 
-/* Focus by subtraction. Under the pointer, the entry or paragraph being read
-   stays in ink and its neighbours step back, as a reader's eye narrows to one
-   line. No colour is added; only contrast is taken away. */
-.interactive :is(.itemlist, .worklist) > li,
-.interactive :is(.introduction__prose, .section__body) > p {
+/* Focus by subtraction (focus-dim.ts). The entry being read stays in ink and
+   its neighbours step back, as a reader's eye narrows to one line. No colour
+   is added; only contrast is taken away. The focused entry is a class, not
+   :hover, so crossing the gap between entries never flashes the whole list. */
+.interactive .dims > * {
   transition: opacity 0.35s ease;
 }
 
-.interactive :is(.itemlist, .worklist):has(> li:hover) > li:not(:hover),
-.interactive .introduction__prose:has(> p:hover) > p:not(:hover),
-.interactive .plates:has(> .plate:hover) > .plate:not(:hover),
-.interactive .linklist:has(> .linklist__row:hover) > .linklist__row:not(:hover),
-.interactive .faqlist:has(> *:hover) > *:not(:hover) {
+.interactive .dims.has-focus > :not(.is-focus) {
   opacity: 0.45;
 }
 
-.interactive :is(.plates > .plate, .linklist > .linklist__row, .faqlist > *) {
-  transition: opacity 0.35s ease;
-}
-
-/* Tables: the row under the pointer is read across, the rest step back. */
-.interactive .table-wrap tbody tr {
-  transition: opacity 0.25s ease;
-}
-
-.interactive .table-wrap tbody:has(tr:hover) tr:not(:hover) {
+/* A table row is read across, so the others step back a little further. */
+.interactive tbody.dims.has-focus > tr:not(.is-focus) {
   opacity: 0.4;
 }
 

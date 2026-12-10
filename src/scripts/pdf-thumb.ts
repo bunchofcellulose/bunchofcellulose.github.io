@@ -34,7 +34,7 @@ export interface PdfThumbs {
 
 const WIDTH = 300; // CSS pixels; the preview is about this wide.
 
-export async function pdfThumbs(href: string, more = 2): Promise<PdfThumbs> {
+export async function pdfThumbs(href: string, more = 2, width = WIDTH): Promise<PdfThumbs> {
   const pdfjs = await load();
   const doc = await pdfjs.getDocument({ url: href, disableAutoFetch: true, disableStream: true })
     .promise;
@@ -42,7 +42,7 @@ export async function pdfThumbs(href: string, more = 2): Promise<PdfThumbs> {
   const draw = async (n: number) => {
     const page = await doc.getPage(n);
     const base = page.getViewport({ scale: 1 });
-    const scale = (WIDTH * Math.min(window.devicePixelRatio || 1, 2)) / base.width;
+    const scale = (width * Math.min(window.devicePixelRatio || 1, 2)) / base.width;
     const viewport = page.getViewport({ scale });
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil(viewport.width);

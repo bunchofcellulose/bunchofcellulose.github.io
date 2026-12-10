@@ -9,8 +9,11 @@
  *
  * A paper is the point of its entry, so its title opens the PDF (when the
  * entry has no page of its own) and its first page is set beside the text,
- * drawn on demand by src/scripts/paper-thumbs.ts.
+ * rendered at build time by src/lib/paper-thumb.ts (scripts/paper-thumbs.ts
+ * draws it in the browser only if that failed).
  */
+import { paperThumb } from "../lib/paper-thumb";
+
 export interface Work {
   title: string;
   kind?: string;
@@ -27,13 +30,17 @@ interface Props {
 
 const { items } = Astro.props;
 
+// Each paper's first page and page count, rendered at build time.
+const thumbs = await Promise.all(items.map((item) => (item.pdf ? paperThumb(item.pdf) : null)));
+
 const descriptor = (item: Work) =>
   [item.kind, item.venue].filter(Boolean).join(" · ");
 ---
 
 <ol class="worklist">
   {
-    items.map((item) => {
+    items.map((item, i) => {
+      const thumb = thumbs[i];
       // The paper is the point of the entry, so its title opens it when the
       // entry has no page of its own, and its first page stands beside it.
       const link = item.href ?? item.pdf;
@@ -68,14 +75,18 @@ const descriptor = (item: Work) =>
               href={item.pdf}
               target="_blank"
               rel="noopener noreferrer"
-              data-pdf-thumb
-              aria-label={`${item.title} (PDF)`}
+              data-pdf-thumb={thumb ? undefined : ""}
+              aria-label={`${item.title} (PDF${thumb ? `, ${thumb.count} pages` : ""})`}
             >
               <span class="worklist__page">
-                <span class="worklist__page-blank">PDF</span>
+                {thumb ? (
+                  <img src={thumb.src} alt="" width="96" height={Math.round(96 * 1.414)} decoding="async" />
+                ) : (
+                  <span class="worklist__page-blank">PDF</span>
+                )}
               </span>
               <span class="worklist__pages" data-pdf-pages>
-                PDF
+                {thumb ? `PDF · ${thumb.count} pp.` : "PDF"}
               </span>
             </a>
           )}
