@@ -454,7 +454,7 @@ it through. For a chart, use the `data-chart` div above; for video or audio, an
   lockfile for Linux CI too), WebP via sharp, inlined as a data URL with the
   page count. Rendering them in the browser loaded pdf.js (~1.7 MB) and each
   PDF, was slow to appear, and blocked the main thread ~0.5s mid-scroll at 4×
-  CPU throttle. A failed render logs `[paper-thumb]` and falls back.
+  CPU throttle. A failed render logs `[paper-thumb]` and falls back. **CI builds on Node 22** (`deploy.yml`): pdf.js needs `Promise.withResolvers`, and on Node 20 every render failed silently into the fallback (a polyfill in `paper-thumb.ts` now covers it too). Check the deploy log for `[paper-thumb]` after changing either.
 - **Previews resolve only after the pointer rests** (320ms). They used to
   start fetching (and, for a PDF, load pdf.js and draw three pages) the moment
   a pointer crossed a link.

@@ -31,6 +31,19 @@ export function paperThumb(href: string): Promise<PaperThumb | null> {
   return cache.get(href)!;
 }
 
+// pdf.js uses Promise.withResolvers (Node 22+). CI builds on 22, but a build
+// on Node 20 would otherwise lose every thumbnail to "is not a function".
+const P = Promise as PromiseConstructor & { withResolvers?: unknown };
+P.withResolvers ??= function <T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
+
 async function render(href: string): Promise<PaperThumb | null> {
   if (!/^\/[^?#]+\.pdf$/i.test(href)) return null;
   try {
