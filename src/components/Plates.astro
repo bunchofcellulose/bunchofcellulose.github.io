@@ -1,19 +1,20 @@
 ---
 /**
- * A row-justified set of numbered plates. Replaces the old carousel: a paper
- * presents photographs as captioned figures, not as something you swipe.
+ * One album, set as a plate viewer over its contact sheet.
  *
- * Every plate is set at the shape of its own photograph — the albums run from
- * 3:4 upright to 3:2 landscape — and each row is filled exactly, so nothing is
- * cropped and no letterbox bars appear. The ratio is measured here, at build
- * time, and handed to CSS as `--plate-ar`; the layout itself is plain flexbox
- * (see `.plates`), with no measuring script.
+ * The viewer is a single large plate, at the shape of its own photograph, with
+ * a caption numbered "Plate 2.3" (album 2, photograph 3). Beneath it, the whole
+ * album as a contact sheet: every photograph small, row-justified at its own
+ * ratio, as before. Resting on a frame of the sheet shows it large; clicking
+ * keeps it there; ← and → step through (src/scripts/album-viewer.ts).
  *
- * Figure numbers come from the same `figure` counter as inline figures, so they
- * stay in sequence across the whole document, and flex keeps DOM order, so they
- * still read left to right.
+ * Without the script the viewer simply shows the first photograph and the
+ * sheet is still the complete album, so nothing is lost.
+ *
+ * Ratios are measured here, at build time, and handed to CSS as `--plate-ar`;
+ * the sheet's layout is the plain justified flexbox described at `.plates`.
  */
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
 export interface Plate {
@@ -23,51 +24,104 @@ export interface Plate {
 
 interface Props {
   plates: Plate[];
+  /** The album's number, for "Plate 2.3". */
+  number: number;
 }
 
-const { plates } = Astro.props;
+const { plates, number } = Astro.props;
 
-/** A plate with no photograph yet has no shape of its own to be set at. */
 const PLACEHOLDER_RATIO = 4 / 3;
+/** The viewer is at most the sheet wide; 2× that, never more than the file. */
+const FULL_WIDTH = 1400;
+/** A contact-sheet frame is small; 2× its widest. */
+const THUMB_WIDTH = 360;
 
-/**
- * Wide enough for a plate at 2× on the widest row, and never wider than the
- * source: asking for more than the original gives back the original, which
- * would leave the `width`/`height` attributes describing a file that does not
- * exist and reserve the wrong space while the page loads.
- */
-const MAX_WIDTH = 640;
+const rendered = await Promise.all(
+  plates.map(async (plate, i) => {
+    const full = plate.image
+      ? await getImage({
+          src: plate.image,
+          width: Math.min(plate.image.width, FULL_WIDTH),
+          format: "webp",
+        })
+      : null;
+    return {
+      ...plate,
+      label: `Plate ${number}.${i + 1}`,
+      ratio: plate.image ? plate.image.width / plate.image.height : PLACEHOLDER_RATIO,
+      thumb: plate.image ? Math.min(plate.image.width, THUMB_WIDTH) : THUMB_WIDTH,
+      full: full?.src,
+      fullWidth: full?.attributes.width,
+      fullHeight: full?.attributes.height,
+    };
+  }),
+);
 
-const rendered = plates.map((plate) => ({
-  ...plate,
-  ratio: plate.image
-    ? plate.image.width / plate.image.height
-    : PLACEHOLDER_RATIO,
-  width: plate.image ? Math.min(plate.image.width, MAX_WIDTH) : MAX_WIDTH,
-}));
+const first = rendered.find((p) => p.full);
+const firstIndex = first ? rendered.indexOf(first) : -1;
 ---
 
-<div class="plates">
+<div class="album" data-album>
   {
-    rendered.map((plate) => (
-      <figure class="plate" style={`--plate-ar: ${plate.ratio.toFixed(4)}`}>
-        <div class="plate__frame">
-          {
-            plate.image ? (
+    first && (
+      <figure class="viewer" data-viewer>
+        <div class="viewer__frame">
+          <img
+            class="viewer__img is-shown"
+            src={first.full}
+            width={first.fullWidth}
+            height={first.fullHeight}
+            alt={first.caption}
+            decoding="async"
+          />
+          <img class="viewer__img" alt="" aria-hidden="true" decoding="async" />
+        </div>
+        <figcaption class="viewer__caption" aria-live="polite">
+          <span class="viewer__num">{first.label}:</span>{" "}
+          <span class="viewer__text">{first.caption}</span>
+          <span class="viewer__count">
+            {firstIndex + 1} / {rendered.length}
+          </span>
+        </figcaption>
+      </figure>
+    )
+  }
+
+  <ol class="plates plates--sheet" aria-label="Contact sheet">
+    {
+      rendered.map((plate, i) => (
+        <li class="plate" style={`--plate-ar: ${plate.ratio.toFixed(4)}`}>
+          {plate.image ? (
+            <button
+              type="button"
+              class:list={["plate__frame", { "is-current": i === firstIndex }]}
+              data-index={i}
+              data-full={plate.full}
+              data-width={plate.fullWidth}
+              data-height={plate.fullHeight}
+              data-label={plate.label}
+              data-caption={plate.caption}
+              aria-label={`${plate.label}: ${plate.caption}`}
+              aria-pressed={i === firstIndex ? "true" : "false"}
+            >
               <Image
                 src={plate.image}
-                alt={plate.caption}
-                width={plate.width}
+                alt=""
+                width={plate.thumb}
                 loading="lazy"
                 decoding="async"
               />
-            ) : (
+            </button>
+          ) : (
+            <div class="plate__frame">
               <span class="plate__placeholder">[ plate to follow ]</span>
-            )
-          }
-        </div>
-        <figcaption class="plate__caption">{plate.caption}</figcaption>
-      </figure>
-    ))
-  }
+            </div>
+          )}
+          <p class="plate__caption">
+            <span class="plate__num">{plate.label}.</span> {plate.caption}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
 </div>

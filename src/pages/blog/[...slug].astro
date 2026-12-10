@@ -1,6 +1,8 @@
 ---
 import { render, getCollection } from "astro:content";
 import BlogLayout from "../../layouts/BlogLayout.astro";
+import { readingMinutes } from "../../lib/reading";
+import { publishedAndRevised } from "../../lib/format";
 
 export const prerender = true;
 
@@ -8,15 +10,42 @@ export async function getStaticPaths() {
   const blogEntries = await getCollection("blog");
   return blogEntries.map((entry) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: { entry, all: blogEntries },
   }));
 }
 
 interface Props {
   entry: any;
+  all: any[];
 }
 
-const { entry } = Astro.props;
+const { entry, all } = Astro.props;
+
+/**
+ * Related essays: those sharing the most keywords with this one, then the
+ * most recent. Only essays that share at least one keyword are listed — a
+ * related-reading list padded with strangers says nothing.
+ */
+const mine = new Set<string>(entry.data.tags ?? []);
+const related = all
+  .filter((other) => other.id !== entry.id)
+  .map((other) => ({
+    other,
+    shared: (other.data.tags ?? []).filter((t: string) => mine.has(t)).length,
+  }))
+  .filter((r) => r.shared > 0)
+  .sort(
+    (a, b) =>
+      b.shared - a.shared ||
+      b.other.data.publishDate.valueOf() - a.other.data.publishDate.valueOf(),
+  )
+  .slice(0, 3)
+  .map(({ other }) => ({
+    title: other.data.title,
+    href: `/blog/${other.id}`,
+    meta: publishedAndRevised(other.data.publishDate, other.data.updatedDate),
+    note: other.data.description,
+  }));
 const { Content } = await render(entry);
 ---
 
@@ -27,6 +56,8 @@ const { Content } = await render(entry);
   updatedDate={entry.data.updatedDate}
   image={entry.data.image}
   tags={entry.data.tags}
+  readingMinutes={readingMinutes(entry.body ?? "")}
+  related={related}
 >
   <Content />
 </BlogLayout>

@@ -3,6 +3,7 @@ import { getEntry } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
 import Section from "../../components/Section.astro";
+import InlineContents from "../../components/InlineContents.astro";
 import LinkList from "../../components/LinkList.astro";
 import { pageHead } from "../../lib/pagehead";
 
@@ -12,6 +13,8 @@ if (!linkData) throw new Error("Missing src/content/links/links.yaml");
 const { sections } = linkData.data;
 
 const head = await pageHead("links");
+
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 ---
 
 <Layout
@@ -23,12 +26,15 @@ const head = await pageHead("links");
   <main class="sheet paper">
     <PageHead label={head.label} title={head.title} lead={head.lead} />
 
+    <InlineContents entries={sections.map((section) => ({ title: section.title, id: slug(section.title), count: section.items.length }))} />
+
     {
       sections.map((section) => (
-        <Section heading={section.title}>
-          <LinkList items={section.items} />
+        <Section heading={section.title} id={slug(section.title)}>
+          <LinkList items={section.items} columns={section.columns} />
         </Section>
       ))
     }
   </main>
 </Layout>
+

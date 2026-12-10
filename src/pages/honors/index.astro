@@ -4,8 +4,8 @@ import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
 import Section from "../../components/Section.astro";
 import ItemList from "../../components/ItemList.astro";
-import Notes from "../../components/Notes.astro";
-import { abbreviationFootnotes } from "../../lib/abbr";
+import InlineContents from "../../components/InlineContents.astro";
+import Glossary from "../../components/Glossary.astro";
 import { pageHead } from "../../lib/pagehead";
 
 const head = await pageHead("honors");
@@ -13,33 +13,24 @@ const head = await pageHead("honors");
 const honors = await getEntry("honors", "honors");
 if (!honors) throw new Error("Missing src/content/honors/honors.yaml");
 
-const { categories, scores, abbreviations } = honors.data;
+const { categories, scores } = honors.data;
 
-const footnotes = abbreviationFootnotes(abbreviations);
 
-/*
- * Marked here rather than in the template, and in reading order — title, then
- * the date set right, then the note — because a footnote's number is its
- * position on the page, so the whole listing has to be walked before `notes()`
- * knows what it holds.
- */
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/* Abbreviations are explained on hover by the glossary, as elsewhere. */
 const marked = categories.map((category) => ({
   title: category.title,
-  items: category.items.map((item) => ({
-    title: footnotes.mark(item.title),
-    meta: footnotes.mark(item.date),
-    note: footnotes.mark(item.note),
-  })),
+  id: slug(category.title),
+  items: category.items.map((item) => ({ title: item.title, meta: item.date, note: item.note })),
 }));
 
-const dangling = footnotes.unreferenced();
-if (dangling.length > 0) {
-  throw new Error(
-    `Abbreviations defined in honors.yaml but never used in a listing, so their ` +
-      `footnotes would have nothing to link back to: ${dangling.join(", ")}. ` +
-      `Either use them in an entry or remove them.`,
-  );
-}
+/** "Astronomy 8 · Physics 8 · … · Scores", to jump straight to a field. */
+const contents = [
+  ...categories.map((c) => ({ title: c.title, id: slug(c.title), count: c.items.length })),
+  ...(scores.length ? [{ title: "Scores and grades", id: "scores" }] : []),
+];
+
 ---
 
 <Layout
@@ -51,18 +42,21 @@ if (dangling.length > 0) {
   <main class="sheet paper">
     <PageHead label={head.label} title={head.title} lead={head.lead} />
 
+    <InlineContents entries={contents} />
+
+
     {
       marked.map((category) => (
-        <Section heading={category.title}>
+        <Section heading={category.title} id={category.id}>
           {/* Rendered in file order: prestige, which no comparator can derive. */}
-          <ItemList items={category.items} html />
+          <ItemList items={category.items} />
         </Section>
       ))
     }
 
     {
       scores.length > 0 && (
-        <Section heading="Scores and grades">
+        <Section heading="Scores and grades" id="scores">
           <figure class="table-figure">
             <div class="table-wrap">
             <table>
@@ -92,7 +86,7 @@ if (dangling.length > 0) {
       )
     }
 
-    {/* The abbreviations, as footnotes: numbered by where they are first cited. */}
-    <Notes notes={footnotes.notes()} />
+    <Glossary />
   </main>
 </Layout>
+

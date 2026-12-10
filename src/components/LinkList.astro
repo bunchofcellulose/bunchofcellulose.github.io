@@ -3,7 +3,11 @@
  * An annotated list of links. Deliberately not a bibliography — these are
  * places worth visiting, not works cited, so there is no bracketed numbering.
  *
- * Set as a definition list: title, then note and host on the line below.
+ * Set like the site's other indexes: the name on the left, the site's address
+ * set right in mono where a date would stand, the note beneath. Under the
+ * pointer a ↗ slides in after the name, saying the link leaves the site.
+ * `columns` sets the entries two abreast on a wide sheet (Cool people), where
+ * each is short enough to read as a pair.
  */
 export interface LinkEntry {
   title: string;
@@ -13,63 +17,119 @@ export interface LinkEntry {
 
 interface Props {
   items: LinkEntry[];
+  columns?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, columns = false } = Astro.props;
 
-/** Show the bare host, the way a printed address is given. */
+/** The bare host and path, the way a printed address is given. */
 function host(href: string): string {
-  return href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return href.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 }
 ---
 
-<dl class="linklist">
+<ul class:list={["linklist", { "linklist--columns": columns }]}>
   {
     items.map((item) => (
-      <div class="linklist__row">
-        <dt class="linklist__name">
-          <a href={item.href} target="_blank" rel="noopener noreferrer">
+      <li class="linklist__row">
+        <div class="linklist__head">
+          <a class="linklist__name" href={item.href} target="_blank" rel="noopener noreferrer">
             {item.title}
           </a>
-        </dt>
-        <dd class="linklist__detail">
-          {item.note && <span>{item.note} </span>}
+          <span class="linklist__arrow" aria-hidden="true">↗</span>
           <span class="linklist__host">{host(item.href)}</span>
-        </dd>
-      </div>
+        </div>
+        {item.note && <p class="linklist__note">{item.note}</p>}
+      </li>
     ))
   }
-</dl>
+</ul>
 
 <style>
   .linklist {
     margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: var(--measure-wide);
   }
 
   .linklist__row {
-    padding-block: 0.5rem;
+    padding-block: 0.6rem;
     border-bottom: 1px solid var(--rule-soft);
-    max-width: var(--measure-wide);
   }
 
   .linklist__row:last-child {
     border-bottom: none;
   }
 
+  .linklist__head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
   .linklist__name {
     font-weight: 600;
   }
 
-  .linklist__detail {
-    margin: 0.1rem 0 0;
-    font-size: 0.92rem;
-    line-height: 1.5;
+  /* Outside the link, so the underline stops at the name. */
+  .linklist__arrow {
+    display: inline-block;
+    margin-left: 0.45rem;
+    font-weight: 400;
+    font-size: 0.8em;
     color: var(--ink-mute);
+    opacity: 0;
+    translate: -0.3rem 0.15rem;
+    transition:
+      opacity 0.2s ease,
+      translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .linklist__row:hover .linklist__arrow,
+  .linklist__name:focus-visible + .linklist__arrow {
+    opacity: 1;
+    translate: 0 0;
   }
 
   .linklist__host {
+    margin-left: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.76rem;
+    color: var(--ink-mute);
     white-space: nowrap;
+  }
+
+  .linklist__note {
+    margin: 0.15rem 0 0;
+    max-width: var(--measure);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  /* Two abreast: a hairline under each pair, a gutter between the columns. */
+  .linklist--columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    column-gap: 2.5rem;
+  }
+
+  .linklist--columns .linklist__row:last-child {
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  @media (max-width: 560px) {
+    .linklist__head {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .linklist__host {
+      margin-left: 0;
+    }
   }
 </style>

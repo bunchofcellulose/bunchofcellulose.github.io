@@ -1,0 +1,28 @@
+---
+/**
+ * Every site-wide interaction, bundled once and bound per page through
+ * `src/scripts/lifecycle.ts`. Included by `Layout`; nothing else needs to
+ * import it. Each module documents itself; the styles live in global.css §16.
+ */
+---
+
+<script>
+  import "../scripts/folio";
+  import "../scripts/previews";
+  import "../scripts/permalinks";
+  import "../scripts/source-view";
+  import "../scripts/ink";
+  import "../scripts/cite";
+  import "../scripts/brush";
+  import "../scripts/plates";
+  import "../scripts/album-viewer";
+  import "../scripts/zoom";
+  import "../scripts/paper-thumbs";
+  // Glossary wraps text before margins.ts snapshots the date column.
+  import "../scripts/glossary";
+  import "../scripts/margins";
+  import "../scripts/keys";
+  import "../scripts/filter";
+  import "../scripts/focus";
+  import "../scripts/scrolling";
+</script>

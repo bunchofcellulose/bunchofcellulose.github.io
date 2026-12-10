@@ -1,0 +1,53 @@
+---
+/**
+ * A one-line contents for a short sub-page: each section by name with its
+ * entry count, run together with middots, as a short report lists its parts.
+ *
+ *   Astronomy 8 · Physics 8 · Mathematics 2 · Others 5
+ *
+ * A full Contents block would be heavier than the page beneath it.
+ */
+interface Props {
+  entries: { title: string; id: string; count?: number }[];
+  lead?: string;
+}
+
+const { entries, lead } = Astro.props;
+---
+
+<p class="inline-contents">
+  {lead && <span class="runin">{lead}</span>}
+  {
+    entries.map((entry, i) => (
+      <>
+        <a href={`#${entry.id}`} class="plain">{entry.title}</a>
+        {entry.count !== undefined && <span class="inline-contents__count">{entry.count}</span>}
+        {i < entries.length - 1 && <span class="inline-contents__sep" aria-hidden="true"> · </span>}
+      </>
+    ))
+  }
+</p>
+
+<style>
+  .inline-contents {
+    margin-bottom: 0.5rem;
+    color: var(--ink-soft);
+  }
+
+  .inline-contents a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .inline-contents__count {
+    margin-left: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-mute);
+    vertical-align: 0.1em;
+  }
+
+  .inline-contents__sep {
+    color: var(--ink-mute);
+  }
+</style>

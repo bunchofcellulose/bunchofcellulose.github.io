@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry } from "astro:content";
+import Glossary from "../../components/Glossary.astro";
 import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
 import Section from "../../components/Section.astro";
@@ -27,6 +28,13 @@ const positions = experience?.data.items ?? [];
 // const simulations = await getEntry("simulations", "simulations");
 // const sims = simulations?.data.items ?? [];
 
+/** The page's own contents, with how much each part holds. */
+const parts = [
+  { label: "Research", href: "#research", n: papers.length },
+  { label: "Experience", href: "#experience", n: positions.length },
+  { label: "Projects", href: "#projects", n: projects.length },
+].filter((p) => p.n > 0);
+
 const items = projects.map((entry) => ({
   title: entry.data.title,
   href: `/work/${entry.id}`,
@@ -44,9 +52,32 @@ const items = projects.map((entry) => ({
   <main class="sheet paper">
     <PageHead label={head.label} title={head.title} lead={head.lead} />
 
+    <p class="supplement">
+      <span class="runin">Supplementary material:</span> a consolidated
+      portfolio, as a{" "}
+      <a href="/assets/portfolio.pdf" target="_blank" rel="noopener noreferrer">PDF</a>.
+    </p>
+
+    <div class="contents-block">
+      <p class="contents-block__label">Contents</p>
+      <ol class="contents">
+        {
+          parts.map((part, i) => (
+            <li>
+              <span class="contents__num">{i + 1}</span>
+              <a href={part.href} class="plain">
+                {part.label}{" "}
+                <span class="contents__count">({part.n})</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
     {
       papers.length > 0 && (
-        <Section heading="Research">
+        <Section heading="Research" id="research">
           <ResearchList items={papers} />
         </Section>
       )
@@ -54,13 +85,13 @@ const items = projects.map((entry) => ({
 
     {
       positions.length > 0 && (
-        <Section heading="Experience">
+        <Section heading="Experience" id="experience">
           <ExperienceList items={positions} />
         </Section>
       )
     }
 
-    <Section heading="Projects">
+    <Section heading="Projects" id="projects">
       {
         items.length > 0 ? (
           <ItemList items={items} />
@@ -82,12 +113,7 @@ const items = projects.map((entry) => ({
       )
     */}
 
-    <p class="colophon">
-      A consolidated portfolio is available as a{" "}
-      <a href="/assets/portfolio.pdf" target="_blank" rel="noopener noreferrer">
-        PDF
-      </a>.
-    </p>
+    <Glossary />
   </main>
 </Layout>
 
@@ -103,12 +129,16 @@ const items = projects.map((entry) => ({
     color: var(--ink-soft);
   }
 
-  .colophon {
-    margin-top: 2.25rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--rule);
+  .supplement {
     max-width: var(--measure);
-    font-size: 0.92rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.94rem;
     color: var(--ink-soft);
+  }
+
+  .contents__count {
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    color: var(--ink-mute);
   }
 </style>

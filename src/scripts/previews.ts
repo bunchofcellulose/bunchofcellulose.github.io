@@ -1,0 +1,432 @@
+/**
+ * Hover previews, after gwern.net's popups and Distill's details-on-demand.
+ *
+ * Three kinds of link open a small floating note on hover or keyboard focus,
+ * so the reader never has to leave their place to find out where a link goes:
+ *
+ * - a footnote marker (`.fnref`) shows the footnote itself;
+ * - a same-page anchor to a section (the Contents) shows its heading and the
+ *   opening of its text;
+ * - a link to another page of this site shows that page's label, title and
+ *   description, read from its own HTML and cached;
+ * - a link to a PDF on this site shows its first page, drawn by pdf.js, then
+ *   leafs through the next two while the pointer stays (pdf-thumb.ts).
+ *
+ * Only on devices that can hover. On touch, links simply work as links.
+ */
+import { onPage, hasFinePointer, prefersReducedMotion } from "./lifecycle";
+import { pdfThumbs } from "./pdf-thumb";
+
+interface Preview {
+  label?: string;
+  title?: string;
+  body: string;
+  /** Body is trusted same-origin markup (a footnote), not plain text. */
+  html?: boolean;
+  foot?: string;
+  /** The page's own image (an essay's or a project's), when it has one. */
+  image?: string;
+  /** A document's later pages, shown in turn after `image` (PDFs). */
+  pages?: Promise<string[]>;
+  /** Total page count, for the "p. 2 of 12" counter. */
+  count?: number;
+  /** A line of apparatus under the body: an essay's date and reading time. */
+  meta?: string;
+  /** Another page's numbered sections, listed as a contents. */
+  contents?: string[];
+}
+
+const cache = new Map<string, Promise<Preview | null>>();
+
+function clip(text: string, max = 240): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(" ")) + " …";
+}
+
+function sectionPreview(id: string): Preview | null {
+  const target = document.getElementById(id);
+  if (!target) return null;
+  const heading = target.querySelector(".section__heading, h2, h3");
+  const body = target.querySelector<HTMLElement>(
+    ".section__body p, .section__body li, .section__body figcaption",
+  );
+  // The hanging number is a CSS counter, so recover it from document order.
+  const numbered = [
+    ...document.querySelectorAll(
+      ".section__heading:not(.section__heading--plain)",
+    ),
+  ];
+  const index = heading ? numbered.indexOf(heading) : -1;
+  // Backlinks, as gwern.net lists them: how often the rest of the page points
+  // here, not counting the Contents.
+  const refs = [...document.querySelectorAll(`main a[href="#${CSS.escape(id)}"]`)].filter(
+    (a) => !a.closest(".contents, .folio"),
+  ).length;
+  return {
+    foot: refs ? `Referenced ${refs === 1 ? "once" : `${refs} times`} on this page` : undefined,
+    label: index >= 0 ? `Section ${index + 1}` : "Section",
+    title: heading?.textContent?.trim(),
+    // innerText keeps the line breaks between an entry's fields (title, year,
+    // note); textContent would run them together.
+    body: clip((body?.innerText ?? "").split(/\n+/).map((s) => s.trim()).filter(Boolean).join(" · ")),
+  };
+}
+
+function footnotePreview(id: string): Preview | null {
+  const note = document.getElementById(id);
+  if (!note) return null;
+  const copy = note.cloneNode(true) as HTMLElement;
+  copy.querySelector(".notes__back")?.remove();
+  const number = id.replace(/^fn-/, "");
+  return { label: `Note ${number}`, body: copy.innerHTML, html: true };
+}
+
+function markdownNote(id: string, link: HTMLElement): Preview | null {
+  const note = document.getElementById(id);
+  if (!note) return null;
+  const copy = note.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll("[data-footnote-backref]").forEach((a) => a.remove());
+  return { label: `Note ${link.textContent?.trim() ?? ""}`, body: copy.innerHTML, html: true };
+}
+
+/** Another page of the site, fetched once and parsed; reused for every link to it. */
+const pages = new Map<string, Promise<Document | null>>();
+
+function fetchPage(path: string): Promise<Document | null> {
+  if (!pages.has(path)) {
+    pages.set(
+      path,
+      fetch(path, { headers: { Accept: "text/html" } })
+        .then((response) => (response.ok ? response.text() : Promise.reject()))
+        .then((html) => new DOMParser().parseFromString(html, "text/html"))
+        .catch(() => null),
+    );
+  }
+  return pages.get(path)!;
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+
+/**
+ * A page of the site, as its own head gives it: eyebrow, title, description,
+ * and then what is in it — its numbered sections, the way a contents page
+ * lists them, or for an essay its date line and reading time. A link to a
+ * section of another page ("/plates#nature") previews that section instead.
+ */
+async function pagePreview(url: URL): Promise<Preview | null> {
+  const doc = await fetchPage(url.pathname);
+  if (!doc) return null;
+  const main = doc.querySelector("main");
+  const foot = url.pathname + url.hash;
+
+  // A section of that page: its heading, the first thing under it.
+  const id = decodeURIComponent(url.hash.slice(1));
+  const target = id ? doc.getElementById(id) : null;
+  if (target) {
+    const heading = target.querySelector(".section__heading, h2, h3");
+    const body = target.querySelector(
+      ".section__body > p, .item__note, .entry__note, .worklist__note, .posts__note, .plates__meta, p",
+    );
+    return {
+      label: text(main?.querySelector("h1")) || undefined,
+      title: text(heading) || text(target),
+      body: clip(text(body)),
+      foot,
+    };
+  }
+
+  const description = doc.querySelector('meta[name="description"]')?.getAttribute("content") ?? "";
+  // Every page has an og:image, but most fall back to the site's share card;
+  // only a page's own picture says anything about it.
+  const og = doc.querySelector('meta[property="og:image"]')?.getAttribute("content");
+  const image = og && !/\/og\.jpg$/.test(og) ? og : undefined;
+
+  const essay = main?.querySelector("article[data-reading-minutes]");
+  const meta = essay ? text(main?.querySelector(".essay__date")) : "";
+  const contents = essay
+    ? []
+    : [...(main?.querySelectorAll(".section > .section__heading:not(.section__heading--plain)") ?? [])]
+        .map((h) => text(h.querySelector(".section__title") ?? h).replace(/^\d+\s*/, ""))
+        .filter(Boolean)
+        .slice(0, 8);
+
+  return {
+    image,
+    label: text(main?.querySelector(".smallcaps, .pagehead__label")) || undefined,
+    title: text(main?.querySelector("h1")) || doc.title,
+    body: clip(description),
+    meta: meta || undefined,
+    contents: contents.length > 1 ? contents : undefined,
+    foot,
+  };
+}
+
+function pdfPreview(link: HTMLAnchorElement, url: URL): Promise<Preview | null> {
+  const key = url.pathname;
+  if (!cache.has(key)) {
+    // The entry the link belongs to names the document better than its file.
+    const entry = link
+      .closest("li")
+      ?.querySelector(".worklist__title, .item__title, .entry__title")
+      ?.textContent?.trim() ??
+      // …or a title block's contact line names it ("Curriculum vitae:").
+      link.closest(".titleblock__meta")?.querySelector(".titleblock__meta--italic")
+        ?.textContent?.replace(/:\s*$/, "").trim();
+    const file = decodeURIComponent(key.split("/").pop() ?? key);
+    cache.set(
+      key,
+      pdfThumbs(key)
+        .then((pdf) => ({
+          label: `PDF · ${pdf.count} page${pdf.count === 1 ? "" : "s"}`,
+          title: entry ?? pdf.title ?? file,
+          body: "",
+          image: pdf.first,
+          pages: pdf.rest,
+          count: pdf.count,
+          foot: file,
+        }))
+        // If pdf.js cannot load or read the file, still say what the link is.
+        .catch(() => ({ label: "PDF", title: entry ?? file, body: "Opens in a new tab.", foot: file })),
+    );
+  }
+  return cache.get(key)!;
+}
+
+/** A link off the site: say where it goes before the reader leaves. */
+function externalPreview(link: HTMLAnchorElement, url: URL): Preview {
+  const note =
+    link.dataset.note ??
+    link
+      .closest("li, .linklist__row")
+      ?.querySelector(".linklist__note, .item__note, .entry__note")
+      ?.textContent?.trim();
+  return {
+    label: "External link",
+    title: url.hostname.replace(/^www\./, ""),
+    body: note && note !== link.textContent?.trim() ? clip(note, 160) : "",
+    foot: `${url.hostname}${url.pathname === "/" ? "" : url.pathname} ↗`,
+  };
+}
+
+function resolve(link: HTMLElement): Promise<Preview | null> | null {
+  // A glossary term (glossary.ts): its expansion.
+  if (link.matches(".gloss")) {
+    return Promise.resolve({ label: "Abbreviation", title: link.textContent ?? "", body: link.dataset.gloss ?? "" });
+  }
+  // Elements that explain themselves (the collage panels) opt out.
+  if (link.hasAttribute("data-no-preview") || !(link instanceof HTMLAnchorElement)) return null;
+  const href = link.getAttribute("href") ?? "";
+  if (href.startsWith("#fn-")) return Promise.resolve(footnotePreview(href.slice(1)));
+  // An essay's Markdown footnotes (remark-gfm: `#user-content-fn-…`).
+  if (link.hasAttribute("data-footnote-ref")) return Promise.resolve(markdownNote(href.slice(1), link));
+  if (href.startsWith("#") && href.length > 1) {
+    const target = document.getElementById(href.slice(1));
+    if (target?.matches("section, .section")) {
+      return Promise.resolve(sectionPreview(href.slice(1)));
+    }
+    return null;
+  }
+
+  const url = new URL(link.href, location.href);
+  if (url.protocol === "mailto:") {
+    return Promise.resolve({ label: "E-mail", title: url.pathname, body: "Click to write. Alt-click copies the address." });
+  }
+  if (!/^https?:$/.test(url.protocol)) return null;
+  if (url.origin !== location.origin) return Promise.resolve(externalPreview(link, url));
+  if (url.pathname === location.pathname) return null;
+  if (/\.pdf$/i.test(url.pathname)) return pdfPreview(link, url);
+  // Other files (the feed) are not pages.
+  if (/\.[a-z0-9]+$/i.test(url.pathname)) return null;
+  return pagePreview(url);
+}
+
+function render(box: HTMLElement, p: Preview) {
+  box.replaceChildren();
+  if (p.image) {
+    const img = document.createElement("img");
+    img.className = p.pages ? "preview__image preview__image--page" : "preview__image";
+    img.alt = "";
+    img.src = p.image;
+    box.append(img);
+  }
+  if (p.label) {
+    const el = document.createElement("p");
+    el.className = "preview__label";
+    el.textContent = p.label;
+    box.append(el);
+  }
+  if (p.title) {
+    const el = document.createElement("p");
+    el.className = "preview__title";
+    el.textContent = p.title;
+    box.append(el);
+  }
+  if (p.body) {
+    const el = document.createElement("p");
+    el.className = "preview__body";
+    if (p.html) el.innerHTML = p.body;
+    else el.textContent = p.body;
+    box.append(el);
+  }
+  if (p.meta) {
+    const el = document.createElement("p");
+    el.className = "preview__meta";
+    el.textContent = p.meta;
+    box.append(el);
+  }
+  if (p.contents) {
+    const list = document.createElement("ol");
+    list.className = "preview__contents";
+    for (const title of p.contents) {
+      const li = document.createElement("li");
+      li.textContent = title;
+      list.append(li);
+    }
+    box.append(list);
+  }
+  if (p.foot) {
+    const el = document.createElement("p");
+    el.className = "preview__foot";
+    el.textContent = p.foot;
+    box.append(el);
+  }
+}
+
+function place(box: HTMLElement, link: HTMLElement) {
+  const rect = link.getBoundingClientRect();
+  const width = box.offsetWidth;
+  const height = box.offsetHeight;
+  const margin = 12;
+  let left = rect.left + window.scrollX;
+  left = Math.min(left, window.scrollX + document.documentElement.clientWidth - width - margin);
+  left = Math.max(window.scrollX + margin, left);
+
+  const below = rect.bottom + 8;
+  const fitsBelow = below + height < window.innerHeight - margin;
+  const top = fitsBelow ? below : rect.top - height - 8;
+  box.style.left = `${left}px`;
+  box.style.top = `${top + window.scrollY}px`;
+  box.dataset.side = fitsBelow ? "below" : "above";
+}
+
+onPage((signal) => {
+  if (!hasFinePointer()) return;
+
+  const main = document.querySelector("main");
+  if (!main) return;
+
+  const box = document.createElement("aside");
+  box.className = "preview";
+  box.setAttribute("role", "tooltip");
+  box.id = "link-preview";
+  document.body.append(box);
+  signal.addEventListener("abort", () => box.remove());
+
+  let showTimer = 0;
+  let hideTimer = 0;
+  let current: HTMLElement | null = null;
+  let leafTimer = 0;
+
+  const hide = () => {
+    window.clearTimeout(showTimer);
+    window.clearInterval(leafTimer);
+    box.classList.remove("is-open");
+    current?.removeAttribute("aria-describedby");
+    current = null;
+  };
+
+  const open = (link: HTMLElement) => {
+    const pending = resolve(link);
+    if (!pending) return;
+    window.clearTimeout(hideTimer);
+    window.clearTimeout(showTimer);
+    current = link;
+    showTimer = window.setTimeout(async () => {
+      const preview = await pending;
+      if (current !== link || !preview || (!preview.title && !preview.body)) return;
+      render(box, preview);
+      box.classList.add("is-open");
+      place(box, link);
+      box.querySelector("img")?.addEventListener("load", () => place(box, link), { once: true });
+      link.setAttribute("aria-describedby", box.id);
+      if (preview.pages && preview.image && !prefersReducedMotion()) leaf(link, preview);
+    }, 320);
+  };
+
+  // A PDF's first pages in turn, with the counter in the foot, as plates.ts
+  // leafs through an album.
+  const leaf = async (link: HTMLElement, preview: Preview) => {
+    const later = await preview.pages!;
+    if (current !== link || !later.length) return;
+    const pages = [preview.image!, ...later];
+    const img = box.querySelector<HTMLImageElement>(".preview__image");
+    const foot = box.querySelector<HTMLElement>(".preview__foot");
+    let i = 0;
+    window.clearInterval(leafTimer);
+    leafTimer = window.setInterval(() => {
+      if (current !== link || !img) return window.clearInterval(leafTimer);
+      i = (i + 1) % pages.length;
+      img.src = pages[i];
+      if (foot) foot.textContent = `${preview.foot} · p. ${i + 1} of ${preview.count}`;
+    }, 1400);
+  };
+
+  const scheduleHide = () => {
+    window.clearTimeout(showTimer);
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(hide, 180);
+  };
+
+  const linkFrom = (event: Event) =>
+    (event.target as Element | null)?.closest?.<HTMLElement>("a[href], .gloss") ?? null;
+
+  // The header's navigation and the footer preview too: they are where a
+  // reader most often wonders what a page holds.
+  const scope = (event: Event) =>
+    !!(event.target as Element | null)?.closest?.("main, .site-head, .site-foot");
+
+  document.addEventListener(
+    "pointerover",
+    (event) => {
+      if (!scope(event)) return;
+      const link = linkFrom(event);
+      if (link && link !== current) open(link);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    "pointerout",
+    (event) => {
+      if (scope(event) && linkFrom(event)) scheduleHide();
+    },
+    { signal },
+  );
+  document.addEventListener(
+    "focusin",
+    (event) => {
+      if (!scope(event)) return;
+      const link = linkFrom(event);
+      if (link) open(link);
+    },
+    { signal },
+  );
+  document.addEventListener("focusout", (event) => scope(event) && scheduleHide(), { signal });
+
+  // The reader may move into the note to follow a link inside it.
+  box.addEventListener("pointerenter", () => window.clearTimeout(hideTimer), { signal });
+  box.addEventListener("pointerleave", scheduleHide, { signal });
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") hide();
+    },
+    { signal },
+  );
+  window.addEventListener("scroll", () => box.classList.contains("is-open") && hide(), {
+    passive: true,
+    signal,
+  });
+});

@@ -1,7 +1,10 @@
 featured:
   - title: Gold Medal, IOAA
+    date: "IOAA, Oct 2026"
+    note: World rank 12 at the International Olympiad on Astronomy and Astrophysics, held in Hanoi, Vietnam
+  - title: Gold Medal, IOAA
     date: "IOAA, Aug 2025"
-    note: World rank 29 at the International Olympiad on Astronomy and Astrophysics
+    note: World rank 29 at the International Olympiad on Astronomy and Astrophysics, held in Mumbai, India
   - title: C.L. Bhat Memorial Award, Astronomy OCSC
     date: "HBCSE, May 2026"
     note: Ranked 1st with the best overall performance, and best performance in the observational round
@@ -13,8 +16,11 @@ categories:
   - title: Astronomy
     items:
       - title: Gold Medal, IOAA
+        date: "IOAA, Oct 2026"
+        note: World rank 12 at the International Olympiad on Astronomy and Astrophysics, held in Hanoi, Vietnam
+      - title: Gold Medal, IOAA
         date: "IOAA, Aug 2025"
-        note: World rank 29 at the International Olympiad on Astronomy and Astrophysics
+        note: World rank 29 at the International Olympiad on Astronomy and Astrophysics, held in Mumbai, India
       - title: C.L. Bhat Memorial Award, Astronomy OCSC
         date: "HBCSE, May 2026"
         note: Ranked 1st with the best overall performance, and best performance in the observational round

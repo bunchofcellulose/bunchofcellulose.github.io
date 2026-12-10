@@ -8,7 +8,11 @@ import rehypeKatex from "rehype-katex";
 // Deploys go to GitHub Pages; the Vercel URL is used when Vercel builds it.
 const GITHUB_URL = "https://bunchofcellulose.github.io";
 const VERCEL_URL = "https://bunchofcells.vercel.app";
-const site = process.env.VERCEL === "1" ? VERCEL_URL : GITHUB_URL;
+// The GitHub Pages address is canonical everywhere, the Vercel copy included:
+// two hosts each claiming to be the original split a name's search ranking
+// between them. VERCEL_URL is kept for reference.
+void VERCEL_URL;
+const site = GITHUB_URL;
 
 // https://astro.build/config
 export default defineConfig({
@@ -52,7 +56,9 @@ export default defineConfig({
       // two while the optimiser runs, the chart module fails to import, and the
       // chart silently renders as an empty box until a reload. Production is
       // unaffected — there the dependency is bundled at build time.
-      include: ["chart.js"],
+      // pdf.js (PDF previews on /demo) is the same case: it is imported lazily
+      // on the first hover, too late for the optimiser to find it in time.
+      include: ["chart.js", "pdfjs-dist"],
     },
   },
 

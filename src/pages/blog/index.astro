@@ -1,22 +1,45 @@
 ---
+/**
+ * The writing index, set as a paper sets a dated record: one plain section per
+ * year of publication, newest first, each entry with its date set right, its
+ * abstract beneath, and a mono line giving the expected reading time and the
+ * essay's keywords.
+ *
+ * The keywords of every essay are gathered at the head, as a paper's are; on
+ * interactive pages each one filters the index to the essays that carry it
+ * (src/scripts/filter.ts). Without the script it is simply the list of topics.
+ */
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
-import ItemList from "../../components/ItemList.astro";
+import Section from "../../components/Section.astro";
 import { publishedAndRevised } from "../../lib/format";
 import { byPostRecency } from "../../lib/order";
 import { pageHead } from "../../lib/pagehead";
+import { readingTime } from "../../lib/reading";
 
 const head = await pageHead("blog");
 
 const posts = (await getCollection("blog")).sort(byPostRecency);
 
-const items = posts.map((entry) => ({
+const entries = posts.map((entry) => ({
   title: entry.data.title,
   href: `/blog/${entry.id}`,
   meta: publishedAndRevised(entry.data.publishDate, entry.data.updatedDate),
   note: entry.data.description,
+  year: entry.data.publishDate.getFullYear(),
+  tags: entry.data.tags ?? [],
+  reading: readingTime(entry.body ?? ""),
 }));
+
+const years = [...new Set(entries.map((e) => e.year))].sort((a, b) => b - a);
+
+/** Every keyword, most used first, then alphabetically. */
+const tally = new Map<string, number>();
+entries.forEach((e) => e.tags.forEach((t) => tally.set(t, (tally.get(t) ?? 0) + 1)));
+const keywords = [...tally.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([tag]) => tag);
 ---
 
 <Layout
@@ -25,15 +48,51 @@ const items = posts.map((entry) => ({
   currentPage="blog"
   runningHead={head.title}
 >
-  <main class="sheet paper">
+  <main class="sheet paper" data-filter-scope>
     <PageHead label={head.label} title={head.title} lead={head.lead} />
 
     {
-      items.length > 0 ? (
-        <ItemList items={items} />
-      ) : (
-        <p class="empty">No entries.</p>
+      keywords.length > 0 && (
+        <p class="keywords writing__keywords">
+          <span class="runin">Keywords:</span>{" "}
+          {keywords.map((tag, i) => (
+            <>
+              <button type="button" class="filter" data-filter={tag} aria-pressed="false">{tag}</button>{i < keywords.length - 1 ? ", " : ""}
+            </>
+          ))}
+          <span class="filter__count" data-filter-count aria-live="polite" />
+        </p>
       )
+    }
+
+    {
+      entries.length === 0 && <p class="empty">No entries.</p>
+    }
+
+    {
+      years.map((year) => (
+        <Section heading={String(year)} id={`y${year}`} plain>
+          <ul class="itemlist">
+            {entries
+              .filter((e) => e.year === year)
+              .map((e) => (
+                <li data-tags={e.tags.join("|")}>
+                  <div class="item__head">
+                    <span class="item__title">
+                      <a href={e.href}>{e.title}</a>
+                    </span>
+                    <span class="item__meta">{e.meta}</span>
+                  </div>
+                  {e.note && <span class="item__note">{e.note}</span>}
+                  <span class="item__aside">
+                    {e.reading}
+                    {e.tags.length > 0 && <> · {e.tags.join(", ")}</>}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </Section>
+      ))
     }
 
     <p class="feed">
@@ -45,6 +104,18 @@ const items = posts.map((entry) => ({
 <style>
   .empty {
     font-style: italic;
+    color: var(--ink-mute);
+  }
+
+  .writing__keywords {
+    margin-bottom: 1rem;
+  }
+
+  .item__aside {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
     color: var(--ink-mute);
   }
 

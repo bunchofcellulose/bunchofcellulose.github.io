@@ -1,5 +1,14 @@
 # Fields: role, org, orgHref (optional), period, note (optional)
 items:
+  - role: Head Question Master (HQM)
+    org: AstroChallenge 2027
+    orgHref: https://www.astrochallenge.org/
+    period: Oct 2026 - present
+    note: >-
+      Leading the question-setting team for AstroChallenge, Singapore's annual
+      astronomy competition, jointly organised by the astronomical societies of
+      NUS and NTU.
+
   - role: Problem Writer
     org: Artificial Intelligence Physics Olympiad
     orgHref: https://aipho.org/
@@ -15,14 +24,6 @@ items:
       Wrote problems for the Online Physics Olympiad, a virtual competition for 
       high school students testing them on their physics skills.
 
-  - role: Founder and lead author
-    org: AO Guide
-    orgHref: https://www.aoguide.app
-    period: Apr 2025 - present
-    note: >-
-      An open guide to the astronomy olympiads: structured notes, practice
-      problems and community resources, maintained continuously.
-  
   - role: Instructor
     org: olyprep.io
     orgHref: https://linktr.ee/olyprep.io

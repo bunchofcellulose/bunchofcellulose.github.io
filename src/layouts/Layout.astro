@@ -3,14 +3,32 @@ import "../styles/global.css";
 import { ClientRouter, fade } from "astro:transitions";
 import Analytics from "@vercel/analytics/astro";
 import { siteConfig, navLinks, type PageId } from "../config";
+import Interactions from "../components/Interactions.astro";
+import { execSync } from "node:child_process";
+import { fullDate } from "../lib/format";
+import { person, website, breadcrumbs, personId, websiteId } from "../lib/seo";
 
 interface Props {
   title?: string;
   description?: string;
   currentPage?: PageId;
   image?: string;
-  /** Shown in the running head, top right. */
+  /**
+   * The interactive layer, on for every page unless a page opts out: live running head, hover previews, section
+   * permalinks, source view, quote and cite, linked figure captions and
+   * scroll-driven motion.
+   * See global.css §16 and src/scripts/.
+   */
+  interactive?: boolean;
+  /**
+   * The page's own title, set in the running head that appears on scroll
+   * (the homepage leaves it out, and the author's name stands there).
+   */
   runningHead?: string;
+  /** Keep the page out of search results. */
+  noindex?: boolean;
+  /** For an essay: dates and keywords, for `article:*` tags and its JSON-LD. */
+  article?: { published: Date; modified?: Date; tags?: string[] };
 }
 
 const {
@@ -19,6 +37,9 @@ const {
   currentPage = "home",
   image,
   runningHead,
+  interactive = true,
+  noindex = false,
+  article,
 } = Astro.props;
 
 const fullTitle =
@@ -38,10 +59,78 @@ const ogImageAlt = image
   : `Title card for ${siteConfig.name}'s personal site`;
 const year = new Date().getFullYear();
 
+/**
+ * The stamp a preprint server prints in the margin: when this copy was
+ * compiled, and from which revision. Read once per build; a checkout without
+ * git simply leaves the revision off.
+ */
+const compiled = fullDate(new Date());
+let revision = "";
+try {
+  revision = execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+    .toString()
+    .trim();
+} catch {}
+
 // Vercel Analytics only reports from a Vercel deployment. On GitHub Pages it
 // would load a third-party script that can never send anything, so it is
 // omitted there rather than costing every visitor a pointless request.
 const onVercel = process.env.VERCEL === "1";
+
+/*
+ * Structured data. The person and the site on every page (so any page can
+ * answer "who is this"), then what this page is: the homepage is the person's
+ * profile, an essay is a post by them, anything else a page of the site with a
+ * breadcrumb back to the home page.
+ */
+const site = Astro.site ?? new URL(Astro.url.origin);
+const parents = Object.fromEntries(navLinks.map((l) => [l.href, l.label]));
+const self = await person(site);
+const page =
+  currentPage === "home"
+    ? {
+        "@type": "ProfilePage",
+        "@id": canonical.href,
+        url: canonical.href,
+        name: fullTitle,
+        description,
+        isPartOf: { "@id": websiteId(site) },
+        mainEntity: { "@id": personId(site) },
+        about: { "@id": personId(site) },
+      }
+    : article
+      ? {
+          "@type": "BlogPosting",
+          "@id": canonical.href,
+          url: canonical.href,
+          mainEntityOfPage: canonical.href,
+          headline: title,
+          description,
+          image: ogImage,
+          datePublished: article.published.toISOString(),
+          dateModified: (article.modified ?? article.published).toISOString(),
+          keywords: article.tags?.join(", "),
+          inLanguage: "en",
+          author: { "@id": personId(site) },
+          publisher: { "@id": personId(site) },
+          isPartOf: { "@id": websiteId(site) },
+        }
+      : {
+          "@type": "WebPage",
+          "@id": canonical.href,
+          url: canonical.href,
+          name: fullTitle,
+          description,
+          isPartOf: { "@id": websiteId(site) },
+          about: { "@id": personId(site) },
+          author: { "@id": personId(site) },
+        };
+const graph: object[] = [self, website(site), page];
+if (currentPage !== "home") graph.push(breadcrumbs(site, Astro.url.pathname, title, parents));
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+
+/** The person's other profiles, declared as the same identity (rel="me"). */
+const elsewhere = self.sameAs;
 ---
 
 <!doctype html>
@@ -50,6 +139,10 @@ const onVercel = process.env.VERCEL === "1";
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.name} />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1f25" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
 
@@ -57,6 +150,9 @@ const onVercel = process.env.VERCEL === "1";
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={canonical.href} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {elsewhere.map((href) => <link rel="me" href={href} />)}
+    {!noindex && <script type="application/ld+json" set:html={jsonLd} />}
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -90,9 +186,15 @@ const onVercel = process.env.VERCEL === "1";
     <meta property="og:site_name" content={siteConfig.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content={currentPage === "blog" ? "article" : "website"} />
+    <meta property="og:type" content={article ? "article" : currentPage === "home" ? "profile" : "website"} />
+    {currentPage === "home" && <meta property="profile:first_name" content={self.givenName} />}
+    {currentPage === "home" && <meta property="profile:last_name" content={self.familyName} />}
+    {article && <meta property="article:author" content={self.url} />}
+    {article && <meta property="article:published_time" content={article.published.toISOString()} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+    {article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
     <meta property="og:url" content={canonical.href} />
-    <meta property="og:locale" content="en" />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={ogImageAlt} />
     {!image && <meta property="og:image:width" content="1200" />}
@@ -104,13 +206,12 @@ const onVercel = process.env.VERCEL === "1";
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <meta
-      name="google-site-verification"
-      content="hy2FN2bArjABxDY4262bazfdQiHyU5-xzDs9-8XNkKA"
-    />
+    <!-- Google Search Console ownership; several tokens may coexist. -->
+    <meta name="google-site-verification" content="hy2FN2bArjABxDY4262bazfdQiHyU5-xzDs9-8XNkKA" />
+    <meta name="google-site-verification" content="PGe0AicUSoJpyAxfeMrri5YhWmUhKmKFnjEUjC8a8SQ" />
   </head>
 
-  <body>
+  <body class:list={{ interactive }}>
     <!-- Running head: the thin line at the top of every page of a document. -->
     <header class="site-head">
       <div class="sheet site-head__inner">
@@ -140,17 +241,71 @@ const onVercel = process.env.VERCEL === "1";
           <span data-theme-icon>☾</span>
         </button>
       </div>
-      {runningHead && <div class="sheet site-head__folio">{runningHead}</div>}
     </header>
+
+    <!-- The live running head: slides in once the document's own head has
+         scrolled away. Its § opens a contents list of the page's sections.
+         See src/scripts/folio.ts. -->
+    {
+      interactive && (
+        <div class="folio" data-folio>
+          <div class="sheet folio__inner">
+            <span class="folio__title" aria-hidden="true">
+              {runningHead ?? siteConfig.name}
+            </span>
+            <button
+              type="button"
+              class="folio__section"
+              data-folio-section
+              aria-expanded="false"
+              aria-controls="folio-contents"
+              title="Contents"
+            />
+            <span class="folio__page" data-folio-page aria-hidden="true" />
+          </div>
+          <nav class="folio__contents sheet" id="folio-contents" data-folio-contents aria-label="Contents of this page" hidden />
+          <div class="folio__progress" data-folio-progress aria-hidden="true" />
+        </div>
+      )
+    }
 
     <slot />
 
     <footer class="site-foot">
       <div class="sheet site-foot__inner">
-        <span>© {year} {siteConfig.name}</span>
-        <a href="#top" class="plain site-foot__top">Back to top</a>
+        <span>
+          © {year} {siteConfig.name}
+          <span class="site-foot__stamp" title={revision ? `Built from commit ${revision}` : undefined}>
+            Compiled {compiled}{revision && ` · rev. ${revision}`}
+          </span>
+        </span>
+        <span class="site-foot__actions">
+          {
+            interactive && (
+              <button
+                type="button"
+                class="site-foot__source"
+                data-source-toggle
+                aria-pressed="false"
+                title="Show this page as LaTeX source (press \)"
+              >
+                View source
+              </button>
+            )
+          }
+          {
+            interactive && (
+              <button type="button" class="site-foot__source" data-print title="Print, or save as PDF (press p)">
+                Print
+              </button>
+            )
+          }
+          <a href="#top" class="plain site-foot__top">Back to top</a>
+        </span>
       </div>
     </footer>
+
+    {interactive && <Interactions />}
 
     {onVercel && <Analytics />}
 
@@ -173,6 +328,54 @@ const onVercel = process.env.VERCEL === "1";
         button.addEventListener("click", () => {
           const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
 
+          const apply = () => {
+            root.setAttribute("data-theme", next);
+            root.style.colorScheme = next;
+            try {
+              localStorage.setItem("theme", next);
+            } catch {}
+            sync();
+          };
+
+          // On interactive pages the new palette spreads out from the button
+          // like ink, through a view transition clipped to a growing circle.
+          const doc = document as Document & {
+            startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+          };
+          const radial =
+            document.body.classList.contains("interactive") &&
+            typeof doc.startViewTransition === "function" &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          if (radial) {
+            const rect = button.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const end = Math.hypot(
+              Math.max(x, window.innerWidth - x),
+              Math.max(y, window.innerHeight - y),
+            );
+            root.classList.add("theme-radial");
+            const transition = doc.startViewTransition!(apply);
+            transition.ready.then(() => {
+              const animation = root.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${end}px at ${x}px ${y}px)`,
+                  ],
+                },
+                {
+                  duration: 650,
+                  easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+                  pseudoElement: "::view-transition-new(root)",
+                },
+              );
+              animation.finished.finally(() => root.classList.remove("theme-radial"));
+            });
+            return;
+          }
+
           // Enable transitions only around the swap, then drop the class so
           // hover states and navigation stay instant.
           root.classList.add("theme-fade");
@@ -181,13 +384,7 @@ const onVercel = process.env.VERCEL === "1";
             () => root.classList.remove("theme-fade"),
             360,
           );
-
-          root.setAttribute("data-theme", next);
-          root.style.colorScheme = next;
-          try {
-            localStorage.setItem("theme", next);
-          } catch {}
-          sync();
+          apply();
         });
 
         sync();
@@ -287,6 +484,7 @@ const onVercel = process.env.VERCEL === "1";
 
       .site-foot__inner {
         display: flex;
+        align-items: baseline;
         justify-content: space-between;
         gap: 1rem;
         padding-block: 1rem 2rem;
@@ -294,7 +492,39 @@ const onVercel = process.env.VERCEL === "1";
         color: var(--ink-mute);
       }
 
-      .site-foot__top:hover {
+      /* Three actions set as one line of equals: same face, colour and
+         baseline. Buttons centre their text in a stretched flex item, which
+         dropped them below the link beside them. */
+      .site-foot__actions {
+        display: flex;
+        align-items: baseline;
+        gap: 1.25rem;
+      }
+
+      .site-foot__top {
+        color: inherit;
+      }
+
+      .site-foot__stamp {
+        display: block;
+        margin-top: 0.2rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--ink-mute);
+      }
+
+      .site-foot__source {
+        line-height: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      .site-foot__top:hover,
+      .site-foot__source:hover {
         color: var(--ink);
       }
     </style>

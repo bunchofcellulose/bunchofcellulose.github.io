@@ -18,7 +18,7 @@
  * Everything is static: Astro resolves the covers and emits plain CSS grid
  * placement at build time, so there is no layout scripting at all.
  */
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
 export interface CollageAlbum {
@@ -26,6 +26,15 @@ export interface CollageAlbum {
   href: string;
   count: number;
   cover?: ImageMetadata;
+  /** Optional, for the interactive layer: the album's own label line. */
+  place?: string;
+  date?: string;
+  /**
+   * Optional, for the interactive layer: the album's photographs, which a
+   * hovered panel leafs through (src/scripts/plates.ts). Omitted on the live
+   * homepage, so its markup carries nothing extra.
+   */
+  frames?: { image?: ImageMetadata; caption?: string }[];
 }
 
 interface Props {
@@ -42,6 +51,29 @@ const tiles = albums.slice(0, 4);
 const isSpiral = tiles.length === 4;
 
 /*
+ * Frames are optimised here but loaded only on first hover: the panel holds a
+ * JSON list of URLs, not <img> elements, so the page weighs no more for them.
+ */
+const frameData = await Promise.all(
+  tiles.map(async (album) => {
+    if (!album.frames) return undefined;
+    const frames = await Promise.all(
+      album.frames
+        .filter((f) => f.image)
+        .map(async (f) => {
+          const img = await getImage({
+            src: f.image!,
+            width: Math.min(f.image!.width, 900),
+            format: "webp",
+          });
+          return { src: img.src, caption: f.caption ?? "" };
+        }),
+    );
+    return JSON.stringify(frames);
+  }),
+);
+
+/*
  * Covers are requested by width only, so the `width`/`height` attributes
  * describe the file that is actually served. Unlike a plate, a tile still crops
  * its cover to the square: that is the figure's geometry — a Fibonacci
@@ -53,7 +85,18 @@ const isSpiral = tiles.length === 4;
 <div class:list={["collage", { "collage--spiral": isSpiral }]}>
   {
     tiles.map((album, i) => (
-      <a href={album.href} class="collage__tile plain" aria-label={`${album.title} — ${album.count} plates`}>
+      <a
+        href={album.href}
+        class="collage__tile plain"
+        data-brush={KEYS[i]}
+        data-no-preview
+        data-key={KEYS[i]}
+        data-slot={i + 1}
+        data-title={album.title}
+        data-meta={[album.place, album.date].filter(Boolean).join(", ")}
+        data-frames={frameData[i]}
+        aria-label={`${album.title} — ${album.count} plates`}
+      >
         {
           album.cover ? (
             <Image
@@ -80,29 +123,31 @@ const isSpiral = tiles.length === 4;
     margin-bottom: 0.6rem;
   }
 
-  /* Fibonacci subdivision: squares of 8, 5 and 3 plus a 2x3 remainder. */
+  /* Fibonacci subdivision: squares of 8, 5 and 3 plus a 2x3 remainder.
+     Placed by `data-slot`, not by DOM order, so plates.ts can bring any album
+     up into the large square (slot 1) and send it back again. */
   .collage--spiral {
     grid-template-columns: repeat(13, 1fr);
     grid-template-rows: repeat(8, 1fr);
     aspect-ratio: 13 / 8;
   }
 
-  .collage--spiral .collage__tile:nth-child(1) {
+  .collage--spiral .collage__tile[data-slot="1"] {
     grid-column: 1 / 9;
     grid-row: 1 / 9;
   }
 
-  .collage--spiral .collage__tile:nth-child(2) {
+  .collage--spiral .collage__tile[data-slot="2"] {
     grid-column: 9 / 14;
     grid-row: 1 / 6;
   }
 
-  .collage--spiral .collage__tile:nth-child(3) {
+  .collage--spiral .collage__tile[data-slot="3"] {
     grid-column: 11 / 14;
     grid-row: 6 / 9;
   }
 
-  .collage--spiral .collage__tile:nth-child(4) {
+  .collage--spiral .collage__tile[data-slot="4"] {
     grid-column: 9 / 11;
     grid-row: 6 / 9;
   }

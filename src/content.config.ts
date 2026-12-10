@@ -248,6 +248,8 @@ const links = defineCollection({
       .array(
         z.object({
           title: z.string(),
+          /** Set the entries two abreast on a wide sheet (short notes only). */
+          columns: z.boolean().default(false),
           items: z.array(
             z.object({
               title: z.string(),

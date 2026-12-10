@@ -644,6 +644,133 @@ sup {
   color: var(--ink);
 }
 
+/* The plate viewer (Plates.astro, album-viewer.ts): one photograph large, at
+   its own shape, over the album's contact sheet. The frame holds a fixed
+   height so the page doesn't jump as photographs of different shapes come and
+   go; each picture sits centred in it at its own ratio, ruled like any plate,
+   with no letterbox fill behind it. */
+.album {
+  margin: 1.25rem 0 0.5rem;
+}
+
+.viewer {
+  margin: 0 0 1rem;
+}
+
+/* Both layers are pinned to the frame and centred with auto margins: as grid
+   items their `max-height: 100%` resolved against an auto-sized track and
+   didn't hold, so an upright photograph broke out over the contact sheet. */
+.viewer__frame {
+  position: relative;
+  height: min(70vh, 34rem);
+  overflow: hidden;
+}
+
+.viewer__img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--rule);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.viewer__img.is-shown {
+  opacity: 1;
+}
+
+.viewer__img:not([src]) {
+  display: none;
+}
+
+.viewer__caption {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.viewer__num {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.viewer__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The contact sheet: the same justified rows as before, at a fraction of the
+   height, with the captions carried by the viewer instead. */
+.plates--sheet {
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plates--sheet .plate {
+  flex-basis: calc(var(--plate-ar) * 4.6rem);
+}
+
+.plates--sheet .plate__frame {
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    opacity 0.3s ease;
+}
+
+.plates--sheet .plate__frame.is-current {
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
+}
+
+.plates--sheet .plate__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.plates--sheet .plate__caption::before {
+  content: none;
+}
+
+.interactive .plates--sheet:has(.plate__frame:hover) .plate__frame:not(:hover, .is-current) {
+  opacity: 0.55;
+}
+
+@media print {
+  .viewer {
+    display: none;
+  }
+
+  .plates--sheet .plate {
+    flex-basis: calc(var(--plate-ar) * 9rem);
+  }
+
+  .plates--sheet .plate__caption {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
 /* --------------------------------------------------------------------------
    10. Tables — booktabs: rules above and below the head, and at the foot.
    No vertical rules, ever.
@@ -727,7 +854,16 @@ table td {
   color: var(--ink-soft);
 }
 
-table tbody tr:last-child td {
+/* A row header is a label, not a column head: no rules of its own, so the
+   body keeps booktabs' single rule at the foot, spanning every cell. */
+table tbody th[scope="row"] {
+  border-top: 0;
+  border-bottom: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+table tbody tr:last-child :is(td, th) {
   border-bottom: 1.5px solid var(--rule-strong);
 }
 
@@ -1106,7 +1242,1163 @@ table td {
 }
 
 /* --------------------------------------------------------------------------
-   16. Reduced motion
+   16. Interaction — the paper, read live
+   Every effect here is something a paper already has, made to respond: a
+   running head, rules, a figure, footnotes, a source file. Nothing is
+   decorative and nothing has a colour. Scripts live in src/scripts/; each
+   documents itself. All of it is opt-in per page: Layout's `interactive`
+   prop puts `interactive` on <body> and loads the scripts.
+   -------------------------------------------------------------------------- */
+
+/* 16.1 Live running head (folio.ts). Fixed, but hidden above the viewport
+   until the document's own head has scrolled away. */
+.folio {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  transform: translateY(-105%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.folio.is-shown {
+  transform: none;
+}
+
+.folio__inner {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--ink-mute);
+}
+
+.folio__title {
+  font-style: italic;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folio__section {
+  margin-left: auto;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-align: right;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 50%;
+}
+
+.folio__section.is-new {
+  animation: folio-settle 0.35s ease-out;
+}
+
+.folio__page {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The reading rule: a structural rule that fills as the document is read. */
+.folio__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: var(--rule-strong);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+
+.folio__section:hover,
+.folio.is-open .folio__section {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* The page's contents, dropped from the running head: set like the Contents
+   block itself, between the folio's rule and a structural rule. */
+.folio__contents {
+  padding-block: 0.55rem 0.8rem;
+  border-top: 1px solid var(--rule);
+}
+
+.folio__contents ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 2.5rem;
+  font-size: 0.9rem;
+}
+
+.folio__contents li {
+  break-inside: avoid;
+  margin-bottom: 0.2rem;
+}
+
+.folio__contents a {
+  color: var(--ink-soft);
+}
+
+.folio__contents a:hover,
+.folio__contents a[aria-current] {
+  color: var(--ink);
+}
+
+.folio__contents a[aria-current] {
+  font-weight: 600;
+}
+
+.folio__num {
+  display: inline-block;
+  min-width: 1.5rem;
+  color: var(--ink-mute);
+  font-weight: 400;
+}
+
+@media (max-width: 560px) {
+  .folio__contents ol {
+    columns: 1;
+  }
+}
+
+@keyframes folio-settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.3rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .folio__title {
+    display: none;
+  }
+
+  .folio__section {
+    margin-left: 0;
+    max-width: none;
+    flex: 1;
+  }
+}
+
+/* 16.2 Hover previews (previews.ts). Set like a floating footnote: the
+   structural rule on top, a soft one around, and no shadow. */
+.preview {
+  position: absolute;
+  z-index: 50;
+  width: min(23rem, calc(100vw - 1.5rem));
+  padding: 0.65rem 0.9rem 0.75rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: 1.5px solid var(--rule-strong);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.25rem);
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease,
+    visibility 0s 0.16s;
+}
+
+.preview[data-side="above"] {
+  transform: translateY(-0.25rem);
+}
+
+.preview.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.preview__label {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.07em;
+  font-size: 0.8rem;
+  color: var(--ink-mute);
+}
+
+.preview__title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+}
+
+.preview__meta {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-mute);
+}
+
+/* Another page's sections, numbered as its own Contents numbers them. */
+.preview__contents {
+  margin: 0.5rem 0 0;
+  padding: 0.4rem 0 0;
+  border-top: 1px solid var(--rule-soft);
+  list-style: none;
+  counter-reset: pc;
+  columns: 2;
+  column-gap: 1.2rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.preview__contents li {
+  counter-increment: pc;
+  break-inside: avoid;
+}
+
+.preview__contents li::before {
+  content: counter(pc);
+  display: inline-block;
+  width: 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-mute);
+}
+
+.preview__foot {
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-mute);
+}
+
+/* 16.3 Section permalinks (permalinks.ts). The hanging number becomes a §
+   under the pointer; a click copies the link and says so, briefly. */
+.is-linkable {
+  cursor: pointer;
+}
+
+.section__heading.is-linkable:hover::before,
+.subsection__heading.is-linkable:hover::before {
+  content: "§";
+  color: var(--ink);
+}
+
+.prose h2.is-linkable:hover::before {
+  content: "§\2003";
+  color: var(--ink);
+}
+
+.is-linkable[data-copied]::after {
+  content: attr(data-copied);
+  margin-left: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-mute);
+  animation: folio-settle 0.25s ease-out;
+}
+
+/* 16.4 Linked highlighting (brush.ts). One thing shown twice — a panel and
+   its key — lights up together; the rest goes quiet. */
+.is-brushing .collage__tile:not(.is-brushed) {
+  opacity: 0.35;
+}
+
+.collage__tile,
+[data-brush] {
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.figure__caption [data-brush] {
+  cursor: default;
+  text-decoration: underline dotted var(--ink-mute);
+  text-underline-offset: 0.2em;
+}
+
+.figure__caption [data-brush].is-brushed {
+  color: var(--ink);
+  text-decoration: underline solid currentColor;
+}
+
+/* 16.5 Quote and cite (cite.ts). Two words in the mono face on a strip of
+   paper with the structural rule beneath; no shadow, as everywhere. */
+.citetool {
+  position: absolute;
+  z-index: 55;
+  display: flex;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-bottom: 1.5px solid var(--rule-strong);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.2rem);
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease,
+    visibility 0s 0.14s;
+}
+
+.citetool.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease;
+}
+
+.citetool button {
+  background: none;
+  border: none;
+  padding: 0.25rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.citetool button + button {
+  border-left: 1px solid var(--rule);
+}
+
+.citetool button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* 16.6 The theme toggle's ink spill (Layout.astro). The browser's default
+   cross-fade is replaced by a circle of the new palette growing from the
+   button; the old page simply stays beneath it. */
+html.theme-radial::view-transition-old(root),
+html.theme-radial::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* 16.7 Words that answer back (glossary.ts, margins.ts, plates.ts). Each is
+   a typographic change under the pointer, in the spirit of a printed page that
+   happens to be listening: nothing appears that would not survive in print. */
+
+/* Abbreviations, set like a glossary term: a dotted rule, the expansion on
+   hover through the ordinary preview. */
+.gloss {
+  text-decoration: underline dotted var(--ink-mute);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  cursor: help;
+}
+
+.gloss:hover,
+.gloss:focus-visible {
+  text-decoration-color: var(--ink);
+}
+
+/* Keywords: under the pointer, every mention on the page is marked, and the
+   count hangs off the keyword like a footnote marker. */
+.keyword {
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.keyword:hover,
+.keyword.is-lit {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.keyword.is-lit::after {
+  content: attr(data-count);
+  position: relative;
+  top: -0.45em;
+  margin-left: 0.12em;
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  color: var(--ink-mute);
+}
+
+::highlight(keyword) {
+  background-color: var(--selection);
+  color: var(--ink);
+}
+
+::highlight(keyword-current) {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+/* Dates in an index's right-hand column turn into "2 months ago". */
+.is-dated {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.is-dated > .date-orig,
+.is-dated > .date-ago {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.date-ago {
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-dated.is-relative > .date-orig {
+  opacity: 0;
+}
+
+.is-dated.is-relative > .date-ago {
+  opacity: 1;
+}
+
+/* Index entries glide a few points right under the pointer, the way an eye
+   moves to the line it has chosen. */
+.interactive :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name) {
+  display: inline-block;
+  transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.interactive li:hover > * > :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name),
+.interactive li:hover > :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name) {
+  translate: 0.3rem 0;
+}
+
+/* Paragraph marks in the margin, as a referee's draft numbers them. */
+.interactive :is(.introduction__prose, .abstract, .prose) {
+  counter-reset: para;
+}
+
+.interactive :is(.introduction__prose, .abstract, .prose) > p {
+  counter-increment: para;
+  position: relative;
+}
+
+.interactive :is(.introduction__prose, .abstract, .prose) > p::before {
+  content: "¶" counter(para);
+  position: absolute;
+  left: -2.4rem;
+  top: 0.32em;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-mute);
+  opacity: 0;
+  translate: 0.3rem 0;
+  transition:
+    opacity 0.2s ease,
+    translate 0.2s ease;
+  pointer-events: none;
+}
+
+.interactive :is(.introduction__prose, .abstract, .prose) > p:hover::before {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (max-width: 640px) {
+  .interactive :is(.introduction__prose, .abstract, .prose) > p::before {
+    display: none;
+  }
+}
+
+/* Contents with dotted leaders and page numbers, as a printed one is set.
+   The leader darkens and the entry glides under the pointer. */
+.contents li.has-leader {
+  display: flex;
+  align-items: baseline;
+}
+
+.contents__leader {
+  flex: 1;
+  min-width: 1rem;
+  margin-inline: 0.45rem;
+  border-bottom: 1.5px dotted var(--rule);
+  translate: 0 -0.28em;
+  transition: border-color 0.2s ease;
+}
+
+.contents__page {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.contents li.has-leader a {
+  transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.contents li.has-leader:hover a {
+  translate: 0.3rem 0;
+}
+
+.contents li.has-leader:hover .contents__leader {
+  border-bottom-color: var(--ink-mute);
+}
+
+.contents li.has-leader:hover .contents__page {
+  color: var(--ink);
+}
+
+/* The collage as a contact sheet: a panel's key widens into the album's
+   label, then the album's photographs cross-fade through the panel. */
+.collage__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+  pointer-events: none;
+}
+
+.collage__frame.is-shown {
+  opacity: 1;
+}
+
+.collage__tile .collage__key {
+  z-index: 2;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: max-width 0.3s ease;
+}
+
+.collage__tile.is-reading {
+  border-color: var(--rule-strong);
+}
+
+/* Panels trading places (plates.ts): only the panels move; the rest of the
+   page holds still rather than cross-fading under them. */
+html.collage-moving::view-transition-old(root),
+html.collage-moving::view-transition-new(root) {
+  animation: none;
+}
+
+html.collage-moving::view-transition-group(*) {
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+html.collage-moving::view-transition-old(*),
+html.collage-moving::view-transition-new(*) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* While the page scrolls, hover rests (scrolling.ts): text sliding under a
+   still pointer would otherwise flicker through every hover state it crosses. */
+html.is-scrolling :is(main, .collage) {
+  pointer-events: none;
+}
+
+/* 16.10 Looking closely (zoom.ts, plates.ts). */
+.interactive :is(.titleblock__portrait img, .viewer__img.is-shown, .essay__figure img, .prose img) {
+  cursor: zoom-in;
+}
+
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.8rem;
+  padding: 4vh 4vw;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  cursor: zoom-out;
+}
+
+.zoom[hidden] {
+  display: none;
+}
+
+.zoom__img {
+  max-width: 92vw;
+  max-height: 84vh;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--rule-strong);
+}
+
+.zoom__caption {
+  max-width: var(--measure);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* While a figure glides, only it moves; the page holds still. */
+html.zooming::view-transition-old(root),
+html.zooming::view-transition-new(root) {
+  animation: none;
+}
+
+html.zooming::view-transition-group(zoom-figure) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+html.zooming::view-transition-old(zoom-figure),
+html.zooming::view-transition-new(zoom-figure) {
+  height: 100%;
+}
+
+/* Crop marks (zoom.ts): four hairline corners set just outside the picture,
+   drawing in from further out, and the proof line beneath in mono. */
+.proof {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.proof.is-shown {
+  opacity: 1;
+}
+
+.proof__mark {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-color: var(--ink);
+  border-style: solid;
+  border-width: 0;
+  transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.proof__mark--tl { left: -0.5rem; top: -0.5rem; border-left-width: 1px; border-top-width: 1px; translate: -0.6rem -0.6rem; }
+.proof__mark--tr { right: -0.5rem; top: -0.5rem; border-right-width: 1px; border-top-width: 1px; translate: 0.6rem -0.6rem; }
+.proof__mark--bl { left: -0.5rem; bottom: -0.5rem; border-left-width: 1px; border-bottom-width: 1px; translate: -0.6rem 0.6rem; }
+.proof__mark--br { right: -0.5rem; bottom: -0.5rem; border-right-width: 1px; border-bottom-width: 1px; translate: 0.6rem 0.6rem; }
+
+.proof.is-shown .proof__mark {
+  translate: 0 0;
+}
+
+.proof__spec {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 0.7rem;
+  padding-inline: 0.35rem;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Contact-sheet thumbnails lean in under the pointer, inside their frames. */
+.interactive .plates--sheet .plate__frame img {
+  transition: scale 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.interactive .plates--sheet .plate__frame:hover img {
+  scale: 1.07;
+}
+
+/* The viewer's new plate settles into place as it fades in. */
+@media (prefers-reduced-motion: no-preference) {
+  .interactive .viewer__img.is-shown {
+    animation: settle 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* The collage's slideshow drifts slowly, as a rostrum camera does. The
+     drift is a transition, not an animation: a photograph leaving keeps the
+     scale it reached while it fades out, and only resets once it is
+     invisible. (As an animation tied to .is-shown it snapped back to 1 the
+     moment the next photograph began to fade in, which read as a jolt.) */
+  .interactive .collage__frame {
+    transition:
+      opacity 0.55s ease,
+      scale 0s linear 0.6s;
+  }
+
+  .interactive .collage__frame.is-shown {
+    scale: 1.04;
+    transition:
+      opacity 0.55s ease,
+      scale 2.6s linear;
+  }
+}
+
+@keyframes settle {
+  from {
+    scale: 0.985;
+  }
+}
+
+
+
+/* A keyword that filters its index (filter.ts). Set as the word itself, not
+   as a button: the pressed one is in ink and underlined, the rest as text. */
+.filter {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted var(--ink-mute);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.filter:hover,
+.filter[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline solid var(--ink);
+}
+
+.filter__count {
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  color: var(--ink-mute);
+}
+
+/* A page's own picture at the head of its preview, at its own shape. */
+.preview__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 11rem;
+  object-fit: contain;
+  margin-bottom: 0.55rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-shade);
+}
+
+/* A PDF page in the preview: upright, white as the paper it was set on, and
+   cross-fading as the preview leafs through it. */
+.preview__image--page {
+  width: auto;
+  max-width: 100%;
+  max-height: 15rem;
+  margin-inline: auto;
+  background: #fff;
+  border-color: var(--rule-strong);
+  transition: opacity 0.2s ease;
+}
+
+/* "You are here" in the Contents: the current section's entry is set in ink
+   with a hanging mark, kept in step by the running head (folio.ts). */
+.interactive .contents li {
+  position: relative;
+}
+
+.interactive .contents li::after {
+  content: "◂";
+  position: absolute;
+  right: -1.3rem;
+  top: 0.05em;
+  font-size: 0.7rem;
+  color: var(--ink);
+  opacity: 0;
+  translate: 0.3rem 0;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.interactive .contents li.is-here::after {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.interactive .contents li.is-here a {
+  color: var(--ink);
+}
+
+/* Section heads open their tracking slightly under the pointer, after
+   lunalgia.me's labels. */
+.interactive .section__heading {
+  transition: letter-spacing 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.interactive .section__heading:hover {
+  letter-spacing: 0.025em;
+}
+
+/* Arriving at a section by link: a rule draws itself under the heading, so
+   the eye finds where it landed. */
+@media (prefers-reduced-motion: no-preference) {
+  .interactive :is(section, .section):target > .section__heading {
+    background: linear-gradient(var(--ink), var(--ink)) no-repeat left bottom / 0 1.5px;
+    animation: landed 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  }
+}
+
+@keyframes landed {
+  0% { background-size: 0 1.5px; }
+  45% { background-size: 100% 1.5px; }
+  100% { background-size: 100% 1.5px; background-position: right bottom; }
+}
+
+/* The key card (keys.ts): a short two-column table between booktabs rules. */
+.keycard {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 60;
+  min-width: 14rem;
+  padding: 0.7rem 1rem 0.8rem;
+  background: var(--paper);
+  border-top: var(--rule-strong-width, 1.5px) solid var(--rule-strong);
+  border-bottom: var(--rule-strong-width, 1.5px) solid var(--rule-strong);
+  font-size: 0.88rem;
+}
+
+.keycard__title {
+  margin: 0 0 0.4rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.keycard dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 1rem;
+  margin: 0;
+}
+
+.keycard dt {
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+.keycard dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* Focus by subtraction. Under the pointer, the entry or paragraph being read
+   stays in ink and its neighbours step back, as a reader's eye narrows to one
+   line. No colour is added; only contrast is taken away. */
+.interactive :is(.itemlist, .worklist) > li,
+.interactive :is(.introduction__prose, .section__body) > p {
+  transition: opacity 0.35s ease;
+}
+
+.interactive :is(.itemlist, .worklist):has(> li:hover) > li:not(:hover),
+.interactive .introduction__prose:has(> p:hover) > p:not(:hover),
+.interactive .plates:has(> .plate:hover) > .plate:not(:hover),
+.interactive .linklist:has(> .linklist__row:hover) > .linklist__row:not(:hover),
+.interactive .faqlist:has(> *:hover) > *:not(:hover) {
+  opacity: 0.45;
+}
+
+.interactive :is(.plates > .plate, .linklist > .linklist__row, .faqlist > *) {
+  transition: opacity 0.35s ease;
+}
+
+/* Tables: the row under the pointer is read across, the rest step back. */
+.interactive .table-wrap tbody tr {
+  transition: opacity 0.25s ease;
+}
+
+.interactive .table-wrap tbody:has(tr:hover) tr:not(:hover) {
+  opacity: 0.4;
+}
+
+/* The header's sections: a rule draws in under the one the pointer is on,
+   left to right, in the weight of the title rule. */
+.interactive .site-head__link {
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0 1.5px;
+  transition:
+    background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    letter-spacing 0.5s ease;
+}
+
+.interactive .site-head__link:hover,
+.interactive .site-head__link:focus-visible {
+  background-size: 100% 1.5px;
+  letter-spacing: 0.02em;
+}
+
+/* A footnote under the pointer marks the marker that cites it (focus.ts). */
+.fnref.is-cited {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Find by double-click (focus.ts). */
+::highlight(find) {
+  background-color: var(--selection);
+  color: var(--ink);
+}
+
+::highlight(find-current) {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.findnote {
+  position: absolute;
+  z-index: 55;
+  margin: 0;
+  padding: 0.15rem 0.45rem;
+  background: var(--paper);
+  border-top: 1.5px solid var(--rule-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+/* Alt-click copied an address: say so in place, as permalinks.ts does. */
+a[data-copied]::after {
+  content: " — " attr(data-copied);
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ink-mute);
+}
+
+/* 16.8 Motion. Only on pages that opt in (`interactive` on <body>, set by
+   Layout's `interactive` prop). All of it is off under reduced motion (the media query), and
+   the scroll-driven part is native CSS, so it costs no script and simply
+   doesn't happen in a browser without `animation-timeline`. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Structural rules draw themselves across the sheet as a page opens. */
+  .interactive :is(.titleblock__rule, .pagehead__rule, .essay__rule) {
+    transform-origin: left;
+    animation: rule-draw 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) 0.1s both;
+  }
+
+  /* The document title is inked in word by word, once per visit (ink.ts). */
+  .interactive .ink-word {
+    display: inline-block;
+    animation: ink 0.7s ease-out both;
+    animation-delay: calc(var(--i) * 85ms + 0.15s);
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Entries settle into place as they reach the page, like type set line
+       by line. Anything already on screen at load is past its range, so it
+       is simply there. */
+    .interactive .paper :is(
+        .section__heading,
+        .introduction__prose > p,
+        .itemlist > li,
+        .worklist > li,
+        .posts > li,
+        .linklist > li,
+        .faqlist > *,
+        .plate,
+        .notes,
+        .seealso
+      ),
+    .interactive .prose > :is(p, h2, h3, ul, ol, blockquote, pre, .katex-display) {
+      animation: typeset linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 95%;
+    }
+
+    .interactive .paper :is(.figure, .chart-figure, .table-figure) {
+      animation: typeset linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ink {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(0.2em);
+  }
+}
+
+@keyframes typeset {
+  from {
+    opacity: 0;
+    transform: translateY(0.9rem);
+  }
+}
+
+/* 16.9 Source view (source-view.ts). `\` shows the page as the LaTeX it
+   would have been typeset from. Every piece of markup is a pseudo-element in
+   the mono face and muted ink, so the real text stays put between the
+   braces — the page reflows, it is not replaced. */
+html[data-source] main.paper {
+  --tex: var(--ink-mute);
+}
+
+html[data-source] main.paper :is(
+    .titleblock__title,
+    .titleblock__author,
+    .titleblock__meta,
+    .pagehead__title,
+    .essay__title,
+    .keywords,
+    .section__heading,
+    .subsection__heading,
+    .figure__caption,
+    .plate__caption,
+    .prose h2,
+    .prose h3,
+    b,
+    strong,
+    i,
+    em
+  )::before,
+html[data-source] main.paper :is(
+    .titleblock__title,
+    .titleblock__author,
+    .titleblock__meta,
+    .pagehead__title,
+    .essay__title,
+    .keywords,
+    .section__heading,
+    .subsection__heading,
+    .figure__caption,
+    .plate__caption,
+    .prose h2,
+    .prose h3,
+    b,
+    strong,
+    i,
+    em
+  )::after,
+html[data-source] main.paper::before,
+html[data-source] main.paper::after,
+html[data-source] main.paper :is(.abstract, .itemlist, .contents-block)::before,
+html[data-source] main.paper .titleblock::after,
+html[data-source] main.paper :is(.abstract, .itemlist)::after,
+html[data-source] main.paper .itemlist > li::before,
+html[data-source] main.paper a:not(.plain, .fnref, .notes__back)::before,
+html[data-source] main.paper a:not(.plain, .fnref, .notes__back)::after {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-style: normal;
+  font-variant: normal;
+  letter-spacing: 0;
+  color: var(--tex);
+  min-width: 0;
+  margin-left: 0;
+  text-decoration: none;
+}
+
+html[data-source] main.paper::before {
+  content: "\\documentclass[11pt]{article}\A\\usepackage{preprint}\A\A\\begin{document}";
+  display: block;
+  white-space: pre;
+  padding-top: 1.5rem;
+}
+
+html[data-source] main.paper::after {
+  content: "\\end{document}";
+  display: block;
+  margin-top: 2rem;
+}
+
+html[data-source] .titleblock__title::before,
+html[data-source] .pagehead__title::before,
+html[data-source] .essay__title::before { content: "\\title{"; }
+html[data-source] .titleblock__author::before { content: "\\author{"; }
+html[data-source] .titleblock__meta::before { content: "\\affil{"; }
+html[data-source] :is(.titleblock__title, .pagehead__title, .essay__title, .titleblock__author, .titleblock__meta)::after { content: "}"; }
+
+html[data-source] main.paper .titleblock::after {
+  content: "\\maketitle";
+  display: block;
+  margin-top: 0.6rem;
+}
+
+html[data-source] .abstract::before { content: "\\begin{abstract}"; display: block; margin-bottom: 0.3rem; }
+html[data-source] .abstract::after { content: "\\end{abstract}"; display: block; margin-top: 0.3rem; }
+html[data-source] .abstract .runin,
+html[data-source] .keywords .runin { display: none; }
+html[data-source] .keywords::before { content: "\\keywords{"; }
+html[data-source] .keywords::after { content: "}"; }
+
+html[data-source] .contents-block {
+  border-color: transparent;
+}
+html[data-source] .contents-block > * { display: none; }
+html[data-source] .contents-block::before { content: "\\tableofcontents"; }
+
+html[data-source] .section__heading::before { content: "\\section{"; display: inline; }
+html[data-source] .section__heading--plain::before { content: "\\section*{"; }
+html[data-source] .subsection__heading::before { content: "\\subsection{"; display: inline; }
+html[data-source] .prose h2::before { content: "\\section{"; }
+html[data-source] .prose h3::before { content: "\\subsection{"; }
+html[data-source] :is(.section__heading, .subsection__heading, .prose h2, .prose h3)::after { content: "}"; }
+
+html[data-source] .figure__caption::before,
+html[data-source] .plate__caption::before { content: "\\caption{"; }
+html[data-source] :is(.figure__caption, .plate__caption)::after { content: "}"; }
+
+html[data-source] main.paper :is(b, strong)::before { content: "\\textbf{"; }
+html[data-source] main.paper :is(i, em)::before { content: "\\emph{"; }
+html[data-source] main.paper :is(b, strong, i, em)::after { content: "}"; }
+
+/* inline-block, so the link's own underline does not run under its markup. */
+html[data-source] main.paper a:not(.plain, .fnref, .notes__back)::before {
+  content: "\\href{" attr(href) "}{";
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+html[data-source] main.paper a:not(.plain, .fnref, .notes__back)::after {
+  display: inline-block;
+}
+html[data-source] main.paper a:not(.plain, .fnref, .notes__back)::after { content: "}"; }
+
+html[data-source] .itemlist::before { content: "\\begin{itemize}"; display: block; margin-bottom: 0.4rem; }
+html[data-source] .itemlist::after { content: "\\end{itemize}"; display: block; margin-top: 0.4rem; }
+html[data-source] .itemlist > li { position: relative; padding-left: 3.2rem; }
+html[data-source] .itemlist > li::before { content: "\\item"; position: absolute; left: 0; top: 0.15rem; }
+
+/* A figure in source is an \includegraphics, not a picture. */
+/* Dimmed with filter: opacity(), which multiplies with an image's own
+   opacity. Setting `opacity` instead overrode the 0 that hides the collage's
+   and the viewer's resting frames, so two photographs showed at once. */
+html[data-source] main.paper :is(img, svg) {
+  filter: grayscale(1) opacity(0.18);
+}
+
+/* The running head and other chrome have no source; dim them out. */
+html[data-source] :is(.site-head, .folio) {
+  opacity: 0.35;
+}
+
+/* --------------------------------------------------------------------------
+   17. Reduced motion
    -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1123,7 +2415,7 @@ table td {
 }
 
 /* --------------------------------------------------------------------------
-   17. Print — return the page to actual paper
+   18. Print — return the page to actual paper
    -------------------------------------------------------------------------- */
 
 @media print {
@@ -1148,8 +2440,18 @@ table td {
     background: #ffffff;
   }
 
-  /* Screen-only chrome. */
+  /* Screen-only chrome, and no motion on paper. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+
   .site-head,
+  .folio,
+  .keycard,
+  .findnote,
+  .preview,
   .site-foot,
   [data-theme-toggle],
   .backlink {

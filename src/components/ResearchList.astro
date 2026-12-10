@@ -4,8 +4,12 @@
  *
  *   Stationary points in the Yukawa-corrected N + 1 Maxwell ring        2025
  *     Paper
- *     The equilibrium landscape and zero-velocity geometry of …
- *     PDF
+ *     The equilibrium landscape and zero-velocity geometry of …   [page 1]
+ *                                                                  PDF · 6 pp.
+ *
+ * A paper is the point of its entry, so its title opens the PDF (when the
+ * entry has no page of its own) and its first page is set beside the text,
+ * drawn on demand by src/scripts/paper-thumbs.ts.
  */
 export interface Work {
   title: string;
@@ -29,29 +33,55 @@ const descriptor = (item: Work) =>
 
 <ol class="worklist">
   {
-    items.map((item) => (
-      <li>
-        <div class="worklist__head">
-          <span class="worklist__title">
-            {item.href ? <a href={item.href}>{item.title}</a> : item.title}
-          </span>
-          {item.year && <span class="worklist__year">{item.year}</span>}
-        </div>
+    items.map((item) => {
+      // The paper is the point of the entry, so its title opens it when the
+      // entry has no page of its own, and its first page stands beside it.
+      const link = item.href ?? item.pdf;
+      const external = !item.href && !!item.pdf;
+      return (
+        <li class:list={{ "has-paper": !!item.pdf }}>
+          <div class="worklist__text">
+            <div class="worklist__head">
+              <span class="worklist__title">
+                {link ? (
+                  <a
+                    href={link}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                  >
+                    {item.title}
+                  </a>
+                ) : (
+                  item.title
+                )}
+              </span>
+              {item.year && <span class="worklist__year">{item.year}</span>}
+            </div>
 
-        {descriptor(item) && <p class="worklist__kind">{descriptor(item)}</p>}
-        {item.note && <p class="worklist__note">{item.note}</p>}
+            {descriptor(item) && <p class="worklist__kind">{descriptor(item)}</p>}
+            {item.note && <p class="worklist__note">{item.note}</p>}
+          </div>
 
-        {
-          item.pdf && (
-            <p class="worklist__links">
-              <a href={item.pdf} target="_blank" rel="noopener noreferrer">
+          {item.pdf && (
+            <a
+              class="worklist__paper plain"
+              href={item.pdf}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-pdf-thumb
+              aria-label={`${item.title} (PDF)`}
+            >
+              <span class="worklist__page">
+                <span class="worklist__page-blank">PDF</span>
+              </span>
+              <span class="worklist__pages" data-pdf-pages>
                 PDF
-              </a>
-            </p>
-          )
-        }
-      </li>
-    ))
+              </span>
+            </a>
+          )}
+        </li>
+      );
+    })
   }
 </ol>
 
@@ -123,13 +153,73 @@ const descriptor = (item: Work) =>
     color: var(--ink-soft);
   }
 
-  .worklist__links {
-    margin-top: 0.3rem;
+  /* An entry with a paper: the text, and the paper's first page beside it,
+     like the thumbnail column of a preprint listing. */
+  .worklist > li.has-paper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .worklist__paper {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    width: 4.6rem;
+    text-decoration: none;
+  }
+
+  /* A page at A4's shape until the real one is drawn (paper-thumbs.ts). */
+  .worklist__page {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1 / 1.414;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--rule-strong);
+    transition:
+      translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 0.2s ease;
+  }
+
+  .worklist__page :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .worklist__page-blank {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.7rem;
+    color: #888;
+  }
+
+  .worklist__pages {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-mute);
+    white-space: nowrap;
+  }
+
+  .worklist__paper:hover .worklist__page,
+  .worklist__paper:focus-visible .worklist__page {
+    translate: 0 -0.2rem;
+    border-color: var(--ink);
+  }
+
+  .worklist__paper:hover .worklist__pages {
+    color: var(--ink);
   }
 
   @media (max-width: 560px) {
+    .worklist__paper {
+      width: 3.6rem;
+    }
+
     .worklist__head {
       flex-direction: column;
       gap: 0.1rem;

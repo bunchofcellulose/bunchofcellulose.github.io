@@ -28,13 +28,13 @@ const head = await pageHead("plates", {
     <PageHead label={head.label} title={head.title} lead={head.lead} />
 
     {
-      albums.map((album) => (
-        <Section heading={album.data.title}>
+      albums.map((album, i) => (
+        <Section heading={album.data.title} id={album.id}>
           <p class="album__meta">
             {[album.data.place, album.data.date].filter(Boolean).join(" · ")}
           </p>
           {album.data.caption && <p class="album__caption">{album.data.caption}</p>}
-          <Plates plates={album.data.photos} />
+          <Plates plates={album.data.photos} number={i + 1} />
         </Section>
       ))
     }

@@ -138,7 +138,8 @@ navigation feel laggy. It is inside `prefers-reduced-motion: no-preference`.
 | `PageHead` | Head of a sub-page: eyebrow label, title, rule, lead |
 | `Section` | A numbered section (`plain` for unnumbered) |
 | `ItemList` | Entries as title, right-set `meta` (always a date), note. Pass `html` when the fields are pre-escaped markup |
-| `Plates` | Row-justified numbered figures, used for each album's photographs |
+| `Plates` | One album on `/plates`: a large plate viewer over a row-justified contact sheet |
+| `Glossary` | The abbreviation glossary JSON for `glossary.ts` |
 | `SpiralCollage` | Four albums on a Fibonacci square tiling (see below) |
 | `LinkList` | Annotated list of links — deliberately *not* a bibliography |
 | `FaqList` | Question-and-answer entries, set as a definition list |
@@ -168,6 +169,140 @@ state (see `Gallery.astro`'s `active.cleanup()`).
 
 The theme is resolved by an `is:inline` script in `<head>` (dark by default) so
 there is no flash of the wrong palette, and re-applied on `astro:after-swap`.
+
+### The interactive layer (on every page)
+
+`Layout`'s `interactive` prop defaults to `true` (a page can pass
+`interactive={false}` to opt out): it puts `interactive` on `<body>`, renders the folio bar and the footer's "View source" button, and
+loads `components/Interactions.astro`. Every effect is an existing paper device
+made to respond, not decoration. Styles are `global.css` §16; scripts are
+`src/scripts/`, one per feature, all registered through `lifecycle.ts`'s
+`onPage(init)`. It hands each init an `AbortSignal` that fires on navigation
+(bind listeners with `{ signal }`) and **skips every init on a page without
+`body.interactive`**, because under ClientRouter the bundle stays loaded on a
+page that opts out. It was trialled on a `/demo` copy of the homepage first;
+that page is gone now that the layer is live everywhere.
+
+**There is no fixed running-head line under the header any more.** `runningHead`
+now only feeds the folio (the bar that slides in on scroll): sub-pages and essays
+pass their own title, the homepage passes nothing and the author's name stands
+there.
+
+| Script | What it does |
+| --- | --- |
+| `folio.ts` | Running head that slides in past the title: title, current `§N`, "p. N of M" (a page is one viewport), and a 1.5px rule that fills as you read |
+| `previews.ts` | Hover/focus previews (gwern-style): `.fnref` → the footnote, `#section` anchors → heading and first entry, same-site page links → that page's label, `h1`, meta description and its numbered sections as a two-column contents (an essay: its date line and reading time; `/page#id`: that section's heading and first entry), fetched and cached. Header and footer links preview too. Fine pointers only |
+| `permalinks.ts` | Hanging section number turns to `§` on hover; a click copies the section's URL |
+| `source-view.ts` | `\` (or the footer button) shows the page as LaTeX: `\section{…}`, `\begin{abstract}` and so on, drawn with CSS pseudo-elements under `html[data-source]`. Escape compiles it back |
+| `ink.ts` | Title inks in word by word, once per session; plus the console "referee report" |
+| `cite.ts` | Select a passage in `main` → a "Quote · Cite" strip: Quote copies it with author, title, `§N` and a section link; Cite copies BibTeX |
+| `brush.ts` | Linked highlighting: inside `[data-brush-group]`, elements sharing a `data-brush` key light up together (collage panel ↔ its caption key) |
+| `plates.ts` | Collage panels: hover widens the key into "(b) Album · place, date"; resting brings the panel up into the large square, where it cross-fades through the album ("(a) 3/7 · caption") — see below. Frames come from `SpiralCollage` when a caller passes `frames`, fetched on first hover |
+| `album-viewer.ts` | `/plates`: the viewer over each album's contact sheet (below) |
+| `zoom.ts` | Click a figure's photograph (portrait, viewer plate, essay figure, prose image — never one inside a link) and it glides out to fill the window via a view transition (`zoom-figure`, `html.zooming`), caption beneath; click, Escape or scroll glides it back. Over the viewer plate and essay figures, printer's crop marks draw in at the corners with a mono proof line ("4:3 · 1400 × 1050 px"); a magnifying loupe was tried and removed |
+| `paper-thumbs.ts` | Draws each research paper's first page beside its entry (`ResearchList`, `a[data-pdf-thumb]`) with "PDF · 6 pp.", when it nears the viewport. A paper is the point of its entry, so its title also opens the PDF |
+| `scrolling.ts` | Only while the page is *flicked* (smoothed speed over 2.2 px/ms, burst past 450px — a slow or short scroll is someone reading, and pausing hover then broke their flow), `html.is-scrolling` sets `pointer-events: none` on `main` and the collage until it has been still 180ms, so text sliding under a still pointer doesn't flicker through every hover state. Also gives every off-site link `target="_blank"` |
+| `filter.ts` | Keyword filters inside `[data-filter-scope]` (the writing index) |
+| `glossary.ts` | Wraps abbreviations from a page's `<script type="application/json" id="glossary">` in `.gloss` (expansion via the preview), and makes `.keywords [data-keyword]` live: hover marks every mention with the CSS Custom Highlight API (`::highlight(keyword)`, no DOM change) and shows the count; click steps through them |
+| `pdf-thumb.ts` | Used by `previews.ts`: a same-site `.pdf` link previews its first page, drawn by pdf.js, then leafs through pages 2–3 ("p. 2 of 6"). pdf.js (~1.7 MB with its worker) is a lazy chunk imported on the first PDF hover only, and reads byte ranges, so a large portfolio costs about its first page |
+| `focus.ts` | Double-click any word → every occurrence highlighted (`::highlight(find)`) with a count, `n` steps; hovering a footnote marks its marker in the text; Alt-click on an e-mail copies the address |
+| `keys.ts` (also `p` to print) | `j`/`k` next/previous section, `g`/`G` top/end, `t` Contents, `?` a key card set between booktabs rules |
+| `margins.ts` | Dates in an index's right-hand column become "N months ago" on hover; Contents entries get dotted leaders and the page (viewport) they fall on |
+
+Section previews end with a backlink count ("Referenced twice on this page").
+The Contents marks the current section with a hanging ◂ (kept in step by
+`folio.ts`), section heads open their tracking on hover, and arriving at a
+section by link draws a rule under its heading (`:target`).
+
+Previews also cover external links (hostname and the entry's note) and
+`mailto:` links. A PDF whose pages can't be drawn still previews as its entry
+title and filename. Lists and the introduction "focus by subtraction": the
+hovered entry or paragraph stays in ink and its siblings drop to 45% opacity.
+Header links draw a 1.5px rule in under the pointer.
+
+A "develop" animation (portrait coming up from a grey print) was tried and
+removed — it looked wrong. Don't reintroduce filter fades on photographs.
+Relative dates share one grid cell with the
+original (`.date-orig` / `.date-ago`, `display: inline-grid`), so the column is
+always as wide as the wider of the two and hover cross-fades one into the other
+with nothing moving. A plain text swap rewrapped long titles and moved links out
+from under the pointer (silently breaking their previews); an absolute overlay
+let the longer original show at its edge.
+
+Image motion beyond zoom/loupe: contact-sheet thumbnails scale 1.07 inside their
+frames on hover, a newly chosen viewer plate settles in from 0.985, and the
+homepage slideshow frames drift to 1.04 like a rostrum camera. The drift is a *transition*, held at its scale while the frame fades out; as an animation on `.is-shown` it snapped back the moment the next frame began, which read as a jolt. The viewer plate's
+click now enlarges rather than advancing; ←/→ still step.
+
+Pure-CSS hover touches on interactive pages (global.css §16.7), after the
+typographic hovers on lunalgia.me: index titles glide 0.3rem right, Contents
+leaders darken, and a paragraph shows its `¶N` in the margin. Page previews show
+a page's own `og:image` when it isn't the default share card.
+
+The folio's `§` is a button that drops down the page's contents (built on open,
+current section marked). On interactive pages the theme toggle spreads the new
+palette from the button through a clip-path view transition (`theme-radial`);
+elsewhere it keeps the plain 300ms cross-fade.
+
+**Inits must be idempotent.** `onPage` can run twice on a first load (the
+microtask fallback, then `astro:page-load`). Anything that *appends* to the DOM
+must clear first, or a frozen copy of whatever it built is left beneath the live
+one.
+
+The motion that needs no script (rules drawing in, entries settling into place)
+is native CSS scroll-driven
+animation (`animation-timeline: view()`) inside `@supports` and
+`prefers-reduced-motion: no-preference`, scoped to `.interactive`. Print turns
+all animation off.
+
+**Per-page structure that the layer relies on:**
+
+- **Homepage collage swap** (`plates.ts`): resting on a panel ~650ms glides it
+  into the large square (a view transition with `view-transition-name`s set only
+  for its duration, `html.collage-moving` scoping the CSS) and leafs through the
+  album there. Tiles are placed by `data-slot`, not DOM order, and **keys belong
+  to slots**: the album in the large square is always (a), `data-key`/
+  `data-brush` swap with the slot and the caption is relabelled. The arrangement
+  persists after the pointer leaves. Two traps, both fixed: the transition
+  overlay steals the pointer (so a bogus `pointerleave` fires mid-glide — ignored
+  while `moving`), and `:hover` is stale right after a transition (pointer
+  position is tracked by hand instead). The displaced panel lands under the
+  pointer and is not re-featured until the pointer leaves it and returns.
+- **`/plates` is a viewer over a contact sheet** (`Plates.astro`,
+  `album-viewer.ts`): one large plate at its own ratio in a fixed-height frame
+  (no letterbox fill), captioned "Plate 2.3", over every photograph as small
+  justified thumbnails (`.plates--sheet`, 4.6rem target row). Resting on a
+  thumbnail *chooses* it — it stays when the pointer moves on; ←/→ step; a click
+  on the large plate advances. Print hides the viewer and shows the sheet with
+  captions.
+- **`/blog`** is grouped into plain sections by publication year, each entry
+  with a mono line "N min read · tags". All tags sit in a `Keywords:` line whose
+  words are `button.filter`s (`filter.ts`): one at a time, filters entries by
+  `data-tags` (`|`-separated), folds empty year sections, shows "3 of 5".
+- **Essays end with "Related essays"**: up to three sharing the most keywords,
+  computed in `blog/[...slug].astro`; none listed if nothing shares a keyword.
+  (A "How to cite" block was tried there and removed as unwanted; selecting a
+  passage still offers Cite. `button[data-copy]` in `focus.ts` remains as a
+  generic copy-to-clipboard hook.)
+- **On essays the folio counts down**: "p. 2 of 6 · 3 min left", from
+  `article[data-reading-minutes]` and how far through the article the reader is.
+- **The footer carries a build stamp**, "Compiled 10 Dec 2026 · rev. abc1234"
+  (`git rev-parse` at build, omitted without git), and a Print button (also the
+  `p` key) — the print stylesheet makes that a clean PDF.
+- **Reading time** is `src/lib/reading.ts` (230 wpm on prose only — code, HTML,
+  maths and link targets stripped, +12s per figure/chart), shown on the writing
+  index and in each essay's date line.
+- **Over the date cell itself the original date stays** (it may hold an abbreviation, "USAAAO, 2026", being read); the relative date shows when the pointer is elsewhere in the row.
+- **IOAA entries put the olympiad in the right-hand column** ("IOAA, Oct 2026") and the host city in the note ("…, held in Hanoi, Vietnam").
+- **Relative dates follow revision**: an entry dated "Oct 2025 · rev. Mar 2026" reads "rev. 9 months ago" on hover.
+- **Short sub-pages open with `InlineContents`** ("Astronomy 8 · Physics 8 · …"): `/links` and `/honors`. `links.yaml` sections take `columns: true` to set short entries two abreast (Cool people); `LinkList` sets the host right in mono where a date would stand, and a ↗ slides in after the name, outside the link so the underline stops at the name.
+- **`/work`** opens with a "Supplementary material" run-in (the portfolio PDF,
+  so it gets the PDF preview) and a Contents block with entry counts.
+- **Glossary** (`components/Glossary.astro`) emits the JSON that `glossary.ts`
+  reads, from `honors.yaml`'s abbreviations plus NTU. Used on the homepage,
+  `/work`, `/honors` and essays.
+- Table row headers (`tbody th[scope="row"]`) carry no rules of their own; the
+  foot rule spans every cell.
 
 ## Content
 
@@ -311,6 +446,23 @@ There is no component syntax in Markdown any more. Write raw HTML — Astro pass
 it through. For a chart, use the `data-chart` div above; for video or audio, an
 `<iframe>` or `<video>` directly.
 
+## Search engines
+
+- **The GitHub Pages address is canonical everywhere**, the Vercel copy
+  included (`astro.config.mjs` always sets `site` to it), so a name search
+  ranks one site rather than splitting between two hosts.
+- **Structured data is `src/lib/seo.ts`**, emitted by `Layout` as one JSON-LD
+  `@graph` per page: the `Person` (built from `profile.yaml` and `honors.yaml`'s
+  `featured`, so it can't drift from the page; `sameAs` is the contacts plus
+  AO Guide and Lichess), the `WebSite`, then the page itself — `ProfilePage` on
+  the homepage, `BlogPosting` on essays (`BlogLayout` passes `article` with
+  dates and tags, which also become `article:*` meta), `WebPage` plus a
+  `BreadcrumbList` elsewhere. `noindex` pages emit none.
+- The head also carries `meta author`, a `robots` max-image-preview tag,
+  `rel="me"` for every `sameAs` profile, and `og:type` `profile` on the
+  homepage. The homepage `<title>` leads with the name, and `siteConfig.description`
+  is a sentence that names the person, since that is what shows under the link.
+
 ## Regenerating the share card
 
 `public/og.jpg` (1200x630) is the default social preview. It is a committed file,
@@ -349,7 +501,7 @@ image (essays, projects) use that instead; everything else falls back to the car
 - Before adding anything decorative, check it against the genre: would it appear
   in a journal article? If not, leave it out.
 - Keep `npx astro check` at **0 errors**.
-- `public/` holds only live assets (favicons, manifest, `assets/*.pdf`). The
+- `public/` holds only live assets (favicons, manifest, `assets/*.pdf`, and `google*.html`, Search Console's ownership file — **never delete it**, or the property becomes unverified). The
   stale Hugo build output that used to live there — including a `robots.txt`
   with `Disallow: /` — has been removed. Don't reintroduce generated files here.
 - **Keystatic was removed.** It was never wired up (no integration, no route,
@@ -408,25 +560,11 @@ image (essays, projects) use that instead; everything else falls back to the car
   ("IISER Mohali, May 2025"), on the homepage highlights a bare year. Detail that
   won't fit — a category, a region, a round — goes in the `note`. Since the date
   prints, `title` must not repeat it.
-- **Appendix A's abbreviations are footnotes, not a table.** `src/lib/abbr.ts`
-  walks the listings in reading order — title, then the date column, then the
-  note — and puts a `.fnref` superscript after the *first* mention of each
-  abbreviation, so `honors.yaml`'s `abbreviations` order is documentation only:
-  the number is the position on the page. `Notes` prints them at the foot with
-  the usual ↩ backlinks. Consequences worth knowing:
-  - **An abbreviation nothing cites fails the build.** A footnote with no
-    reference is a defect, so the page throws rather than print an unreachable
-    note. `INAO` and `RMO` were removed when this went in; neither was ever
-    mentioned in an entry.
-  - Matching is on word boundaries and tries the longest abbreviation first, so
-    `ISI LIMIT` is never split into a stray `ISI`.
-  - It is why `ItemList` takes `html`: markers have to sit *inside* a title, so
-    Appendix A hands over escaped markup. `src/lib/html.ts` does the escaping for
-    both sides, and every other caller still passes plain text.
-  - **There is no dash between an abbreviation and its expansion.** `.notes__abbr`
-    separates them three ways — mono against serif, `--ink` against the note's
-    `--ink-soft`, and a wide word space — so punctuation would be a fourth
-    signal doing nothing.
+- **Appendix A's abbreviations are explained on hover, not footnoted.** They
+  were footnotes once (numbered by first mention, built by a `lib/abbr.ts` that
+  is gone); now `/honors` includes `Glossary` like every other page, so each
+  abbreviation gets the dotted rule and `cursor: help`, its expansion in the
+  preview. `honors.yaml`'s `abbreviations` is the site's one glossary list.
 - **`.mono` is a fixed `0.84rem`, so it shrinks inside anything smaller than
   body text.** In the `0.9rem` footnote list it made the abbreviation smaller
   than the expansion beside it, which is why `.notes__abbr` sets its own

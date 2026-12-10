@@ -5,6 +5,8 @@ import TitleBlock from "../components/TitleBlock.astro";
 import Section from "../components/Section.astro";
 import ItemList from "../components/ItemList.astro";
 import ResearchList from "../components/ResearchList.astro";
+import ExperienceList from "../components/ExperienceList.astro";
+import Glossary from "../components/Glossary.astro";
 import SpiralCollage from "../components/SpiralCollage.astro";
 import Notes from "../components/Notes.astro";
 import { siteConfig } from "../config";
@@ -16,6 +18,7 @@ if (!profile) throw new Error("Missing src/content/profile/profile.yaml");
 
 const honors = await getEntry("honors", "honors");
 const research = await getEntry("research", "research");
+const experience = await getEntry("experience", "experience");
 
 const { previewCount, collageCount, sections } = siteConfig;
 
@@ -28,6 +31,7 @@ const albums = (await getCollection("albums")).sort(
 );
 
 const papers = (research?.data.items ?? []).slice(0, previewCount);
+const positions = (experience?.data.items ?? []).slice(0, previewCount);
 
 const projectItems = projects.slice(0, previewCount).map((entry) => ({
   title: entry.data.title,
@@ -50,20 +54,21 @@ const honorItems = (honors?.data.featured ?? [])
 // Cover falls back to the first plate that actually has an image.
 const collageAlbums = albums.slice(0, collageCount).map((album) => ({
   title: album.data.title,
-  href: "/plates",
+  // Straight to the album's own section of Appendix B.
+  href: `/plates#${album.id}`,
   count: album.data.photos.length,
   cover: album.data.cover ?? album.data.photos.find((p) => p.image)?.image,
+  place: album.data.place,
+  date: album.data.date,
+  frames: album.data.photos,
 }));
 
-/** Expand the collage panel keys in its caption, as a paper would. */
 const KEYS = ["a", "b", "c", "d"];
-const collageCaption = collageAlbums
-  .map((album, i) => `(${KEYS[i]}) ${album.title}`)
-  .join("; ");
 
 const contents = [
   { label: "Introduction", href: "#introduction" },
   { label: "Research", href: "#research" },
+  { label: "Experience", href: "#experience" },
   { label: "Selected projects", href: "#projects" },
   { label: "Writing", href: "#writing" },
   { label: "Honours and awards", href: "#honors" },
@@ -102,7 +107,12 @@ const contents = [
     {
       profile.data.keywords.length > 0 && (
         <p class="keywords">
-          <span class="runin">Keywords:</span> {profile.data.keywords.join(", ")}
+          <span class="runin">Keywords:</span>{" "}
+          {profile.data.keywords.map((keyword, i) => (
+            <>
+              <span class="keyword" data-keyword={keyword}>{keyword}</span>{i < profile.data.keywords.length - 1 ? ", " : ""}
+            </>
+          ))}
         </p>
       )
     }
@@ -135,6 +145,17 @@ const contents = [
       sections.research && papers.length > 0 && (
         <Section heading="Research" id="research">
           <ResearchList items={papers} />
+        </Section>
+      )
+    }
+
+    {
+      sections.experience && positions.length > 0 && (
+        <Section heading="Experience" id="experience">
+          <ExperienceList items={positions} />
+          <p class="seealso">
+            Every position is listed in <a href="/work#experience">the work index</a>.
+          </p>
         </Section>
       )
     }
@@ -177,10 +198,15 @@ const contents = [
     {
       sections.plates && collageAlbums.length > 0 && (
         <Section heading="Plates" id="plates">
-          <figure class="figure collage-figure">
+          <figure class="figure collage-figure" data-brush-group>
             <SpiralCollage albums={collageAlbums} />
             <figcaption class="figure__caption">
-              Selected albums: {collageCaption}. Every plate appears
+              Selected albums:{" "}
+              {collageAlbums.map((album, i) => (
+                <>
+                  <span data-brush={KEYS[i]} tabindex="0">{`(${KEYS[i]}) ${album.title}`}</span>{i < collageAlbums.length - 1 ? "; " : ""}
+                </>
+              ))}. Every plate appears
               in <a href="/plates">Appendix B</a>.
             </figcaption>
           </figure>
@@ -188,11 +214,14 @@ const contents = [
       )
     }
 
+    <Glossary />
+
     <Notes notes={profile.data.footnotes} />
   </main>
 </Layout>
 
 <style>
+
   .seealso {
     margin-top: 0.9rem;
     max-width: var(--measure);

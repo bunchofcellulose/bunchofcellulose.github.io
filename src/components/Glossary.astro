@@ -1,0 +1,19 @@
+---
+/**
+ * The page's glossary, read by src/scripts/glossary.ts: every abbreviation in
+ * the text gets a dotted rule and its expansion on hover.
+ *
+ * The entries are Appendix A's abbreviations (honors.yaml), so there is one
+ * list to maintain, plus the few that only the rest of the site uses.
+ */
+import { getEntry } from "astro:content";
+
+const honors = await getEntry("honors", "honors");
+const entries = [
+  ...(honors?.data.abbreviations ?? []),
+  { abbr: "NTU", full: "Nanyang Technological University, Singapore" },
+  { abbr: "CNYSP", full: "CN Yang Scholars Programme, NTU" },
+];
+---
+
+<script type="application/json" id="glossary" set:html={JSON.stringify(entries)} />

@@ -1,9 +1,12 @@
 ---
 import { Image } from "astro:assets";
+import Glossary from "../components/Glossary.astro";
 import type { ImageMetadata } from "astro";
 import Layout from "./Layout.astro";
 import ChartRuntime from "../components/ChartRuntime.astro";
 import { fullDate, isoDate } from "../lib/format";
+import Section from "../components/Section.astro";
+import ItemList, { type Item } from "../components/ItemList.astro";
 
 interface Props {
   title: string;
@@ -12,10 +15,15 @@ interface Props {
   updatedDate?: Date;
   image?: ImageMetadata;
   tags?: string[];
+  /** Expected reading time in minutes, from src/lib/reading.ts. */
+  readingMinutes?: number;
+  /** Essays sharing its keywords, most shared first. */
+  related?: Item[];
 }
 
-const { title, description, publishDate, updatedDate, image, tags } =
+const { title, description, publishDate, updatedDate, image, tags, readingMinutes, related = [] } =
   Astro.props;
+
 
 const showUpdated =
   updatedDate && updatedDate.valueOf() !== publishDate.valueOf();
@@ -27,9 +35,10 @@ const showUpdated =
   currentPage="blog"
   image={image?.src}
   runningHead={title}
+  article={{ published: publishDate, modified: updatedDate, tags }}
 >
   <main class="sheet paper">
-    <article>
+    <article data-reading-minutes={readingMinutes}>
       <header class="essay__head" id="top">
         <p class="smallcaps">Essay</p>
         <h1 class="essay__title">{title}</h1>
@@ -38,6 +47,7 @@ const showUpdated =
         <p class="essay__date">
           <time datetime={isoDate(publishDate)}>{fullDate(publishDate)}</time>
           {showUpdated && <> · revised {fullDate(updatedDate!)}</>}
+          {readingMinutes && <> · <span class="essay__reading">{readingMinutes} min read</span></>}
         </p>
 
         <hr class="essay__rule" />
@@ -82,9 +92,19 @@ const showUpdated =
     <!-- Hydrates any <div class="chart" data-chart> written in the Markdown. -->
     <ChartRuntime />
 
+    {
+      related.length > 0 && (
+        <Section heading="Related essays" id="related" plain>
+          <ItemList items={related} />
+        </Section>
+      )
+    }
+
+
     <p class="backlink">
       <a href="/blog" class="plain">← Writing index</a>
     </p>
+    <Glossary />
   </main>
 </Layout>
 

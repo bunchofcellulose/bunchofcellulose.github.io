@@ -7,6 +7,9 @@ sections:
       - title: PROMYS India
         note: Math summer program for high school students
         href: https://promys-india.org/
+      - title: Jane Street FTTP
+        note: First-Year Trading and Technology Program, for first-year university students
+        href: https://www.janestreet.com/join-jane-street/programs-and-events/fttp/
       - title: CMI STEMS
         note: Scholastic Test of Excellence in Mathematical Sciences
         href: https://tessellate.cmi.ac.in/stems/
@@ -47,6 +50,7 @@ sections:
         href: https://katex.org/docs/supported.html
 
   - title: Cool people
+    columns: true
     items:
       - title: Matías Páez
         note: A good friend, and a great physics guy
@@ -61,7 +65,7 @@ sections:
         note: Software engineer & researcher
         href: https://ashmitdutta.xyz/
       - title: Samik Goyal
-        note: My home buddy, IOI'24, IOI'25, IOAI'25 Silver medalist
+        note: My home buddy, 5x Olympiad medalist
         href: https://samikgoyal.com/
       - title: Ryan Tang
         note: MIT student & astrophotographer
@@ -75,3 +79,6 @@ sections:
       - title: Will Lancer
         note: Theoretical physicist
         href: https://will-lancer.github.io/
+      - title: Lilian
+        note: A friend I've collaborated with a lot. Really cool website
+        href: https://lunalgia.me/
