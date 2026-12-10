@@ -91,6 +91,19 @@ function markdownNote(id: string, link: HTMLElement): Preview | null {
   return { label: `Note ${link.textContent?.trim() ?? ""}`, body: copy.innerHTML, html: true };
 }
 
+/** Images already asked for, so a preview can wait until its picture is ready. */
+const images = new Map<string, Promise<void>>();
+
+function preload(src: string): Promise<void> {
+  if (!images.has(src)) {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+    images.set(src, img.decode().catch(() => {}));
+  }
+  return images.get(src)!;
+}
+
 /** Another page of the site, fetched once and parsed; reused for every link to it. */
 const pages = new Map<string, Promise<Document | null>>();
 
@@ -140,8 +153,11 @@ async function pagePreview(url: URL): Promise<Preview | null> {
   const description = doc.querySelector('meta[name="description"]')?.getAttribute("content") ?? "";
   // Every page has an og:image, but most fall back to the site's share card;
   // only a page's own picture says anything about it.
+  // Prefer the page's small preview copy; fall back to its share image.
+  const small = doc.querySelector('meta[name="preview:image"]')?.getAttribute("content");
   const og = doc.querySelector('meta[property="og:image"]')?.getAttribute("content");
-  const image = og && !/\/og\.jpg$/.test(og) ? og : undefined;
+  const image = small ?? (og && !/\/og\.jpg$/.test(og) ? og : undefined);
+  if (image) preload(image);
 
   const essay = main?.querySelector("article[data-reading-minutes]");
   const meta = essay ? text(main?.querySelector(".essay__date")) : "";
@@ -240,6 +256,19 @@ function resolve(link: HTMLElement): Promise<Preview | null> | null {
   // Other files (the feed) are not pages.
   if (/\.[a-z0-9]+$/i.test(url.pathname)) return null;
   return pagePreview(url);
+}
+
+/**
+ * Start fetching a same-site page (and so its picture) the moment the pointer
+ * reaches its link, so the preview is ready when the pointer has rested.
+ * Pages only: a few KB of HTML. PDFs still wait for the pointer to rest.
+ */
+function warm(link: HTMLElement) {
+  if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("data-no-preview")) return;
+  const url = new URL(link.href, location.href);
+  if (url.origin !== location.origin || url.pathname === location.pathname) return;
+  if (/\.[a-z0-9]+$/i.test(url.pathname)) return;
+  void pagePreview(url);
 }
 
 function render(box: HTMLElement, p: Preview) {
@@ -349,6 +378,11 @@ onPage((signal) => {
       const pending = resolve(link);
       if (!pending) return;
       const preview = await pending;
+      // Open with the picture in place rather than filling it in after the
+      // box; but never hold a preview back more than half a second for it.
+      if (preview?.image && !preview.pages) {
+        await Promise.race([preload(preview.image), new Promise((r) => setTimeout(r, 500))]);
+      }
       if (current !== link || !preview || (!preview.title && !preview.body)) return;
       render(box, preview);
       box.classList.add("is-open");
@@ -396,7 +430,10 @@ onPage((signal) => {
     (event) => {
       if (!scope(event)) return;
       const link = linkFrom(event);
-      if (link && link !== current) open(link);
+      if (link && link !== current) {
+        warm(link);
+        open(link);
+      }
     },
     { signal },
   );

@@ -6,6 +6,8 @@ import { siteConfig, navLinks, type PageId } from "../config";
 import Interactions from "../components/Interactions.astro";
 import { execSync } from "node:child_process";
 import { fullDate } from "../lib/format";
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import { person, website, breadcrumbs, personId, websiteId } from "../lib/seo";
 
 interface Props {
@@ -13,6 +15,8 @@ interface Props {
   description?: string;
   currentPage?: PageId;
   image?: string;
+  /** The page's own picture, for the small copy other pages' previews show. */
+  preview?: ImageMetadata;
   /**
    * The interactive layer, on for every page unless a page opts out: live running head, hover previews, section
    * permalinks, source view, quote and cite, linked figure captions and
@@ -36,6 +40,7 @@ const {
   description = siteConfig.description,
   currentPage = "home",
   image,
+  preview,
   runningHead,
   interactive = true,
   noindex = false,
@@ -58,6 +63,15 @@ const ogImageAlt = image
   ? title
   : `Title card for ${siteConfig.name}'s personal site`;
 const year = new Date().getFullYear();
+
+/*
+ * A small copy of the page's picture for hover previews on other pages
+ * (previews.ts reads `preview:image`). The share image is full size, so a
+ * preview using it opened first and filled in its picture visibly later.
+ */
+const previewImage = preview
+  ? (await getImage({ src: preview, width: Math.min(preview.width, 600), format: "webp", quality: 72 })).src
+  : undefined;
 
 /**
  * The stamp a preprint server prints in the margin: when this copy was
@@ -140,6 +154,7 @@ const elsewhere = self.sameAs;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="author" content={siteConfig.name} />
+    {previewImage && <meta name="preview:image" content={previewImage} />}
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
     <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1b1f25" media="(prefers-color-scheme: dark)" />

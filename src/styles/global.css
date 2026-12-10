@@ -2168,74 +2168,11 @@ a[data-copied]::after {
   color: var(--ink-mute);
 }
 
-/* 16.8 Motion. Only on pages that opt in (`interactive` on <body>, set by
-   Layout's `interactive` prop). All of it is off under reduced motion (the media query), and
-   the scroll-driven part is native CSS, so it costs no script and simply
-   doesn't happen in a browser without `animation-timeline`. */
-@media (prefers-reduced-motion: no-preference) {
-  /* Structural rules draw themselves across the sheet as a page opens. */
-  .interactive :is(.titleblock__rule, .pagehead__rule, .essay__rule) {
-    transform-origin: left;
-    animation: rule-draw 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) 0.1s both;
-  }
-
-  /* The document title is inked in word by word, once per visit (ink.ts). */
-  .interactive .ink-word {
-    display: inline-block;
-    animation: ink 0.7s ease-out both;
-    animation-delay: calc(var(--i) * 85ms + 0.15s);
-  }
-
-  @supports (animation-timeline: view()) {
-    /* Entries settle into place as they reach the page, like type set line
-       by line. Anything already on screen at load is past its range, so it
-       is simply there. */
-    .interactive .paper :is(
-        .section__heading,
-        .introduction__prose > p,
-        .itemlist > li,
-        .worklist > li,
-        .posts > li,
-        .linklist > li,
-        .faqlist > *,
-        .plate,
-        .notes,
-        .seealso
-      ),
-    .interactive .prose > :is(p, h2, h3, ul, ol, blockquote, pre, .katex-display) {
-      animation: typeset linear both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 95%;
-    }
-
-    .interactive .paper :is(.figure, .chart-figure, .table-figure) {
-      animation: typeset linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
-    }
-  }
-}
-
-@keyframes rule-draw {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes ink {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(0.2em);
-  }
-}
-
-@keyframes typeset {
-  from {
-    opacity: 0;
-    transform: translateY(0.9rem);
-  }
-}
+/* 16.8 Motion. There is no entrance animation: no rules drawing in, no
+   title inking in, no entries fading up as they scroll into view. Those were
+   tried and removed: reveal-on-scroll is the stock motion of generated sites,
+   and a printed page is simply there. Motion is kept only where it answers
+   the reader (hover, previews, the collage, zoom). */
 
 /* 16.9 Source view (source-view.ts). `\` shows the page as the LaTeX it
    would have been typeset from. Every piece of markup is a pseudo-element in

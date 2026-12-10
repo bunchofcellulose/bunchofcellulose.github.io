@@ -50,7 +50,7 @@ export const siteConfig: SiteConfig = {
   name: "Akshat Srivastava",
   title: "Akshat Srivastava · Physics and Mathematics, NTU Singapore",
   description:
-    "Akshat Srivastava is a CN Yang Scholar studying physics and mathematics at Nanyang Technological University, Singapore, a two-time IOAA gold medallist and the founder of AO Guide.",
+    "Akshat Srivastava studies physics and mathematics at NTU Singapore as a CN Yang Scholar. Gold medals at IOAA 2025 and 2026; founder of AO Guide.",
   sections: {
     research: true,
     experience: true,

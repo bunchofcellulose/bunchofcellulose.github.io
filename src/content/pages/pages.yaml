@@ -2,9 +2,9 @@ work:
   label: Index
   title: Work
   lead: >-
-    Papers and proposals, positions held, and things built.
+    Everything I have worked on, research first.
   description: >-
-    Papers and proposals, positions held, and things built.
+    Akshat Srivastava's research papers, olympiad problem-writing and teaching roles, and projects.
 
 blog:
   label: Index
@@ -41,14 +41,13 @@ faq:
 links:
   title: Links
   lead: >-
-    Programmes, tools, and people worth knowing about.
-  description: Programmes, tools and people worth knowing about.
+    Things I recommend, and my friends' websites.
+  description: Programmes and tools Akshat Srivastava recommends, and friends' websites.
 
 # The 404 page.
 notFound:
   label: Error 404
   title: Reference not found
   lead: >-
-    This page is not part of the document. It may have been moved, renamed, or
-    never written.
+    There is no page at this address. It may have moved.
   description: That page does not exist.

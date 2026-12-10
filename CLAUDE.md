@@ -194,7 +194,7 @@ there.
 | `previews.ts` | Hover/focus previews (gwern-style): `.fnref` → the footnote, `#section` anchors → heading and first entry, same-site page links → that page's label, `h1`, meta description and its numbered sections as a two-column contents (an essay: its date line and reading time; `/page#id`: that section's heading and first entry), fetched and cached. Header and footer links preview too. Fine pointers only |
 | `permalinks.ts` | Hanging section number turns to `§` on hover; a click copies the section's URL |
 | `source-view.ts` | `\` (or the footer button) shows the page as LaTeX: `\section{…}`, `\begin{abstract}` and so on, drawn with CSS pseudo-elements under `html[data-source]`. Escape compiles it back |
-| `ink.ts` | Title inks in word by word, once per session; plus the console "referee report" |
+| `ink.ts` | The console "referee report" only (the title ink-in was removed, see below) |
 | `cite.ts` | Select a passage in `main` → a "Quote · Cite" strip: Quote copies it with author, title, `§N` and a section link; Cite copies BibTeX |
 | `brush.ts` | Linked highlighting: inside `[data-brush-group]`, elements sharing a `data-brush` key light up together (collage panel ↔ its caption key) |
 | `plates.ts` | Collage panels: hover widens the key into "(b) Album · place, date"; resting brings the panel up into the large square, where it cross-fades through the album ("(a) 3/7 · caption") — see below. Frames come from `SpiralCollage` when a caller passes `frames`, fetched on first hover |
@@ -250,11 +250,17 @@ microtask fallback, then `astro:page-load`). Anything that *appends* to the DOM
 must clear first, or a frozen copy of whatever it built is left beneath the live
 one.
 
-The motion that needs no script (rules drawing in, entries settling into place)
-is native CSS scroll-driven
-animation (`animation-timeline: view()`) inside `@supports` and
-`prefers-reduced-motion: no-preference`, scoped to `.interactive`. Print turns
-all animation off.
+**There are no entrance animations.** Rules drawing in, the title inking in
+word by word with a blur, and entries fading up as they scrolled into view
+(`animation-timeline: view()`) were all removed: reveal-on-scroll and blur-in
+text are the stock motion of AI-generated sites, and a printed page is simply
+there. Motion is kept only where it answers the reader — hover, previews, the
+collage, zoom. Don't add entrance motion back.
+
+**Copy avoids the generated-text tells too**: no three-part lists as a default
+rhythm ("X, Y, and Z" leads), no templated sentences repeated across sections,
+no em dashes in visible text, concrete over abstract. Check new leads and
+captions against that.
 
 **Per-page structure that the layer relies on:**
 
