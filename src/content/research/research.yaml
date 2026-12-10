@@ -1,28 +1,28 @@
 items:
+  - title: >-
+      Finding the complex permittivity as a function of energy using angular
+      straggling
+    kind: Experimental proposal
+    venue: CERN Beamline for Schools 2026
+    year: "Mar 2026"
+    note: >-
+      Inferring the scattering cross section from angular straggling to measure
+      the complex permittivity of tungsten, and so test the Fermi-virtual-photon model.
+    pdf: /assets/bl4s26.pdf
+
   - title: Stationary points in the Yukawa-corrected N + 1 Maxwell ring
     kind: Paper
-    year: "2026"
+    year: "Nov 2025"
     note: >-
       Analysis of equilibria and zero-velocity geometry of an N + 1 body ring under a
       Yukawa-modified potential.
     pdf: /assets/N_1_maxwell_ring.pdf
 
   - title: >-
-      Finding the complex permittivity as a function of energy using angular
-      straggling
-    kind: Experimental proposal
-    venue: CERN Beamline for Schools 2026
-    year: "2026"
-    note: >-
-      Inferring the scattering cross section from angular straggling to measure
-      the complex permittivity of tungsten, and so test the Fermi-virtual-photon model.
-    pdf: /assets/bl4s26.pdf
-
-  - title: >-
       Characterisation of and shielding against single event effects in EEPROMs
     kind: Experimental proposal
     venue: CERN Beamline for Schools 2025
-    year: "2025"
+    year: "Mar 2025"
     note: >-
       Characterising cosmic-ray-induced single event effects in EEPROMs, and how
       far various shielding materials mitigate them.
