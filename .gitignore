@@ -23,3 +23,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Scratch git worktrees made by Claude Code
+.claude/worktrees/
