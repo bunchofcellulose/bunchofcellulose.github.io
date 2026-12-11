@@ -142,9 +142,23 @@ sections:
 
       - question: How is it built?
         answer: >-
-          Astro and Claude (obviously). The font is Libertinus Serif, with
-          Inconsolata for addresses and code. The source is on
+          Astro and Claude (obviously). It's a static site hosted on GitHub Pages,
+          with no component framework: the whole design is one hand-written
+          stylesheet, and everything on the page (papers, honours, photographs,
+          this FAQ) is plain YAML or Markdown. The font is Libertinus Serif, with
+          Inconsolata for addresses and code, both self-hosted, so the site makes
+          no requests to anyone else's servers. The source is on
           <a href="https://github.com/bunchofcellulose/bunchofcellulose.github.io">GitHub</a>.
+
+      - question: Are there any hidden features?
+        answer: >-
+          A few. Press <kbd>?</kbd> for the keyboard shortcuts: <kbd>j</kbd> and
+          <kbd>k</kbd> move between sections, <kbd>t</kbd> jumps to the contents.
+          Press <kbd>\</kbd> to see any page as the LaTeX it would have been, and
+          <kbd>Esc</kbd> to compile it back. Hovering a link previews where it goes,
+          PDFs included. Select a passage and you can quote it or copy a BibTeX
+          citation for it. Double-click a word to light up every other place it
+          appears on the page.
 
       - question: Are the dad jokes really that bad?
         answer: >-
