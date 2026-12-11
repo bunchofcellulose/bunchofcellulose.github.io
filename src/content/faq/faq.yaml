@@ -3,17 +3,17 @@ sections:
     items:
       - question: When did you start preparing for the astronomy olympiads?
         answer: >-
-          Worthless question which I'll not be answering. This doesn't help you in anyway,
+          Worthless question which I'll not be answering. This doesn't help you in any way,
           and comparing yourself to anyone is a waste of time. Focus on your own preparation,
-          trust yourself and keep going. Similar reply goes for questions like "How much time did it take you?".
+          trust yourself and keep going. The same goes for questions like "How much time did it take you?".
 
       - question: How do I start preparing for the astronomy olympiads?
         answer: >-
-          Start with becoming proficient in physics and mathematics, then add 
+          Start by becoming proficient in physics and mathematics, then add
           astronomy; many olympiad problems are just mechanics, thermodynamics or 
-          geometry wearing a costume. To begin with the astronomy part, I
-          recommend going through Roy&Clarke's book for starters, and then move on
-          to just problem solving. Once you're comfortable with the basics,
+          geometry wearing a costume. For the astronomy part, I recommend starting
+          with Roy and Clarke's <i>Astronomy: Principles and Practice</i>, and then
+          moving on to problem solving. Once you're comfortable with the basics,
           <a href="https://www.aoguide.app">AO Guide</a> is your friend. You can find a
           plethora of resources for further preparation, a whole archive of past papers,
           and all other relevant stuff there.
@@ -21,14 +21,14 @@ sections:
       - question: How does the Indian selection process work?
         answer: >-
           NSEA, then INAO, then the Orientation-cum-Selection Camp at HBCSE, and
-          from there team for the IOAA is picked out. I have written a blog post on
+          from there the team for the IOAA is picked. I have written a blog post on
           preparing for NSEA and INAO, <a href="/blog/indian-astronomy-olympiads">Indian Astronomy
           Olympiads</a>, which will tell you more than I can in a paragraph.
 
       - question: Which resources did you use?
         answer: >-
           I read multiple astronomy books and solved problems from past olympiad papers
-          of various countries. Olympiad is 30% knowledge and 70% problem solving. You can
+          of various countries. Olympiads are 30% knowledge and 70% problem solving. You can
           find all the resources I've used, papers I've solved, and many more on
           <a href="https://www.aoguide.app">AO Guide</a>.
 
@@ -36,17 +36,17 @@ sections:
         answer: >-
           I never counted, and I do not think the number is the useful part. What
           mattered was working in concentrated stretches on problems slightly
-          beyond my current level, and stopping when I'm satisfied with my progress 
+          beyond my current level, and stopping when I'm satisfied with my progress
           for the day rather than when I'm tired or when the clock says so.
 
       - question: How do I prepare for the observational round?
         answer: >-
           You cannot read your way through it. Learn the sky by eye. Constellations,
           bright stars, how things move over a night and over a year, and get
-          comfortable with a star charts. I used stellarium to learn the sky, which is
+          comfortable with star charts. I used Stellarium to learn the sky, which is
           probably still the best tool out there. Turn off labels, turn on constellation lines
           and boundaries, and start seeing where the bright stars are, where a constellation is,
-          how its oriented relative to others, and learn star hops.
+          how it's oriented relative to others, and learn star hops.
 
       - question: Do I need to be good at maths to do astronomy?
         answer: >-
@@ -55,10 +55,20 @@ sections:
       - question: How did you balance between JEE, Olympiads, and school?
         answer: >-
           I didn't. I focused entirely on olympiads, and let the rest take care of itself.
-          My coaching centre luckily didn't check my homework, so I never did it (I wouldn't reccommend this,
+          My coaching centre luckily didn't check my homework, so I never did it (I wouldn't recommend this,
           but it worked for me). I did JEE prep only before tests, and paid attention in lectures.
-          For school, I had a dummy enrollment, and thus never attended school. I only started
-          preparing for boards exams few weeks before the exams.
+          For school, I had a dummy enrolment, and thus never attended school. I only started
+          preparing for the board exams a few weeks before they began.
+
+  - title: AO Guide
+    items:
+      - question: What is AO Guide?
+        answer: >-
+          A free, open guide to the astronomy olympiads that I started in April
+          2025: structured notes, practice problems and community resources, at
+          <a href="https://www.aoguide.app">aoguide.app</a>. Over 4,000 students
+          have used it. I also ran the Online Astronomy Competition through it,
+          and its open round drew 340+ registrations from 44 countries.
 
   - title: Research
     items:
@@ -77,10 +87,10 @@ sections:
 
   - title: University admissions
     items:
-      - question: Where are you going, and what are you studying?
+      - question: Where are you studying, and what?
         answer: >-
-          Nanyang Technological University, Singapore, studying Physics and
-          Mathematical Sciences, part of the CN Yang Scholars Programme.
+          Nanyang Technological University, Singapore. I'm in my first year of
+          Physics and Mathematical Sciences, in the CN Yang Scholars Programme.
 
       - question: What happened with your American applications?
         answer: >-
@@ -132,8 +142,8 @@ sections:
 
       - question: How is it built?
         answer: >-
-          Astro js and Claude (obviously). The font is Libertinus Serif 
-          with Inconsolata for anything numeric. The source is on
+          Astro and Claude (obviously). The font is Libertinus Serif, with
+          Inconsolata for addresses and code. The source is on
           <a href="https://github.com/bunchofcellulose/bunchofcellulose.github.io">GitHub</a>.
 
       - question: Are the dad jokes really that bad?
