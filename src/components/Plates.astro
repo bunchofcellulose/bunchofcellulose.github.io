@@ -26,9 +26,11 @@ interface Props {
   plates: Plate[];
   /** The album's number, for "Plate 2.3". */
   number: number;
+  /** The plate the viewer opens on (the album's cover). Defaults to the first. */
+  start?: number;
 }
 
-const { plates, number } = Astro.props;
+const { plates, number, start = 0 } = Astro.props;
 
 const PLACEHOLDER_RATIO = 4 / 3;
 /** The viewer is at most the sheet wide; 2× that, never more than the file. */
@@ -57,7 +59,7 @@ const rendered = await Promise.all(
   }),
 );
 
-const first = rendered.find((p) => p.full);
+const first = rendered[start]?.full ? rendered[start] : rendered.find((p) => p.full);
 const firstIndex = first ? rendered.indexOf(first) : -1;
 ---
 
