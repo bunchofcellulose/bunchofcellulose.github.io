@@ -370,7 +370,7 @@ identity, `navLinks`, and which homepage sections are on.
 | `extracurriculars/extracurriculars.yaml` | same shape as `experience`: leadership and extracurriculars, as the CV lists them | `/work` (last section) |
 | `simulations/simulations.yaml` | `items[]`: interactive pieces, with `still` or `clip` media | `/work` |
 | `albums/*.yaml` | one album per file: `title`, `order`, `place`, `date`, `caption`, `cover?`, `photos[]` | Front-page collage + Appendix B |
-| `honors/honors.yaml` | `featured[]` and `categories[].items[]` both hold `{title, date, note}` (the shared `honor` schema); plus `scores`, `abbreviations` | §5 + Appendix A |
+| `honors/honors.yaml` | `featured[]` and `categories[].items[]` both hold `{title, date, note}` (the shared `honor` schema); plus `scores`, `abbreviations` | §2 + Appendix A |
 | `faq/faq.yaml` | `sections[] {title, items[] {question, answer}}` | Appendix C |
 | `academics/academics.yaml` | `programme`, `semesters[] {title, period, courses[] {code, title, units, booklet?, pages?}}`, `sections[] {title, items[] {title, note?, href, pages}}` | `/academics` |
 | `links/links.yaml` | `sections[] {title, items[] {title, note, href}}` | `/links` |
@@ -621,7 +621,7 @@ image (essays, projects) use that instead; everything else falls back to the car
   slug.
 - **Appendix A's categories use `ItemList`, not bullets.** Each award is an
   entry — the honour as the title, the year set right, one line of detail beneath
-  — the same shape as `/work`, `/blog` and the §5 highlights, sharing the `honor`
+  — the same shape as `/work`, `/blog` and the §2 highlights, sharing the `honor`
   schema with `featured`. It was a set of long bulleted sentences once, each
   burying its rank mid-clause; the columns do that work now.
 - **The placement lives in an honour's `title`, not in the right-hand column.**

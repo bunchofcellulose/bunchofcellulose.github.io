@@ -69,12 +69,12 @@ const KEYS = ["a", "b", "c", "d"];
 
 const contents = [
   { label: "Introduction", href: "#introduction", on: true },
-  { label: "Education", href: "#education", on: sections.education && schools.length > 0 },
   { label: "Honours and awards", href: "#honors", on: sections.honors && honorItems.length > 0 },
-  { label: "Research", href: "#research", on: sections.research && papers.length > 0 },
-  { label: "Experience", href: "#experience", on: sections.experience && positions.length > 0 },
   { label: "Selected projects", href: "#projects", on: sections.projects && projectItems.length > 0 },
+  { label: "Research", href: "#research", on: sections.research && papers.length > 0 },
   { label: "Writing", href: "#writing", on: sections.writing && postItems.length > 0 },
+  { label: "Experience", href: "#experience", on: sections.experience && positions.length > 0 },
+  { label: "Education", href: "#education", on: sections.education && schools.length > 0 },
   { label: "Plates", href: "#plates", on: sections.plates && collageAlbums.length > 0 },
 ].filter((entry) => entry.on);
 ---
@@ -145,38 +145,11 @@ const contents = [
     </Section>
 
     {
-      sections.education && schools.length > 0 && (
-        <Section heading="Education" id="education">
-          <ExperienceList items={schools} />
-        </Section>
-      )
-    }
-
-    {
       sections.honors && honorItems.length > 0 && (
         <Section heading="Honours and awards" id="honors">
           <ItemList items={honorItems} />
           <p class="seealso">
             The full list is in <a href="/honors">Appendix A</a>.
-          </p>
-        </Section>
-      )
-    }
-
-    {
-      sections.research && papers.length > 0 && (
-        <Section heading="Research" id="research">
-          <ResearchList items={papers} />
-        </Section>
-      )
-    }
-
-    {
-      sections.experience && positions.length > 0 && (
-        <Section heading="Experience" id="experience">
-          <ExperienceList items={positions} />
-          <p class="seealso">
-            The rest are on <a href="/work#experience">the Work page</a>.
           </p>
         </Section>
       )
@@ -195,12 +168,39 @@ const contents = [
     }
 
     {
+      sections.research && papers.length > 0 && (
+        <Section heading="Research" id="research">
+          <ResearchList items={papers} />
+        </Section>
+      )
+    }
+
+    {
       sections.writing && postItems.length > 0 && (
         <Section heading="Writing" id="writing">
           <ItemList items={postItems} />
           <p class="seealso">
             Older essays are on <a href="/blog">the Writing page</a>.
           </p>
+        </Section>
+      )
+    }
+
+    {
+      sections.experience && positions.length > 0 && (
+        <Section heading="Experience" id="experience">
+          <ExperienceList items={positions} />
+          <p class="seealso">
+            The rest are on <a href="/work#experience">the Work page</a>.
+          </p>
+        </Section>
+      )
+    }
+
+    {
+      sections.education && schools.length > 0 && (
+        <Section heading="Education" id="education">
+          <ExperienceList items={schools} />
         </Section>
       )
     }
