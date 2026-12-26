@@ -6,6 +6,8 @@ caption: >-
   My trip to Bhutan.
 cover: "../../assets/albums/bhutan/taktsang-light.jpg"
 photos:
+  - caption: "Tiger's Nest."
+    image: "../../assets/albums/bhutan/taktsang-light.jpg"
   - caption: "Zangto Pelri Lhakhang, Phuentsholing."
     image: "../../assets/albums/bhutan/phuentsholing-lhakhang.jpg"
   - caption: "Chortens by the river, on the way to Thimphu."
@@ -32,8 +34,6 @@ photos:
     image: "../../assets/albums/bhutan/braided-river.jpg"
   - caption: "Paro airport."
     image: "../../assets/albums/bhutan/paro-valley.jpg"
-  - caption: "Tiger's Nest."
-    image: "../../assets/albums/bhutan/taktsang-light.jpg"
   - caption: "Paro valley, from the hike."
     image: "../../assets/albums/bhutan/sunbeams.jpg"
   - caption: "Snow at Chele La."
