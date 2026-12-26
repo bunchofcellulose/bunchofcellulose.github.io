@@ -349,6 +349,9 @@ function bisectionCount(a: number, b: number, tol = 1e-6) {
   return n;
 }
 
+/** The real root of x³ − 2x − 5, Newton's own example. */
+const ROOT = 2.0945514815423265;
+
 const numerical: Sim = {
   label: "Simulation · Numerical-Methods",
   title: "Newton's method on x³ − 2x − 5",
@@ -379,11 +382,12 @@ const numerical: Sim = {
         px ? ctx.lineTo(px, Y(f(x))) : ctx.moveTo(px, Y(f(x)));
       }
       ctx.stroke();
-      // Each step: up to the curve, then down its tangent to the axis.
-      ctx.lineWidth = 0.9;
+      // Each step: up to the curve, then down its tangent to the axis, each
+      // iterate marked on the axis, the later ones smaller as they close in.
       for (let k = 0; k + 1 < xs.length && k < 8; k++) {
         const a = xs[k], b = xs[k + 1];
         if (!Number.isFinite(b)) break;
+        ctx.lineWidth = 1;
         ctx.strokeStyle = c.mute;
         ctx.setLineDash([2, 2]);
         ctx.beginPath();
@@ -391,15 +395,29 @@ const numerical: Sim = {
         ctx.lineTo(X(a), Y(f(a)));
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.lineWidth = 1.1;
         ctx.strokeStyle = c.soft;
         ctx.beginPath();
         ctx.moveTo(X(a), Y(f(a)));
         ctx.lineTo(X(b), Y(0));
         ctx.stroke();
+        ctx.fillStyle = c.paper;
+        ctx.strokeStyle = c.ink;
+        ctx.beginPath();
+        ctx.arc(X(b), Y(0), Math.max(1.4, 2.4 - 0.4 * k), 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.stroke();
       }
+      // The root itself, as a tick through the axis.
+      ctx.strokeStyle = c.ink;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(X(ROOT), Y(0) - 5);
+      ctx.lineTo(X(ROOT), Y(0) + 5);
+      ctx.stroke();
       ctx.fillStyle = c.ink;
       ctx.beginPath();
-      ctx.arc(X(guess), Y(0), 2.6, 0, 2 * Math.PI);
+      ctx.arc(X(guess), Y(0), 3, 0, 2 * Math.PI);
       ctx.fill();
       const root = xs.at(-1)!;
       const ok = Number.isFinite(root) && Math.abs(f(root)) < 1e-4;
