@@ -1340,8 +1340,10 @@ table td {
 /* The running title takes the reader back to the top; an arrow says so. */
 .folio__up {
   display: inline-block;
-  margin-right: 0.35em;
-  font-style: normal;
+  width: 0.62em;
+  height: 0.38em;
+  margin-right: 0.45em;
+  vertical-align: 0.12em;
   color: var(--ink-mute);
   transition: translate 0.2s ease, color 0.2s ease;
 }

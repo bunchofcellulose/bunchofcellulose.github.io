@@ -336,97 +336,153 @@ function newtonSteps(guess: number, tol = 1e-6, h = 1e-6) {
   return xs;
 }
 
-function bisectionCount(a: number, b: number, tol = 1e-6) {
-  let n = 0;
-  let dx = Math.abs(a - b), x = (a + b) / 2;
-  while (dx > tol) {
-    if (f(x) * f(a) > 0) a = x;
-    else b = x;
-    dx = Math.abs(a - b);
-    x = (a + b) / 2;
-    n++;
-  }
-  return n;
-}
-
 /** The real root of x³ − 2x − 5, Newton's own example. */
 const ROOT = 2.0945514815423265;
 
+/** The midpoints bisection visits on [a, b], as the repository's bisection does. */
+function bisectionXs(a: number, b: number, tol = 1e-6) {
+  const xs: number[] = [];
+  let x = (a + b) / 2;
+  while (Math.abs(a - b) > tol && xs.length < 60) {
+    xs.push(x);
+    if (f(x) * f(a) > 0) a = x;
+    else b = x;
+    x = (a + b) / 2;
+  }
+  return xs;
+}
+
 const numerical: Sim = {
   label: "Simulation · Numerical-Methods",
-  title: "Newton's method on x³ − 2x − 5",
+  title: "Newton against bisection on x³ − 2x − 5",
   hint: "Across: the starting guess.",
   height: 200,
   mount(canvas, readout, signal) {
     const { ctx, width, height } = setup(canvas, this.height);
-    const [x0, x1, y0, y1] = [-3, 4, -30, 45];
-    const X = (x: number) => ((x - x0) / (x1 - x0)) * width;
-    const Y = (y: number) => height - ((y - y0) / (y1 - y0)) * height;
-    const bisect = bisectionCount(0, 3);
-    const draw = () => {
+    const animate = !prefersReducedMotion();
+    const bis = bisectionXs(0, 3);
+    // Left: the curve and Newton's tangents. Right: the error at each step,
+    // on a log scale, Newton's against bisection's.
+    const split = Math.round(width * 0.6);
+    const [x0, x1, y0, y1] = [-2.6, 3.6, -16, 26];
+    const X = (x: number) => 4 + ((x - x0) / (x1 - x0)) * (split - 12);
+    const Y = (y: number) => height - 6 - ((y - y0) / (y1 - y0)) * (height - 12);
+    const STEP_MS = 520;
+    let shown = 0, stepAt = 0, guess = NaN, restart = true;
+    // A hand on the figure restarts the iteration at once; a programmatic
+    // drift (sim-thumbs.ts) is picked up only when the current run finishes.
+    canvas.addEventListener("pointermove", (e) => e.isTrusted && (restart = true), { signal });
+
+    const draw = (now = 0) => {
       const c = ink();
-      const guess = x0 + 0.2 + (x1 - x0 - 0.4) * at.x;
+      const live = x0 + 0.3 + (x1 - x0 - 0.6) * at.x;
+      if (restart || !animate) { guess = live; shown = 0; stepAt = now; restart = false; }
       const xs = newtonSteps(guess);
+      const steps = Math.min(xs.length - 1, 12);
+      if (!animate) shown = steps;
+      else if (now - stepAt > STEP_MS) {
+        stepAt = now;
+        if (shown >= steps + 3) restart = true; // held on the answer; next run
+        else shown++;
+      }
+      const upto = Math.min(shown, steps);
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = c.rule;
+
+      // Axis and curve.
       ctx.lineWidth = 1;
+      ctx.strokeStyle = c.rule;
       ctx.beginPath();
       ctx.moveTo(0, Y(0) + 0.5);
-      ctx.lineTo(width, Y(0) + 0.5);
+      ctx.lineTo(split - 6, Y(0) + 0.5);
       ctx.stroke();
       ctx.strokeStyle = c.ink;
-      ctx.lineWidth = 1.25;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      for (let px = 0; px <= width; px++) {
-        const x = x0 + (px / width) * (x1 - x0);
-        px ? ctx.lineTo(px, Y(f(x))) : ctx.moveTo(px, Y(f(x)));
+      for (let px = 0; px <= split - 8; px++) {
+        const x = x0 + (px / (split - 8)) * (x1 - x0);
+        px ? ctx.lineTo(X(x), Y(f(x))) : ctx.moveTo(X(x), Y(f(x)));
       }
       ctx.stroke();
-      // Each step: up to the curve, then down its tangent to the axis, each
-      // iterate marked on the axis, the later ones smaller as they close in.
-      for (let k = 0; k + 1 < xs.length && k < 8; k++) {
+      // The root, as a tick through the axis.
+      ctx.beginPath();
+      ctx.moveTo(X(ROOT), Y(0) - 4);
+      ctx.lineTo(X(ROOT), Y(0) + 4);
+      ctx.stroke();
+
+      // Newton: up to the curve, down the tangent; the newest step in ink.
+      for (let k = 0; k < upto; k++) {
         const a = xs[k], b = xs[k + 1];
         if (!Number.isFinite(b)) break;
+        const fresh = k === upto - 1;
         ctx.lineWidth = 1;
         ctx.strokeStyle = c.mute;
         ctx.setLineDash([2, 2]);
         ctx.beginPath();
         ctx.moveTo(X(a), Y(0));
-        ctx.lineTo(X(a), Y(f(a)));
+        ctx.lineTo(X(a), Y(Math.max(y0, Math.min(y1, f(a)))));
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.lineWidth = 1.1;
-        ctx.strokeStyle = c.soft;
+        ctx.lineWidth = fresh ? 1.4 : 1;
+        ctx.strokeStyle = fresh ? c.ink : c.soft;
         ctx.beginPath();
         ctx.moveTo(X(a), Y(f(a)));
         ctx.lineTo(X(b), Y(0));
         ctx.stroke();
         ctx.fillStyle = c.paper;
         ctx.strokeStyle = c.ink;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(X(b), Y(0), Math.max(1.4, 2.4 - 0.4 * k), 0, 2 * Math.PI);
+        ctx.arc(X(b), Y(0), 2.2, 0, 2 * Math.PI);
         ctx.fill();
         ctx.stroke();
       }
-      // The root itself, as a tick through the axis.
-      ctx.strokeStyle = c.ink;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(X(ROOT), Y(0) - 5);
-      ctx.lineTo(X(ROOT), Y(0) + 5);
-      ctx.stroke();
       ctx.fillStyle = c.ink;
       ctx.beginPath();
       ctx.arc(X(guess), Y(0), 3, 0, 2 * Math.PI);
       ctx.fill();
+
+      // Convergence: log10 |x_k − root| against k.
+      const L = split + 10, R = width - 4, T = 8, B = height - 8;
+      const N = Math.max(bis.length, 8);
+      const KX = (k: number) => L + (k / N) * (R - L);
+      const E = (x: number) => {
+        const e = Math.log10(Math.max(Math.abs(x - ROOT), 1e-12));
+        return T + ((1 - e) / 13) * (B - T); // from 10¹ at the top to 10⁻¹² at the bottom
+      };
+      ctx.strokeStyle = c.rule;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(L + 0.5, T);
+      ctx.lineTo(L + 0.5, B);
+      ctx.lineTo(R, B + 0.5);
+      ctx.stroke();
+      ctx.strokeStyle = c.mute;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      bis.forEach((x, k) => (k ? ctx.lineTo(KX(k), E(x)) : ctx.moveTo(KX(k), E(x))));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = c.ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let k = 0; k <= upto; k++) (k ? ctx.lineTo(KX(k), E(xs[k])) : ctx.moveTo(KX(k), E(xs[k])));
+      ctx.stroke();
+      ctx.fillStyle = c.ink;
+      for (let k = 0; k <= upto; k++) {
+        ctx.beginPath();
+        ctx.arc(KX(k), E(xs[k]), 1.8, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
       const root = xs.at(-1)!;
       const ok = Number.isFinite(root) && Math.abs(f(root)) < 1e-4;
       readout.textContent = ok
-        ? `x₀ = ${fmt(guess)} → ${root.toFixed(6)} in ${xs.length - 1} steps; bisection on [0, 3] takes ${bisect}`
-        : `x₀ = ${fmt(guess)}: Newton wanders near a turning point`;
+        ? `x₀ = ${fmt(guess)} · Newton: ${steps} steps · bisection: ${bis.length}`
+        : `x₀ = ${fmt(guess)} · Newton stalls near a turning point`;
     };
-    const at = pointer(canvas, signal, [0.85, 0.5], draw);
-    draw();
+    const at = pointer(canvas, signal, [0.85, 0.5], () => animate || draw());
+    if (animate) loop(signal, draw);
+    else draw();
   },
 };
 
@@ -491,6 +547,16 @@ const diffraction: Sim = {
       ctx.putImageData(img, 0, 0);
       ctx.strokeStyle = c.rule;
       ctx.strokeRect(0.5, 0.5, side - 1, side - 1);
+      // The first dark ring, dashed, where 2 J1(u)/u first vanishes.
+      const ring = (3.8317 * z) / (k * a);
+      if (ring < screen) {
+        ctx.strokeStyle = c.mute;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.arc(side / 2, side / 2, (ring / screen) * (side / 2), 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       // The radial profile beside it.
       const left = side + 14, right = width - 4, top = 10, bottom = height - 10;
@@ -508,8 +574,18 @@ const diffraction: Sim = {
         px ? ctx.lineTo(left + px, y) : ctx.moveTo(left, y);
       }
       ctx.stroke();
-      const first = (3.8317 * z) / (k * a);
-      readout.textContent = `a = ${fmt(a, 3)}, λ = ${fmt(((2 * Math.PI) / k) * 1e6, 1)}×10⁻⁶ · first dark ring at r = ${fmt(first, 3)}`;
+      if (ring < screen) {
+        const rx = left + (ring / screen) * (right - left);
+        ctx.strokeStyle = c.mute;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(rx + 0.5, top);
+        ctx.lineTo(rx + 0.5, bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const first = ring;
+      readout.textContent = `a = ${fmt(a, 3)} · λ = ${fmt(((2 * Math.PI) / k) * 1e6, 1)}×10⁻⁶ · dark ring at ${fmt(first, 3)}`;
     };
     const at = pointer(canvas, signal, [0.4, 0.4], draw);
     draw();
