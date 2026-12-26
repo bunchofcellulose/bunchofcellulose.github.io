@@ -7,6 +7,7 @@ import ItemList from "../components/ItemList.astro";
 import ResearchList from "../components/ResearchList.astro";
 import Glossary from "../components/Glossary.astro";
 import SpiralCollage from "../components/SpiralCollage.astro";
+import SimList from "../components/SimList.astro";
 import Notes from "../components/Notes.astro";
 import { siteConfig } from "../config";
 import { simFor } from "../scripts/sims";
@@ -141,9 +142,9 @@ const contents = [
       sections.simulations && simItems.length > 0 && (
         <Section heading="Simulations" id="simulations">
           <p class="seealso simhint">
-            Rest the pointer on one to run a live version of it.
+            Each figure on the right is the program running; move the pointer across it.
           </p>
-          <ItemList items={simItems} />
+          <SimList items={simItems} />
           <p class="seealso">
             The rest of my software is on <a href="/work#software">the Work page</a>.
           </p>

@@ -1,20 +1,6 @@
 # Smaller programs and simulations on GitHub, newest first. Each links to its
 # repository. Fields: title, href, year (quoted), note.
 items:
-  - title: Light curves
-    href: https://github.com/bunchofcellulose/lightcurve
-    year: "2025"
-    note: >-
-      An interactive model of an eclipsing binary: change the orbit and the two
-      stars with sliders and watch the light curve redraw (Python, Dear PyGui).
-
-  - title: Oganesson
-    href: https://github.com/bunchofcellulose/Oganesson
-    year: "2024"
-    note: >-
-      A physics simulator in Rust: charged bodies moving through electric and
-      magnetic fields, with collisions and quantities that carry their units.
-
   - title: Diffraction
     href: https://github.com/bunchofcellulose/diffraction
     year: "2024"
@@ -29,16 +15,31 @@ items:
       Numerical differentiation, integration and root-finding, worked through
       from Ayars's Computational Physics with Python, with tests.
 
-  - title: Chasm
-    href: https://github.com/bunchofcellulose/chasm
-    year: "2022"
-    note: >-
-      An assembly-like language that compiles to CHIP-8 ROMs, with a VS Code
-      extension for syntax highlighting.
-
   - title: UnoLife
     href: https://github.com/bunchofcellulose/UnoLife
     year: "2022"
     note: >-
       A desktop app of small games, written in Rust with a team for the
       Timathon code jam.
+
+# Hidden for now; uncomment to bring back.
+#   - title: Light curves
+#     href: https://github.com/bunchofcellulose/lightcurve
+#     year: "2025"
+#     note: >-
+#       An interactive model of an eclipsing binary: change the orbit and the two
+#       stars with sliders and watch the light curve redraw (Python, Dear PyGui).
+
+#   - title: Oganesson
+#     href: https://github.com/bunchofcellulose/Oganesson
+#     year: "2024"
+#     note: >-
+#       A physics simulator in Rust: charged bodies moving through electric and
+#       magnetic fields, with collisions and quantities that carry their units.
+
+#   - title: Chasm
+#     href: https://github.com/bunchofcellulose/chasm
+#     year: "2022"
+#     note: >-
+#       An assembly-like language that compiles to CHIP-8 ROMs, with a VS Code
+#       extension for syntax highlighting.

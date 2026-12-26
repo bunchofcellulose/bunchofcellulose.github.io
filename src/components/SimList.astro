@@ -1,0 +1,122 @@
+---
+/**
+ * The programs that run in the browser, set like the paper list: text on the
+ * left and, where a PDF's first page would stand, the program itself, running
+ * (scripts/sim-thumbs.ts mounts each from sims.ts once it nears the viewport).
+ */
+import { escapeHtml } from "../lib/html";
+
+export interface SimItem {
+  title: string;
+  href: string;
+  meta?: string;
+  note?: string;
+}
+
+interface Props {
+  items: SimItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="simlist">
+  {
+    items.map((item) => (
+      <li>
+        <div class="simlist__text">
+          <div class="item__head">
+            <span class="item__title">
+              <a href={item.href} set:html={escapeHtml(item.title)} />
+            </span>
+            {item.meta && <span class="item__meta">{item.meta}</span>}
+          </div>
+          {item.note && <span class="item__note">{item.note}</span>}
+        </div>
+        <figure class="simlist__fig" data-sim-thumb={item.href}>
+          <span class="simlist__frame">
+            <canvas aria-label={`Live simulation: ${item.title}`} />
+          </span>
+          <figcaption class="simlist__cap">Live</figcaption>
+          <span class="simlist__readout" hidden />
+        </figure>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .simlist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .simlist > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: start;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .simlist > li:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .simlist__text .item__note {
+    display: block;
+  }
+
+  .simlist__fig {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    width: 10rem;
+    margin: 0;
+  }
+
+  .simlist__frame {
+    display: block;
+    width: 100%;
+    height: 6.25rem;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper);
+    cursor: crosshair;
+    transition: border-color 0.2s ease;
+  }
+
+  .simlist__frame canvas {
+    display: block;
+  }
+
+  .simlist__fig:hover .simlist__frame {
+    border-color: var(--ink);
+  }
+
+  .simlist__cap {
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    color: var(--ink-mute);
+    white-space: nowrap;
+  }
+
+  .simlist__fig:hover .simlist__cap {
+    color: var(--ink);
+  }
+
+  @media (max-width: 560px) {
+    .simlist > li {
+      display: block;
+    }
+
+    .simlist__fig {
+      display: none;
+    }
+  }
+</style>
