@@ -39,10 +39,7 @@ const { items } = Astro.props;
           <span class="simlist__frame">
             <canvas aria-label={`Live simulation: ${item.title}`} />
           </span>
-          <figcaption class="simlist__cap">
-            <span class="simlist__name" data-sim-name>Live</span>
-            <span class="simlist__readout" aria-live="off" />
-          </figcaption>
+          <span class="simlist__readout" hidden />
         </figure>)}
       </li>
     ))

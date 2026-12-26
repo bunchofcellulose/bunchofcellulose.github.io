@@ -26,12 +26,9 @@ onPage((signal) => {
     const canvas = fig.querySelector("canvas");
     const frame = fig.querySelector<HTMLElement>(".simlist__frame");
     const readout = fig.querySelector<HTMLElement>(".simlist__readout");
-    const name = fig.querySelector<HTMLElement>("[data-sim-name]");
     if (!sim || !canvas || !frame || !readout) return;
     const ctl = new AbortController();
     running.set(fig, ctl);
-    fig.title = sim.hint;
-    if (name) name.textContent = sim.title;
     sim.mount.call({ ...sim, height: frame.clientHeight }, canvas, readout, ctl.signal);
     if (drift) steer(canvas, index, ctl.signal);
   };

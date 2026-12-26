@@ -111,24 +111,6 @@ function spectrum(nm: number): [number, number, number] {
   return [r, g, b].map((v) => 255 * (v * edge) ** 0.8) as [number, number, number];
 }
 
-/** A small label in the page's own face, set inside a figure. */
-function label(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  color: string,
-  align: CanvasTextAlign = "left",
-  italic = true,
-) {
-  const family = getComputedStyle(document.body).fontFamily || "serif";
-  ctx.font = `${italic ? "italic " : ""}10.5px ${family}`;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(text, x, y);
-}
-
 /* ---------- lightcurve: an eclipsing binary ---------- */
 
 const V_SUN = 4.83;
@@ -430,7 +412,7 @@ function newtonC(x: number, y: number, max = 40, keep = false) {
 
 const numerical: Sim = {
   label: "Simulation · Numerical-Methods",
-  title: "Newton's method on z³ − 2z − 5",
+  title: "Newton's method",
   hint: "Point anywhere: Newton's path from that starting guess.",
   height: 200,
   mount(canvas, readout, signal) {
@@ -522,9 +504,6 @@ const numerical: Sim = {
       ctx.beginPath();
       ctx.arc(toX(z0r), toY(z0i), 3.6, 0, 2 * Math.PI);
       ctx.fill();
-      label(ctx, "z₀", toX(z0r) + 6, toY(z0i) - 6, c.ink, "left", false);
-      label(ctx, "Re", width - 5, toY(0) - 5, c.soft, "right");
-      label(ctx, "Im", toX(0) + 5, 12, c.soft);
 
       const sign = z0i < 0 ? "−" : "+";
       const name = root === 0 ? "the real root 2.0946" : root > 0 ? "a complex root" : "no root";
@@ -559,7 +538,7 @@ function besselJ1(x: number) {
 
 const diffraction: Sim = {
   label: "Simulation · diffraction",
-  title: "Diffraction by a circular aperture",
+  title: "Diffraction",
   hint: "Across: aperture radius. Up and down: wavelength.",
   height: 180,
   mount(canvas, readout, signal) {
@@ -601,16 +580,7 @@ const diffraction: Sim = {
       ctx.putImageData(img, 0, 0);
       ctx.strokeStyle = c.rule;
       ctx.strokeRect(0.5, 0.5, side - 1, side - 1);
-      // The first dark ring, dashed, where 2 J1(u)/u first vanishes.
-      const ring = (3.8317 * z) / (k * a);
-      if (ring < screen) {
-        ctx.strokeStyle = c.mute;
-        ctx.setLineDash([2, 3]);
-        ctx.beginPath();
-        ctx.arc(side / 2, side / 2, (ring / screen) * (side / 2), 0, 2 * Math.PI);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
+
 
       // The radial profile beside it.
       const left = side + 14, right = width - 4, top = 12, bottom = height - 18;
@@ -628,21 +598,8 @@ const diffraction: Sim = {
         px ? ctx.lineTo(left + px, y) : ctx.moveTo(left, y);
       }
       ctx.stroke();
-      if (ring < screen) {
-        const rx = left + (ring / screen) * (right - left);
-        ctx.strokeStyle = c.mute;
-        ctx.setLineDash([2, 3]);
-        ctx.beginPath();
-        ctx.moveTo(rx + 0.5, top);
-        ctx.lineTo(rx + 0.5, bottom);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      label(ctx, "intensity", right, top + 8, c.mute, "right");
-      label(ctx, "r →", right, height - 5, c.mute, "right");
-      if (ring < screen) label(ctx, "dark ring", left + (ring / screen) * (right - left) + 4, top + 22, c.mute);
-      label(ctx, "screen", 6, 13, c.mute);
-      const first = ring;
+
+      const first = (3.8317 * z) / (k * a);
       readout.textContent = `aperture ${fmt(a, 3)} · λ ≈ ${Math.round(nm)} nm · first dark ring at ${fmt(first, 3)}`;
     };
     const at = pointer(canvas, signal, [0.4, 0.4], draw);
