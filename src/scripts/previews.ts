@@ -10,12 +10,15 @@
  * - a link to another page of this site shows that page's label, title and
  *   description, read from its own HTML and cached;
  * - a link to a PDF on this site shows its first page, drawn by pdf.js, then
- *   leafs through the next two while the pointer stays (pdf-thumb.ts).
+ *   leafs through the next two while the pointer stays (pdf-thumb.ts);
+ * - a link to one of the repositories in sims.ts runs a live version of it,
+ *   which the pointer can play with once inside the note.
  *
  * Only on devices that can hover. On touch, links simply work as links.
  */
 import { onPage, hasFinePointer, prefersReducedMotion } from "./lifecycle";
 import { pdfThumbs } from "./pdf-thumb";
+import type { Sim } from "./sims";
 
 interface Preview {
   label?: string;
@@ -34,6 +37,8 @@ interface Preview {
   meta?: string;
   /** Another page's numbered sections, listed as a contents. */
   contents?: string[];
+  /** A live simulation, drawn under the title (sims.ts). */
+  sim?: Sim;
 }
 
 const cache = new Map<string, Promise<Preview | null>>();
@@ -250,7 +255,16 @@ function resolve(link: HTMLElement): Promise<Preview | null> | null {
     return Promise.resolve({ label: "E-mail", title: url.pathname, body: "Click to write. Alt-click copies the address." });
   }
   if (!/^https?:$/.test(url.protocol)) return null;
-  if (url.origin !== location.origin) return Promise.resolve(externalPreview(link, url));
+  if (url.origin !== location.origin) {
+    if (url.hostname === "github.com" && /^\/bunchofcellulose\/[^/]+\/?$/i.test(url.pathname)) {
+      return import("./sims").then(({ simFor }) => {
+        const sim = simFor(url);
+        if (!sim) return externalPreview(link, url);
+        return { label: sim.label, title: sim.title, body: "", sim, foot: `${url.hostname}${url.pathname} ↗` };
+      });
+    }
+    return Promise.resolve(externalPreview(link, url));
+  }
   if (url.pathname === location.pathname) return null;
   if (/\.pdf$/i.test(url.pathname)) return pdfPreview(link, url);
   // Other files (the feed) are not pages.
@@ -298,6 +312,20 @@ function render(box: HTMLElement, p: Preview) {
     if (p.html) el.innerHTML = p.body;
     else el.textContent = p.body;
     box.append(el);
+  }
+  if (p.sim) {
+    const figure = document.createElement("div");
+    figure.className = "preview__sim";
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", p.sim.title);
+    const readout = document.createElement("p");
+    readout.className = "preview__readout";
+    const hint = document.createElement("p");
+    hint.className = "preview__meta";
+    hint.textContent = p.sim.hint;
+    figure.append(canvas, readout, hint);
+    box.append(figure);
   }
   if (p.meta) {
     const el = document.createElement("p");
@@ -357,8 +385,13 @@ onPage((signal) => {
   let hideTimer = 0;
   let current: HTMLElement | null = null;
   let leafTimer = 0;
+  // The running simulation, stopped whenever the note closes or changes.
+  let simulation: AbortController | null = null;
+  signal.addEventListener("abort", () => simulation?.abort());
 
   const hide = () => {
+    simulation?.abort();
+    simulation = null;
     window.clearTimeout(showTimer);
     window.clearInterval(leafTimer);
     box.classList.remove("is-open");
@@ -384,8 +417,15 @@ onPage((signal) => {
         await Promise.race([preload(preview.image), new Promise((r) => setTimeout(r, 500))]);
       }
       if (current !== link || !preview || (!preview.title && !preview.body)) return;
+      simulation?.abort();
+      simulation = null;
       render(box, preview);
       box.classList.add("is-open");
+      if (preview.sim) {
+        simulation = new AbortController();
+        const host = box.querySelector<HTMLElement>(".preview__sim")!;
+        preview.sim.mount(host.querySelector("canvas")!, host.querySelector(".preview__readout")!, simulation.signal);
+      }
       place(box, link);
       box.querySelector("img")?.addEventListener("load", () => place(box, link), { once: true });
       link.setAttribute("aria-describedby", box.id);

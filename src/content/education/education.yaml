@@ -1,18 +1,19 @@
 # Degrees and schools, most recent first. Same fields as experience:
-# role (the qualification), org (the institution), orgHref, period, note.
+# role (the qualification), org (the institution), orgHref, period, and the
+# grade as the note, so every entry sets it in the same place.
 items:
   - role: B.Sc. (Hons.) in Physics and Mathematical Sciences
-    org: Nanyang Technological University, Singapore
+    org: CN Yang Scholars Programme, Nanyang Technological University
     orgHref: https://www.ntu.edu.sg
     period: 2026 - present
-    note: >-
-      CN Yang Scholars Programme. CGPA 4.88 / 5.00. Courses and lecture notes
-      are on the Academics page.
+    note: CGPA 4.88 / 5.00
 
-  - role: CBSE Grade XII (Science), 94.8%
-    org: Narayana E-Techno School, India
+  - role: All India Senior School Certificate Examination (Class XII, Science)
+    org: Narayana E-Techno School, India (CBSE)
     period: 2024 - 2026
+    note: 94.8%
 
-  - role: CBSE Grade X, 98%
-    org: St. Peter's Academy, India
+  - role: All India Secondary School Examination (Class X)
+    org: St. Peter's Academy, India (CBSE)
     period: 2012 - 2024
+    note: 98%

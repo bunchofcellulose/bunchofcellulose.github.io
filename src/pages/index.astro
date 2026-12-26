@@ -19,6 +19,7 @@ if (!profile) throw new Error("Missing src/content/profile/profile.yaml");
 const honors = await getEntry("honors", "honors");
 const research = await getEntry("research", "research");
 const experience = await getEntry("experience", "experience");
+const education = await getEntry("education", "education");
 
 const { previewCount, collageCount, sections } = siteConfig;
 
@@ -32,6 +33,7 @@ const albums = (await getCollection("albums")).sort(
 
 const papers = (research?.data.items ?? []).slice(0, previewCount);
 const positions = (experience?.data.items ?? []).slice(0, previewCount);
+const schools = education?.data.items ?? [];
 
 const projectItems = projects.slice(0, previewCount).map((entry) => ({
   title: entry.data.title,
@@ -66,14 +68,15 @@ const collageAlbums = albums.slice(0, collageCount).map((album) => ({
 const KEYS = ["a", "b", "c", "d"];
 
 const contents = [
-  { label: "Introduction", href: "#introduction" },
-  { label: "Research", href: "#research" },
-  { label: "Experience", href: "#experience" },
-  { label: "Selected projects", href: "#projects" },
-  { label: "Writing", href: "#writing" },
-  { label: "Honours and awards", href: "#honors" },
-  { label: "Plates", href: "#plates" },
-];
+  { label: "Introduction", href: "#introduction", on: true },
+  { label: "Education", href: "#education", on: sections.education && schools.length > 0 },
+  { label: "Honours and awards", href: "#honors", on: sections.honors && honorItems.length > 0 },
+  { label: "Research", href: "#research", on: sections.research && papers.length > 0 },
+  { label: "Experience", href: "#experience", on: sections.experience && positions.length > 0 },
+  { label: "Selected projects", href: "#projects", on: sections.projects && projectItems.length > 0 },
+  { label: "Writing", href: "#writing", on: sections.writing && postItems.length > 0 },
+  { label: "Plates", href: "#plates", on: sections.plates && collageAlbums.length > 0 },
+].filter((entry) => entry.on);
 ---
 
 <Layout
@@ -142,6 +145,25 @@ const contents = [
     </Section>
 
     {
+      sections.education && schools.length > 0 && (
+        <Section heading="Education" id="education">
+          <ExperienceList items={schools} />
+        </Section>
+      )
+    }
+
+    {
+      sections.honors && honorItems.length > 0 && (
+        <Section heading="Honours and awards" id="honors">
+          <ItemList items={honorItems} />
+          <p class="seealso">
+            The full list is in <a href="/honors">Appendix A</a>.
+          </p>
+        </Section>
+      )
+    }
+
+    {
       sections.research && papers.length > 0 && (
         <Section heading="Research" id="research">
           <ResearchList items={papers} />
@@ -178,17 +200,6 @@ const contents = [
           <ItemList items={postItems} />
           <p class="seealso">
             Older essays are on <a href="/blog">the Writing page</a>.
-          </p>
-        </Section>
-      )
-    }
-
-    {
-      sections.honors && honorItems.length > 0 && (
-        <Section heading="Honours and awards" id="honors">
-          <ItemList items={honorItems} />
-          <p class="seealso">
-            The full list is in <a href="/honors">Appendix A</a>.
           </p>
         </Section>
       )

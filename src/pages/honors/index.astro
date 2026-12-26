@@ -4,7 +4,6 @@ import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
 import Section from "../../components/Section.astro";
 import ItemList from "../../components/ItemList.astro";
-import InlineContents from "../../components/InlineContents.astro";
 import Glossary from "../../components/Glossary.astro";
 import { pageHead } from "../../lib/pagehead";
 
@@ -25,11 +24,6 @@ const marked = categories.map((category) => ({
   items: category.items.map((item) => ({ title: item.title, meta: item.date, note: item.note })),
 }));
 
-/** "Astronomy 8 · Physics 8 · … · Scores", to jump straight to a field. */
-const contents = [
-  ...categories.map((c) => ({ title: c.title, id: slug(c.title), count: c.items.length })),
-  ...(scores.length ? [{ title: "Scores and grades", id: "scores" }] : []),
-];
 
 ---
 
@@ -41,8 +35,6 @@ const contents = [
 >
   <main class="sheet paper">
     <PageHead label={head.label} title={head.title} lead={head.lead} />
-
-    <InlineContents entries={contents} />
 
 
     {

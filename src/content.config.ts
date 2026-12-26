@@ -284,7 +284,7 @@ const academics = defineCollection({
         period: z.string(),
         courses: z.array(
           z.object({
-            code: z.string().optional(),
+            code: z.string(),
             title: z.string(),
             units: z.number().int().positive(),
             booklet: z.string().optional(),

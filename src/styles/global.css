@@ -1440,6 +1440,23 @@ table td {
     visibility 0s 0.16s;
 }
 
+.preview__sim {
+  margin-top: 0.5rem;
+}
+
+.preview__sim canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.preview__readout {
+  margin-top: 0.35rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
 .preview[data-side="above"] {
   transform: translateY(-0.25rem);
 }

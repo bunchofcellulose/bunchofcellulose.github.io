@@ -201,6 +201,7 @@ there.
 | --- | --- |
 | `folio.ts` | Running head that slides in past the title: title, current `§N` and a 1.5px rule that fills as you read; on essays, minutes left. (A "p. N of M" count of viewports was removed as decoration posing as data.) |
 | `previews.ts` | Hover/focus previews (gwern-style): `.fnref` → the footnote, `#section` anchors → heading and first entry, same-site page links → that page's label, `h1`, meta description and its numbered sections as a two-column contents (an essay: its date line and reading time; `/page#id`: that section's heading and first entry), fetched and cached. Header and footer links preview too. Fine pointers only |
+| `sims.ts` | Live simulations shown in the hover preview of a repository link on /work's Software section (lightcurve, Oganesson, diffraction, Numerical-Methods), each a canvas port of that repository's own model. Keyed by repo URL; loaded on first use; pointer-driven, monochrome from the ink tokens |
 | `permalinks.ts` | Hanging section number turns to `§` on hover; a click copies the section's URL |
 | `source-view.ts` | `\` (or the footer button) shows the page as LaTeX: `\section{…}`, `\begin{abstract}` and so on, drawn with CSS pseudo-elements under `html[data-source]`. Escape compiles it back |
 | `cite.ts` | Select a passage in `main` → a "Quote · Cite" strip: Quote copies it with author, title, `§N` and a section link; Cite copies BibTeX. (Removed in the Dec 2026 trim and restored at the owner's request: keep it.) |

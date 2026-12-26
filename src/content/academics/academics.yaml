@@ -74,8 +74,8 @@ semesters:
         units: 3
         booklet: /assets/academics/ph2101-quantum-mechanics-i.pdf
         pages: 132
-      # TODO: course code
-      - title: Critical Perspectives on Technology and Society
+      - code: NH0007
+        title: Critical Perspectives on Technology and Society
         units: 3
 
 # Further sections after the semesters, each a list of documents I wrote.
