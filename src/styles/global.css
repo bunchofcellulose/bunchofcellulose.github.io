@@ -1324,11 +1324,37 @@ table td {
 }
 
 .folio__title {
+  font: inherit;
   font-style: italic;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The running title takes the reader back to the top; an arrow says so. */
+.folio__up {
+  display: inline-block;
+  margin-right: 0.35em;
+  font-style: normal;
+  color: var(--ink-mute);
+  transition: translate 0.2s ease, color 0.2s ease;
+}
+
+.folio__title:hover,
+.folio__title:focus-visible {
+  color: var(--ink);
+}
+
+.folio__title:hover .folio__up,
+.folio__title:focus-visible .folio__up {
+  color: var(--ink);
+  translate: 0 -0.12em;
 }
 
 .folio__section {

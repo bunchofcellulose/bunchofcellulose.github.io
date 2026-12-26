@@ -253,9 +253,10 @@ const elsewhere = self.sameAs;
       interactive && (
         <div class="folio" data-folio>
           <div class="sheet folio__inner">
-            <span class="folio__title" aria-hidden="true">
+            <button type="button" class="folio__title" data-folio-top title="Back to top">
+              <span class="folio__up" aria-hidden="true">&uarr;</span>
               {runningHead ?? siteConfig.name}
-            </span>
+            </button>
             <button
               type="button"
               class="folio__section"

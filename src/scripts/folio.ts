@@ -19,6 +19,17 @@ onPage((signal) => {
   const folio = document.querySelector<HTMLElement>("[data-folio]");
   if (!folio) return;
 
+  // The running title goes back to the top of the page.
+  folio.querySelector("[data-folio-top]")?.addEventListener(
+    "click",
+    () => {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    },
+    { signal },
+  );
+
   const sectionEl = folio.querySelector<HTMLElement>("[data-folio-section]")!;
   const pageEl = folio.querySelector<HTMLElement>("[data-folio-page]")!;
   const progressEl = folio.querySelector<HTMLElement>("[data-folio-progress]")!;
