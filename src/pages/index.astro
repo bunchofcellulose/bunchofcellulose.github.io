@@ -43,7 +43,7 @@ const simItems = (software?.data.items ?? [])
 // Cover falls back to the first plate that actually has an image.
 const collageAlbums = albums.slice(0, collageCount).map((album) => ({
   title: album.data.title,
-  // Straight to the album's own section of Appendix B.
+  // Straight to the album's own section of the Plates page.
   href: `/plates#${album.id}`,
   count: album.data.photos.length,
   cover: album.data.cover ?? album.data.photos.find((p) => p.image)?.image,
@@ -173,8 +173,8 @@ const contents = [
                 <>
                   <span data-brush={KEYS[i]} tabindex="0">{`(${KEYS[i]}) ${album.title}`}</span>{i < collageAlbums.length - 1 ? "; " : ""}
                 </>
-              ))}. All the photographs are in{" "}
-              <a href="/plates">Appendix B</a>.
+              ))}. All the photographs are on the{" "}
+              <a href="/plates">Plates</a> page.
             </figcaption>
           </figure>
         </Section>
