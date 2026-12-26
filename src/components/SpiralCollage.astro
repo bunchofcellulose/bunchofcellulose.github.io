@@ -26,6 +26,8 @@ export interface CollageAlbum {
   href: string;
   count: number;
   cover?: ImageMetadata;
+  /** CSS object-position for the cropped cover. */
+  coverFocus?: string;
   /** Optional, for the interactive layer: the album's own label line. */
   place?: string;
   date?: string;
@@ -49,6 +51,18 @@ const KEYS = ["a", "b", "c", "d"];
 const tiles = albums.slice(0, 4);
 /** The spiral tiling is only defined for four panels; fall back to a row. */
 const isSpiral = tiles.length === 4;
+
+/*
+ * Slot 4 is the one upright panel (2 wide, 3 tall). The album whose cover is
+ * most upright takes it, so a portrait cover isn't cut down to a sliver of a
+ * square; the first album keeps the large square either way.
+ */
+const ratio = (a: CollageAlbum) => (a.cover ? a.cover.width / a.cover.height : 1);
+const slots = tiles.map((_, i) => i + 1);
+if (isSpiral) {
+  const tallest = [1, 2, 3].reduce((best, i) => (ratio(tiles[i]) < ratio(tiles[best]) ? i : best), 3);
+  if (tallest !== 3 && ratio(tiles[tallest]) < 0.9) [slots[tallest], slots[3]] = [slots[3], slots[tallest]];
+}
 
 /*
  * Frames are optimised here but loaded only on first hover: the panel holds a
@@ -91,7 +105,7 @@ const frameData = await Promise.all(
         data-brush={KEYS[i]}
         data-no-preview
         data-key={KEYS[i]}
-        data-slot={i + 1}
+        data-slot={slots[i]}
         data-title={album.title}
         data-meta={[album.place, album.date].filter(Boolean).join(", ")}
         data-frames={frameData[i]}
@@ -103,6 +117,7 @@ const frameData = await Promise.all(
               src={album.cover}
               alt={album.title}
               width={Math.min(album.cover.width, 900)}
+              style={album.coverFocus ? `object-position: ${album.coverFocus}` : undefined}
               loading="lazy"
               decoding="async"
             />
@@ -171,7 +186,11 @@ const frameData = await Promise.all(
     text-decoration: none;
   }
 
+  /* Pinned to the panel: as a grid item, an upright cover grew its auto row
+     to its own height and was cut off, ignoring object-fit and its focus. */
   .collage__tile :global(img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;

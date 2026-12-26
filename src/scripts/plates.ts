@@ -77,6 +77,10 @@ onPage((signal) => {
       top = 1 - top;
       const layer = layers[top];
       const reveal = () => {
+        // A photograph far from the panel's shape is shown whole, not cropped.
+        const r = layer.naturalWidth / layer.naturalHeight || 1;
+        const t = tile.clientWidth / tile.clientHeight || 1;
+        layer.classList.toggle("is-fit", Math.max(r / t, t / r) > 1.35);
         layer.classList.add("is-shown");
         layers[1 - top].classList.remove("is-shown");
         key.textContent = `(${letter()}) ${i + 1}/${frames.length}${frame.caption ? ` · ${frame.caption}` : ""}`;

@@ -5,6 +5,7 @@ date: December 2026
 caption: >-
   My trip to Bhutan.
 cover: "../../assets/albums/bhutan/taktsang-light.jpg"
+coverFocus: "50% 70%"
 photos:
   - caption: "Tiger's Nest."
     image: "../../assets/albums/bhutan/taktsang-light.jpg"

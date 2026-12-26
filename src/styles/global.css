@@ -1804,6 +1804,11 @@ table td {
   opacity: 1;
 }
 
+.collage__frame.is-fit {
+  object-fit: contain;
+  background: var(--paper-shade);
+}
+
 .collage__tile .collage__key {
   z-index: 2;
   max-width: 100%;

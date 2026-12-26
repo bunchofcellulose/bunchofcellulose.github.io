@@ -47,6 +47,7 @@ const collageAlbums = albums.slice(0, collageCount).map((album) => ({
   href: `/plates#${album.id}`,
   count: album.data.photos.length,
   cover: album.data.cover ?? album.data.photos.find((p) => p.image)?.image,
+  coverFocus: album.data.coverFocus,
   place: album.data.place,
   date: album.data.date,
   frames: album.data.photos,

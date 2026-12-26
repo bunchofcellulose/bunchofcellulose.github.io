@@ -91,6 +91,8 @@ const albums = defineCollection({
       caption: z.string().optional(),
       /** Tile shown in the collage. Falls back to the first plate. */
       cover: image().optional(),
+      /** Where a cropped cover should centre, as CSS object-position ("50% 80%"). */
+      coverFocus: z.string().optional(),
       photos: z
         .array(
           z.object({

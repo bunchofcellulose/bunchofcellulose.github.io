@@ -4,6 +4,8 @@ place: Mumbai, India
 date: August 2025
 caption: >-
   Records from the International Olympiad on Astronomy and Astrophysics 2025.
+cover: "../../assets/albums/ioaa-2025/closing_medals.jpeg"
+coverFocus: "30% 50%"
 photos:
   - caption: Team India, at the pre-departure camp
     image: "../../assets/albums/ioaa-2025/ind_pdc.jpg"
