@@ -34,15 +34,11 @@ export interface SiteConfig {
    * introduction are always shown.
    */
   sections: {
-    education: boolean;
     research: boolean;
-    experience: boolean;
-    projects: boolean;
-    writing: boolean;
-    honors: boolean;
+    simulations: boolean;
     plates: boolean;
   };
-  /** How many entries each homepage index section shows. */
+  /** How many research entries the homepage shows. */
   previewCount: number;
   /** How many albums are laid out in the front-page collage. */
   collageCount: number;
@@ -54,12 +50,8 @@ export const siteConfig: SiteConfig = {
   description:
     "Akshat Srivastava, from India, studies physics and mathematics at NTU Singapore as a CN Yang Scholar. Gold medals for India at IOAA 2025 and 2026, ranked first at the IOAA selection camp; founder of AO Guide, a free guide to astronomy olympiads.",
   sections: {
-    education: true,
     research: true,
-    experience: true,
-    projects: true,
-    writing: true,
-    honors: true,
+    simulations: true,
     plates: true,
   },
   previewCount: 3,

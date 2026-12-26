@@ -5,53 +5,30 @@ import TitleBlock from "../components/TitleBlock.astro";
 import Section from "../components/Section.astro";
 import ItemList from "../components/ItemList.astro";
 import ResearchList from "../components/ResearchList.astro";
-import ExperienceList from "../components/ExperienceList.astro";
 import Glossary from "../components/Glossary.astro";
 import SpiralCollage from "../components/SpiralCollage.astro";
 import Notes from "../components/Notes.astro";
 import { siteConfig } from "../config";
-import { period, publishedAndRevised } from "../lib/format";
-import { byPostRecency, byProjectRecency } from "../lib/order";
+import { simFor } from "../scripts/sims";
 
 const profile = await getEntry("profile", "profile");
 if (!profile) throw new Error("Missing src/content/profile/profile.yaml");
 
-const honors = await getEntry("honors", "honors");
 const research = await getEntry("research", "research");
-const experience = await getEntry("experience", "experience");
-const education = await getEntry("education", "education");
+const software = await getEntry("software", "software");
 
 const { previewCount, collageCount, sections } = siteConfig;
-
-const projects = (await getCollection("projects")).sort(byProjectRecency);
-
-const posts = (await getCollection("blog")).sort(byPostRecency);
 
 const albums = (await getCollection("albums")).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
 const papers = (research?.data.items ?? []).slice(0, previewCount);
-const positions = (experience?.data.items ?? []).slice(0, previewCount);
-const schools = education?.data.items ?? [];
 
-const projectItems = projects.slice(0, previewCount).map((entry) => ({
-  title: entry.data.title,
-  href: `/work/${entry.id}`,
-  meta: period(entry.data.startDate, entry.data.endDate),
-  note: entry.data.description,
-}));
-
-const postItems = posts.slice(0, previewCount).map((entry) => ({
-  title: entry.data.title,
-  href: `/blog/${entry.id}`,
-  meta: publishedAndRevised(entry.data.publishDate, entry.data.updatedDate),
-  note: entry.data.description,
-}));
-
-const honorItems = (honors?.data.featured ?? [])
-  .slice(0, previewCount)
-  .map((h) => ({ title: h.title, meta: h.date, note: h.note }));
+// The programs that run live in their hover preview (scripts/sims.ts), newest first.
+const simItems = (software?.data.items ?? [])
+  .filter((p) => simFor(new URL(p.href)))
+  .map((p) => ({ title: p.title, href: p.href, meta: p.year, note: p.note }));
 
 // Cover falls back to the first plate that actually has an image.
 const collageAlbums = albums.slice(0, collageCount).map((album) => ({
@@ -69,12 +46,8 @@ const KEYS = ["a", "b", "c", "d"];
 
 const contents = [
   { label: "Introduction", href: "#introduction", on: true },
-  { label: "Honours and awards", href: "#honors", on: sections.honors && honorItems.length > 0 },
-  { label: "Selected projects", href: "#projects", on: sections.projects && projectItems.length > 0 },
   { label: "Research", href: "#research", on: sections.research && papers.length > 0 },
-  { label: "Writing", href: "#writing", on: sections.writing && postItems.length > 0 },
-  { label: "Experience", href: "#experience", on: sections.experience && positions.length > 0 },
-  { label: "Education", href: "#education", on: sections.education && schools.length > 0 },
+  { label: "Simulations", href: "#simulations", on: sections.simulations && simItems.length > 0 },
   { label: "Plates", href: "#plates", on: sections.plates && collageAlbums.length > 0 },
 ].filter((entry) => entry.on);
 ---
@@ -145,29 +118,6 @@ const contents = [
     </Section>
 
     {
-      sections.honors && honorItems.length > 0 && (
-        <Section heading="Honours and awards" id="honors">
-          <ItemList items={honorItems} />
-          <p class="seealso">
-            The full list is in <a href="/honors">Appendix A</a>.
-          </p>
-        </Section>
-      )
-    }
-
-    {
-      sections.projects && projectItems.length > 0 && (
-        <Section heading="Selected projects" id="projects">
-          <ItemList items={projectItems} />
-          <p class="seealso">
-            {/* Said "including simulations" while that section is commented out. */}
-            The rest are on <a href="/work">the Work page</a>.
-          </p>
-        </Section>
-      )
-    }
-
-    {
       sections.research && papers.length > 0 && (
         <Section heading="Research" id="research">
           <ResearchList items={papers} />
@@ -176,31 +126,15 @@ const contents = [
     }
 
     {
-      sections.writing && postItems.length > 0 && (
-        <Section heading="Writing" id="writing">
-          <ItemList items={postItems} />
-          <p class="seealso">
-            Older essays are on <a href="/blog">the Writing page</a>.
+      sections.simulations && simItems.length > 0 && (
+        <Section heading="Simulations" id="simulations">
+          <p class="seealso simhint">
+            Rest the pointer on one to run a live version of it.
           </p>
-        </Section>
-      )
-    }
-
-    {
-      sections.experience && positions.length > 0 && (
-        <Section heading="Experience" id="experience">
-          <ExperienceList items={positions} />
+          <ItemList items={simItems} />
           <p class="seealso">
-            The rest are on <a href="/work#experience">the Work page</a>.
+            The rest of my software is on <a href="/work#software">the Work page</a>.
           </p>
-        </Section>
-      )
-    }
-
-    {
-      sections.education && schools.length > 0 && (
-        <Section heading="Education" id="education">
-          <ExperienceList items={schools} />
         </Section>
       )
     }
@@ -238,6 +172,11 @@ const contents = [
     font-size: 0.92rem;
     font-style: italic;
     color: var(--ink-mute);
+  }
+
+  .simhint {
+    margin-top: 0;
+    margin-bottom: 0.9rem;
   }
 
   .collage-figure {
