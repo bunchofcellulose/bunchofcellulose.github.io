@@ -10,6 +10,8 @@ import SpiralCollage from "../components/SpiralCollage.astro";
 import Notes from "../components/Notes.astro";
 import { siteConfig } from "../config";
 import { simFor } from "../scripts/sims";
+import { publishedAndRevised } from "../lib/format";
+import { byPostRecency } from "../lib/order";
 
 const profile = await getEntry("profile", "profile");
 if (!profile) throw new Error("Missing src/content/profile/profile.yaml");
@@ -24,6 +26,14 @@ const albums = (await getCollection("albums")).sort(
 );
 
 const papers = (research?.data.items ?? []).slice(0, previewCount);
+
+const posts = (await getCollection("blog")).sort(byPostRecency);
+const postItems = posts.slice(0, previewCount).map((entry) => ({
+  title: entry.data.title,
+  href: `/blog/${entry.id}`,
+  meta: publishedAndRevised(entry.data.publishDate, entry.data.updatedDate),
+  note: entry.data.description,
+}));
 
 // The programs that run live in their hover preview (scripts/sims.ts), newest first.
 const simItems = (software?.data.items ?? [])
@@ -48,6 +58,7 @@ const contents = [
   { label: "Introduction", href: "#introduction", on: true },
   { label: "Research", href: "#research", on: sections.research && papers.length > 0 },
   { label: "Simulations", href: "#simulations", on: sections.simulations && simItems.length > 0 },
+  { label: "Writing", href: "#writing", on: sections.writing && postItems.length > 0 },
   { label: "Plates", href: "#plates", on: sections.plates && collageAlbums.length > 0 },
 ].filter((entry) => entry.on);
 ---
@@ -134,6 +145,17 @@ const contents = [
           <ItemList items={simItems} />
           <p class="seealso">
             The rest of my software is on <a href="/work#software">the Work page</a>.
+          </p>
+        </Section>
+      )
+    }
+
+    {
+      sections.writing && postItems.length > 0 && (
+        <Section heading="Writing" id="writing">
+          <ItemList items={postItems} />
+          <p class="seealso">
+            Older essays are on <a href="/blog">the Writing page</a>.
           </p>
         </Section>
       )

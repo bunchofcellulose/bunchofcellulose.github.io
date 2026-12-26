@@ -36,9 +36,10 @@ export interface SiteConfig {
   sections: {
     research: boolean;
     simulations: boolean;
+    writing: boolean;
     plates: boolean;
   };
-  /** How many research entries the homepage shows. */
+  /** How many research entries and essays the homepage shows. */
   previewCount: number;
   /** How many albums are laid out in the front-page collage. */
   collageCount: number;
@@ -52,6 +53,7 @@ export const siteConfig: SiteConfig = {
   sections: {
     research: true,
     simulations: true,
+    writing: true,
     plates: true,
   },
   previewCount: 3,

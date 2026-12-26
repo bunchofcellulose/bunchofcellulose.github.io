@@ -360,8 +360,9 @@ mention of each abbreviation and never inside headings.
 Content lives in `src/content/`, validated by Zod schemas in
 `src/content.config.ts`. `src/config.ts` holds only structural config:
 identity, `navLinks`, and which homepage sections are on. The homepage keeps
-only the introduction, Research, Simulations and Plates (Dec 2026); education,
-experience, honours, projects and writing live on their own pages.
+only the introduction, Research, Simulations, Writing (the latest essays) and
+Plates (Dec 2026); education, experience, honours and projects live on their
+own pages.
 
 | Path | Shape | Feeds |
 | --- | --- | --- |
