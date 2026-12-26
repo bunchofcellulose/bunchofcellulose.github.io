@@ -66,13 +66,38 @@ onPage((signal) => {
           // Warm the cache, then show it if the pointer stays a moment.
           new Image().src = f.dataset.full!;
           window.clearTimeout(dwell);
-          dwell = window.setTimeout(() => choose(i), 140);
+          dwell = window.setTimeout(() => choose(i), 50);
         },
         { signal },
       );
       f.addEventListener("click", () => choose(i), { signal });
       f.addEventListener("focus", () => choose(i), { signal });
     });
+
+    for (const b of viewer.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+      b.addEventListener(
+        "click",
+        () => {
+          window.clearTimeout(dwell);
+          choose(shown + Number(b.dataset.step));
+        },
+        { signal },
+      );
+    }
+
+    // Fetch the album's large plates once it is near the screen, so resting on
+    // a frame shows it at once rather than after a download.
+    const warm = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        warm.disconnect();
+        for (const f of frames) new Image().src = f.dataset.full!;
+      },
+      { rootMargin: "400px 0px" },
+    );
+    warm.observe(album);
+    signal.addEventListener("abort", () => warm.disconnect());
+
 
     // Moving off the sheet keeps whatever was last rested on: the viewer
     // never snaps back to an earlier choice.

@@ -701,8 +701,34 @@ sup {
   color: var(--ink);
 }
 
-.viewer__count {
+.viewer__nav {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
   margin-left: auto;
+  white-space: nowrap;
+}
+
+.viewer__step {
+  display: none;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+
+.interactive .viewer__step {
+  display: inline;
+}
+
+.viewer__step:hover,
+.viewer__step:focus-visible {
+  color: var(--ink);
+}
+
+.viewer__count {
   font-family: var(--font-serif);
   font-variant-numeric: oldstyle-nums tabular-nums;
   font-size: 0.88rem;

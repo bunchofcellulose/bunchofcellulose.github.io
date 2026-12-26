@@ -5,8 +5,8 @@
  * The viewer is a single large plate, at the shape of its own photograph, with
  * a caption numbered "Plate 2.3" (album 2, photograph 3). Beneath it, the whole
  * album as a contact sheet: every photograph small, row-justified at its own
- * ratio, as before. Resting on a frame of the sheet shows it large; clicking
- * keeps it there; ← and → step through (src/scripts/album-viewer.ts).
+ * ratio, as before. Resting on a frame of the sheet shows it large; clicking keeps it there;
+ * the ← → buttons and keys step through (src/scripts/album-viewer.ts).
  *
  * Without the script the viewer simply shows the first photograph and the
  * sheet is still the complete album, so nothing is lost.
@@ -79,8 +79,12 @@ const firstIndex = first ? rendered.indexOf(first) : -1;
         <figcaption class="viewer__caption" aria-live="polite">
           <span class="viewer__num">{first.label}:</span>{" "}
           <span class="viewer__text">{first.caption}</span>
-          <span class="viewer__count">
-            {firstIndex + 1} / {rendered.length}
+          <span class="viewer__nav">
+            <button type="button" class="viewer__step" data-step="-1" aria-label="Previous plate">&larr;</button>
+            <span class="viewer__count">
+              {firstIndex + 1} / {rendered.length}
+            </span>
+            <button type="button" class="viewer__step" data-step="1" aria-label="Next plate">&rarr;</button>
           </span>
         </figcaption>
       </figure>
