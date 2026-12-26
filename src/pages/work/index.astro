@@ -16,11 +16,22 @@ const head = await pageHead("work");
 
 const projects = (await getCollection("projects")).sort(byProjectRecency);
 
+const education = await getEntry("education", "education");
+const schools = education?.data.items ?? [];
+
 const research = await getEntry("research", "research");
 const papers = research?.data.items ?? [];
 
 const experience = await getEntry("experience", "experience");
 const positions = experience?.data.items ?? [];
+
+const software = await getEntry("software", "software");
+const programs = (software?.data.items ?? []).map((p) => ({
+  title: p.title,
+  href: p.href,
+  meta: p.year,
+  note: p.note,
+}));
 
 const extracurriculars = await getEntry("extracurriculars", "extracurriculars");
 const activities = extracurriculars?.data.items ?? [];
@@ -33,9 +44,11 @@ const activities = extracurriculars?.data.items ?? [];
 
 /** The page's own contents, with how much each part holds. */
 const parts = [
+  { label: "Education", href: "#education", n: schools.length },
   { label: "Research", href: "#research", n: papers.length },
   { label: "Experience", href: "#experience", n: positions.length },
   { label: "Projects", href: "#projects", n: projects.length },
+  { label: "Software", href: "#software", n: programs.length },
   { label: "Extracurriculars", href: "#extracurriculars", n: activities.length },
 ].filter((p) => p.n > 0);
 
@@ -57,6 +70,14 @@ const items = projects.map((entry) => ({
     <PageHead label={head.label} title={head.title} lead={head.lead} />
 
 
+
+    {
+      schools.length > 0 && (
+        <Section heading="Education" id="education">
+          <ExperienceList items={schools} />
+        </Section>
+      )
+    }
 
     {
       papers.length > 0 && (
@@ -83,6 +104,14 @@ const items = projects.map((entry) => ({
         )
       }
     </Section>
+
+    {
+      programs.length > 0 && (
+        <Section heading="Software and simulations" id="software">
+          <ItemList items={programs} />
+        </Section>
+      )
+    }
 
     {
       activities.length > 0 && (

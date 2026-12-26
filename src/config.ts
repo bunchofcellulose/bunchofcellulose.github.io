@@ -49,9 +49,9 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: "Akshat Srivastava",
-  title: "Akshat Srivastava · Physics and Mathematics, NTU Singapore",
+  title: "Akshat Srivastava · IOAA Gold Medallist, Physics and Mathematics at NTU",
   description:
-    "Akshat Srivastava studies physics and mathematics at NTU Singapore as a CN Yang Scholar. Gold medals at IOAA 2025 and 2026; founder of AO Guide.",
+    "Akshat Srivastava, from India, studies physics and mathematics at NTU Singapore as a CN Yang Scholar. Gold medals for India at IOAA 2025 and 2026, ranked first at the IOAA selection camp; founder of AO Guide, a free guide to astronomy olympiads.",
   sections: {
     research: true,
     experience: true,

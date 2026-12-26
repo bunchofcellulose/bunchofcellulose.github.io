@@ -544,7 +544,8 @@ cropped to the 1200:630 aspect and scaled without distortion.
 
 To regenerate after changing your name, title or affiliation:
 
-1. `npm run build && npm run preview`, then open `/og-card`.
+1. `npm run dev`, then open `/og-card` (the route is dev-only and is not built
+   for production).
 2. Screenshot the page (the card starts at the top-left corner).
 3. Crop to the 1200:630 aspect and scale, e.g. with the bundled sharp:
 
@@ -558,7 +559,8 @@ To regenerate after changing your name, title or affiliation:
 
    `4:4:4` matters — default chroma subsampling smears coloured text edges.
 
-`/og-card` is noindexed and filtered out of the sitemap. Pages with their own
+`/og-card` exists only in dev, and is noindexed and filtered out of the sitemap
+for safety. Pages with their own
 image (essays, projects) use that instead; everything else falls back to the card.
 
 ## Conventions

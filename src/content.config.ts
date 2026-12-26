@@ -145,6 +145,29 @@ const experience = defineCollection({
   }),
 });
 
+/** Smaller programs and simulations, each linking to its repository, on /work. */
+const software = defineCollection({
+  loader: glob({ pattern: GLOB, base: "./src/content/software" }),
+  schema: z.object({
+    items: z
+      .array(
+        z.object({
+          title: z.string(),
+          href: z.string(),
+          year: z.string().optional(),
+          note: z.string().optional(),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+/** Degrees and schools, listed first on /work: the same shape as `experience`. */
+const education = defineCollection({
+  loader: glob({ pattern: GLOB, base: "./src/content/education" }),
+  schema: experience.schema,
+});
+
 /** Leadership and extracurriculars: the same shape as `experience`. */
 const extracurriculars = defineCollection({
   loader: glob({ pattern: GLOB, base: "./src/content/extracurriculars" }),
@@ -261,7 +284,7 @@ const academics = defineCollection({
         period: z.string(),
         courses: z.array(
           z.object({
-            code: z.string(),
+            code: z.string().optional(),
             title: z.string(),
             units: z.number().int().positive(),
             booklet: z.string().optional(),
@@ -346,6 +369,8 @@ export const collections = {
   albums,
   research,
   experience,
+  education,
+  software,
   extracurriculars,
   simulations,
   honors,

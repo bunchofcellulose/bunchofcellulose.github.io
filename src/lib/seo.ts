@@ -12,7 +12,10 @@ import { getImage } from "astro:assets";
 import { siteConfig } from "../config";
 
 /** Profiles elsewhere that are the same person (`sameAs`), beyond the contacts. */
-const ELSEWHERE = ["https://www.aoguide.app", "https://lichess.org/@/Alumin112"];
+const ELSEWHERE = [
+  "https://www.aoguide.app/olympiads/ioaa/results/in/akshat-srivastava",
+  "https://lichess.org/@/Alumin112",
+];
 
 export const personId = (site: URL) => new URL("/#person", site).href;
 export const websiteId = (site: URL) => new URL("/#website", site).href;
@@ -45,11 +48,14 @@ export async function person(site: URL) {
       name: "Nanyang Technological University",
       sameAs: "https://www.ntu.edu.sg",
     },
+    nationality: { "@type": "Country", name: "India" },
     memberOf: {
       "@type": "Organization",
       name: "CN Yang Scholars Programme",
       parentOrganization: { "@type": "CollegeOrUniversity", name: "Nanyang Technological University" },
     },
+    // AO Guide is an organisation they founded, not another profile of them.
+    worksFor: { "@type": "EducationalOrganization", name: "AO Guide", url: "https://www.aoguide.app/" },
     knowsAbout: [
       ...(profile?.keywords ?? []),
       "Astrophysics",

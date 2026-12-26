@@ -41,6 +41,43 @@ semesters:
         title: Introduction to Computational Thinking
         units: 3
 
+  - title: Year 1, Semester 2
+    period: Jan to May 2027 (in progress)
+    courses:
+      - code: CY1007
+        title: Climate Change
+        units: 3
+      - code: CY1500
+        title: Introduction to Research
+        units: 2
+      - code: CY1602
+        title: Mathematics II
+        units: 4
+        booklet: /assets/academics/cy1602-mathematics-ii.pdf
+        pages: 162
+      - code: MH1201
+        title: Linear Algebra II
+        units: 4
+      - code: MH1403
+        title: Algorithms and Computing
+        units: 3
+      - code: MH3110
+        title: Ordinary Differential Equations
+        units: 4
+        booklet: /assets/academics/mh3110-ordinary-differential-equations.pdf
+        pages: 125
+      - code: PH1107
+        title: Relativity and Quantum Physics
+        units: 3
+      - code: PH2101
+        title: Quantum Mechanics I
+        units: 3
+        booklet: /assets/academics/ph2101-quantum-mechanics-i.pdf
+        pages: 132
+      # TODO: course code
+      - title: Critical Perspectives on Technology and Society
+        units: 3
+
 # Further sections after the semesters, each a list of documents I wrote.
 # `pages` is printed after the note.
 sections:
@@ -52,20 +89,10 @@ sections:
           Analysis.
         href: /assets/academics/mh3100-real-analysis-i.pdf
         pages: 106
-      - title: Mathematics II
-        note: >-
-          CY1602, Semester 2 of AY2026/27. The second mathematics course of the
-          CN Yang Scholars Programme.
-        href: /assets/academics/cy1602-mathematics-ii.pdf
-        pages: 162
-      - title: Ordinary Differential Equations
-        note: MH3110, Semester 2 of AY2026/27.
-        href: /assets/academics/mh3110-ordinary-differential-equations.pdf
-        pages: 125
-      - title: Quantum Mechanics I
-        note: PH2101, Semester 2 of AY2026/27.
-        href: /assets/academics/ph2101-quantum-mechanics-i.pdf
-        pages: 132
+      - title: Physiology
+        note: BS1016, Semester 1 of AY2026/27.
+        href: /assets/academics/bs1016-physiology.pdf
+        pages: 101
 
   - title: Outside coursework
     items:
@@ -75,7 +102,7 @@ sections:
           from logic and sets through manifolds and Lie theory to bundles and
           gauge theory.
         href: /assets/academics/schuller-geometric-anatomy.pdf
-        pages: 219
+        pages: 350
       - title: Integration Bee workbook
         note: >-
           1795 integrals with answers, arranged from easiest to hardest, for the
