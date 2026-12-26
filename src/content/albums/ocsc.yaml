@@ -5,7 +5,10 @@ date: 2024-2026
 caption: >-
   Three years of the Orientation-cum-Selection Camp: lectures, telescopes and
   a lot of coffee.
+cover: "../../assets/albums/ocsc/gmrt_ocsc_26.jpg"
 photos:
+  - caption: GMRT telescope, Pune
+    image: "../../assets/albums/ocsc/gmrt_ocsc_26.jpg"
   - caption: HBCSE cats
     image: "../../assets/albums/ocsc/cat_ocsc_24.jpg"
   - caption: G4 Room, after tutorial
@@ -14,8 +17,6 @@ photos:
     image: "../../assets/albums/ocsc/bani_juice.jpg"
   - caption: Moon, from Kolad.
     image: "../../assets/albums/ocsc/moon_ocsc_26.jpg"
-  - caption: GMRT telescope, Pune
-    image: "../../assets/albums/ocsc/gmrt_ocsc_26.jpg"
   - caption: D-catalogue.
     image: "../../assets/albums/ocsc/d_cat_ocsc_26.png"
   - caption: Group photo, 2026.

@@ -3,6 +3,7 @@ order: 6
 place: Various
 caption: >-
   Skies, birds, and whatever else was in front of the lens.
+cover: "../../assets/albums/nature/corbett.jpg"
 photos:
   - caption: Ramganga river, near Jim Corbett National Park, India.
     image: "../../assets/albums/nature/corbett.jpg"

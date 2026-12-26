@@ -4,19 +4,16 @@ place: Hanoi, Vietnam
 date: September 2026
 caption: >-
   Pre-departure camp at HBCSE, then the 19th International Olympiad on Astronomy and Astrophysics in Hanoi.
-cover: "../../assets/albums/ioaa-2026/team-medals.jpg"
-coverFocus: "82% 50%"
+cover: "../../assets/albums/ioaa-2026/korea-team.jpg"
 photos:
-  - caption: Team India, with medals
-    image: "../../assets/albums/ioaa-2026/team-medals.jpg"
+  - caption: Me, with the Korea team
+    image: "../../assets/albums/ioaa-2026/korea-team.jpg"
   - caption: Team India, Mumbai airport
     image: "../../assets/albums/ioaa-2026/mumbai-airport.jpg"
   - caption: Phenikaa University
     image: "../../assets/albums/ioaa-2026/phenikaa.jpg"
   - caption: Phenikaa planetarium, at dusk
     image: "../../assets/albums/ioaa-2026/phenikaa-planetarium.jpg"
-  - caption: Me, with the Korea team
-    image: "../../assets/albums/ioaa-2026/korea-team.jpg"
   - caption: Team India, with our guide
     image: "../../assets/albums/ioaa-2026/team-guide.jpg"
   - caption: Flag Tower of Hanoi
@@ -39,6 +36,8 @@ photos:
     image: "../../assets/albums/ioaa-2026/closing.jpg"
   - caption: Gold
     image: "../../assets/albums/ioaa-2026/medal.jpg"
+  - caption: Team India, with medals
+    image: "../../assets/albums/ioaa-2026/team-medals.jpg"
   - caption: Me, with a contestant from Korea
     image: "../../assets/albums/ioaa-2026/gold.jpg"
   - caption: Flying home

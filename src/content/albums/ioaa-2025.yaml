@@ -4,11 +4,10 @@ place: Mumbai, India
 date: August 2025
 caption: >-
   Records from the International Olympiad on Astronomy and Astrophysics 2025.
-cover: "../../assets/albums/ioaa-2025/closing_medals.jpeg"
-coverFocus: "30% 50%"
+cover: "../../assets/albums/ioaa-2025/ioaa_closing.jpg"
 photos:
-  - caption: Me, at closing ceremony
-    image: "../../assets/albums/ioaa-2025/closing_medals.jpeg"
+  - caption: Closing ceremony
+    image: "../../assets/albums/ioaa-2025/ioaa_closing.jpg"
   - caption: Team India, at the pre-departure camp
     image: "../../assets/albums/ioaa-2025/ind_pdc.jpg"
   - caption: Westin hotel
@@ -39,7 +38,7 @@ photos:
     image: "../../assets/albums/ioaa-2025/ioaa_imagica.jpg"
   - caption: Late night fun after exams
     image: "../../assets/albums/ioaa-2025/ioaa_uno.jpg"
-  - caption: Closing ceremony
-    image: "../../assets/albums/ioaa-2025/ioaa_closing.jpg"
+  - caption: Me, at closing ceremony
+    image: "../../assets/albums/ioaa-2025/closing_medals.jpeg"
   - caption: Pengu
     image: "../../assets/albums/ioaa-2025/pengu_ioaa.jpg"
