@@ -7,6 +7,8 @@ import Section from "../../components/Section.astro";
 import ResearchList from "../../components/ResearchList.astro";
 import ExperienceList from "../../components/ExperienceList.astro";
 import ItemList from "../../components/ItemList.astro";
+import SimList from "../../components/SimList.astro";
+import { simFor } from "../../scripts/sims";
 // import SimulationGrid from "../../components/SimulationGrid.astro";
 import { period } from "../../lib/format";
 import { byProjectRecency } from "../../lib/order";
@@ -31,6 +33,7 @@ const programs = (software?.data.items ?? []).map((p) => ({
   href: p.href,
   meta: p.year,
   note: p.note,
+  live: !!simFor(new URL(p.href)),
 }));
 
 const extracurriculars = await getEntry("extracurriculars", "extracurriculars");
@@ -109,10 +112,10 @@ const items = projects.map((entry) => ({
       programs.length > 0 && (
         <Section heading="Software and simulations" id="software">
           <p class="lead">
-            Rest the pointer on Light curves, Oganesson, Diffraction or
-            Numerical methods to run a live version of it.
+            Where a program has a figure beside it, that figure is the program
+            running; move the pointer across it.
           </p>
-          <ItemList items={programs} />
+          <SimList items={programs} />
         </Section>
       )
     }

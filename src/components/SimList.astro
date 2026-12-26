@@ -11,6 +11,8 @@ export interface SimItem {
   href: string;
   meta?: string;
   note?: string;
+  /** Has a live version in sims.ts; without one the entry is text only. */
+  live?: boolean;
 }
 
 interface Props {
@@ -33,7 +35,7 @@ const { items } = Astro.props;
           </div>
           {item.note && <span class="item__note">{item.note}</span>}
         </div>
-        <figure class="simlist__fig" data-sim-thumb={item.href}>
+        {item.live !== false && (<figure class="simlist__fig" data-sim-thumb={item.href}>
           <span class="simlist__frame">
             <canvas aria-label={`Live simulation: ${item.title}`} />
           </span>
@@ -41,7 +43,7 @@ const { items } = Astro.props;
             <span class="simlist__name" data-sim-name>Live</span>
             <span class="simlist__readout" aria-live="off" />
           </figcaption>
-        </figure>
+        </figure>)}
       </li>
     ))
   }
@@ -78,14 +80,14 @@ const { items } = Astro.props;
     display: grid;
     justify-items: center;
     gap: 0.3rem;
-    width: 12.5rem;
+    width: 15rem;
     margin: 0;
   }
 
   .simlist__frame {
     display: block;
     width: 100%;
-    height: 7.5rem;
+    height: 9.5rem;
     overflow: hidden;
     border: 1px solid var(--rule-strong);
     background: var(--paper);

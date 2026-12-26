@@ -81,6 +81,36 @@ function loop(signal: AbortSignal, frame: (t: number) => void) {
 
 const fmt = (x: number, d = 2) => x.toFixed(d);
 
+/** "#rrggbb" or "rgb(…)" to [r, g, b], through a canvas so any CSS colour works. */
+function rgbOf(css: string): [number, number, number] {
+  const c = document.createElement("canvas").getContext("2d")!;
+  c.fillStyle = css;
+  const v = c.fillStyle;
+  if (v.startsWith("#")) return [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)) as [number, number, number];
+  const m = v.match(/[\d.]+/g)!.map(Number);
+  return [m[0], m[1], m[2]];
+}
+
+function hslRgb(h: number, s: number, l: number): [number, number, number] {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+
+/** The colour of light of a wavelength in nm (380–700), after Dan Bruton. */
+function spectrum(nm: number): [number, number, number] {
+  let r = 0, g = 0, b = 0;
+  if (nm < 440) { r = (440 - nm) / 60; b = 1; }
+  else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+  else if (nm < 510) { g = 1; b = (510 - nm) / 20; }
+  else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+  else if (nm < 645) { r = 1; g = (645 - nm) / 65; }
+  else r = 1;
+  const edge = nm < 420 ? 0.3 + (0.7 * (nm - 380)) / 40 : nm > 680 ? 0.3 + (0.7 * (700 - nm)) / 20 : 1;
+  return [r, g, b].map((v) => 255 * (v * edge) ** 0.8) as [number, number, number];
+}
+
 /** A small label in the page's own face, set inside a figure. */
 function label(
   ctx: CanvasRenderingContext2D,
@@ -370,144 +400,140 @@ function bisectionXs(a: number, b: number, tol = 1e-6) {
   return xs;
 }
 
+/** The three roots of z³ − 2z − 5: the real one, and the complex pair. */
+const ROOTS: [number, number][] = [
+  [ROOT, 0],
+  [-ROOT / 2, 1.1359398890341],
+  [-ROOT / 2, -1.1359398890341],
+];
+
+/** Newton on z³ − 2z − 5 from (x, y): which root it reaches, in how many steps, and the path. */
+function newtonC(x: number, y: number, max = 40, keep = false) {
+  const path: number[] = keep ? [x, y] : [];
+  for (let n = 0; n < max; n++) {
+    for (let r = 0; r < 3; r++) {
+      const dx = x - ROOTS[r][0], dy = y - ROOTS[r][1];
+      if (dx * dx + dy * dy < 1e-8) return { root: r, steps: n, path };
+    }
+    // f = z³ − 2z − 5, f' = 3z² − 2
+    const x2 = x * x - y * y, y2 = 2 * x * y;
+    const fx = x2 * x - y2 * y - 2 * x - 5, fy = x2 * y + y2 * x - 2 * y;
+    const gx = 3 * x2 - 2, gy = 3 * y2;
+    const d = gx * gx + gy * gy;
+    if (d < 1e-14) break;
+    x -= (fx * gx + fy * gy) / d;
+    y -= (fy * gx - fx * gy) / d;
+    if (keep) path.push(x, y);
+  }
+  return { root: -1, steps: max, path };
+}
+
 const numerical: Sim = {
   label: "Simulation · Numerical-Methods",
-  title: "Newton against bisection on x³ − 2x − 5",
-  hint: "Across: the starting guess.",
+  title: "Newton's method on z³ − 2z − 5",
+  hint: "Point anywhere: Newton's path from that starting guess.",
   height: 200,
   mount(canvas, readout, signal) {
     const { ctx, width, height } = setup(canvas, this.height);
     const animate = !prefersReducedMotion();
-    const bis = bisectionXs(0, 3);
-    // Left: the curve and Newton's tangents. Right: the error at each step,
-    // on a log scale, Newton's against bisection's.
-    const split = Math.round(width * 0.6);
-    const [x0, x1, y0, y1] = [-2.6, 3.6, -16, 30];
-    const X = (x: number) => 4 + ((x - x0) / (x1 - x0)) * (split - 12);
-    const Y = (y: number) => height - 6 - ((y - y0) / (y1 - y0)) * (height - 12);
-    const STEP_MS = 520;
-    let shown = 0, stepAt = 0, guess = NaN, restart = true;
-    // A hand on the figure restarts the iteration at once; a programmatic
-    // drift (sim-thumbs.ts) is picked up only when the current run finishes.
-    canvas.addEventListener("pointermove", (e) => e.isTrusted && (restart = true), { signal });
+    const bis = bisectionXs(0, 3).length;
+    // The view: the complex plane around the three roots.
+    const xr = 3.3, yr = (xr * height) / width, cx0 = 0.35;
+    const toX = (re: number) => ((re - (cx0 - xr)) / (2 * xr)) * width;
+    const toY = (im: number) => height / 2 - (im / (2 * yr)) * height;
+    const fromXY = (px: number, py: number): [number, number] => [cx0 - xr + (px / width) * 2 * xr, ((height / 2 - py) / height) * 2 * yr];
 
-    const draw = (now = 0) => {
-      const c = ink();
-      const live = x0 + 0.3 + (x1 - x0 - 0.6) * at.x;
-      if (restart || !animate) { guess = live; shown = 0; stepAt = now; restart = false; }
-      const xs = newtonSteps(guess);
-      const steps = Math.min(xs.length - 1, 12);
-      if (!animate) shown = steps;
-      else if (now - stepAt > STEP_MS) {
-        stepAt = now;
-        if (shown >= steps + 3) restart = true; // held on the answer; next run
-        else shown++;
-      }
-      const upto = Math.min(shown, steps);
-      ctx.clearRect(0, 0, width, height);
-
-      // Axis and curve.
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = c.rule;
-      ctx.beginPath();
-      ctx.moveTo(0, Y(0) + 0.5);
-      ctx.lineTo(split - 6, Y(0) + 0.5);
-      ctx.stroke();
-      ctx.strokeStyle = c.ink;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      for (let px = 0; px <= split - 8; px++) {
-        const x = x0 + (px / (split - 8)) * (x1 - x0);
-        px ? ctx.lineTo(X(x), Y(f(x))) : ctx.moveTo(X(x), Y(f(x)));
-      }
-      ctx.stroke();
-      // The root, as a tick through the axis.
-      ctx.beginPath();
-      ctx.moveTo(X(ROOT), Y(0) - 4);
-      ctx.lineTo(X(ROOT), Y(0) + 4);
-      ctx.stroke();
-
-      // Newton: up to the curve, down the tangent; the newest step in ink.
-      for (let k = 0; k < upto; k++) {
-        const a = xs[k], b = xs[k + 1];
-        if (!Number.isFinite(b)) break;
-        const fresh = k === upto - 1;
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = c.mute;
-        ctx.setLineDash([2, 2]);
-        ctx.beginPath();
-        ctx.moveTo(X(a), Y(0));
-        ctx.lineTo(X(a), Y(Math.max(y0, Math.min(y1, f(a)))));
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.lineWidth = fresh ? 1.4 : 1;
-        ctx.strokeStyle = fresh ? c.ink : c.soft;
-        ctx.beginPath();
-        ctx.moveTo(X(a), Y(f(a)));
-        ctx.lineTo(X(b), Y(0));
-        ctx.stroke();
-        ctx.fillStyle = c.paper;
-        ctx.strokeStyle = c.ink;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(X(b), Y(0), 2.2, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.stroke();
-      }
-      ctx.fillStyle = c.ink;
-      ctx.beginPath();
-      ctx.arc(X(guess), Y(0), 3, 0, 2 * Math.PI);
-      ctx.fill();
-      label(ctx, "y = x³ − 2x − 5", 6, 13, c.mute);
-      label(ctx, "x₀", X(guess), Y(0) + 15, c.soft, "center", false);
-      if (Math.abs(X(guess) - X(ROOT)) > 16) label(ctx, "root", X(ROOT), Y(0) - 8, c.mute, "center");
-
-      // Convergence: log10 |x_k − root| against k.
-      const L = split + 10, R = width - 4, T = 18, B = height - 8;
-      const N = Math.max(bis.length, 8);
-      const KX = (k: number) => L + (k / N) * (R - L);
-      const E = (x: number) => {
-        const e = Math.log10(Math.max(Math.abs(x - ROOT), 1e-12));
-        return T + ((1 - e) / 13) * (B - T); // from 10¹ at the top to 10⁻¹² at the bottom
-      };
-      ctx.strokeStyle = c.rule;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(L + 0.5, T);
-      ctx.lineTo(L + 0.5, B);
-      ctx.lineTo(R, B + 0.5);
-      ctx.stroke();
-      ctx.strokeStyle = c.mute;
-      ctx.setLineDash([2, 2]);
-      ctx.beginPath();
-      bis.forEach((x, k) => (k ? ctx.lineTo(KX(k), E(x)) : ctx.moveTo(KX(k), E(x))));
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = c.ink;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      for (let k = 0; k <= upto; k++) (k ? ctx.lineTo(KX(k), E(xs[k])) : ctx.moveTo(KX(k), E(xs[k])));
-      ctx.stroke();
-      ctx.fillStyle = c.ink;
-      for (let k = 0; k <= upto; k++) {
-        ctx.beginPath();
-        ctx.arc(KX(k), E(xs[k]), 1.8, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-
-      label(ctx, "error", L + 4, T + 8, c.mute);
-      label(ctx, "step →", R, B - 4, c.mute, "right");
-      label(ctx, "bisection", R, E(bis[bis.length - 1]) - 6, c.mute, "right");
-      // Below bisection's line, which never gets that low: Newton's alone does.
-      label(ctx, "Newton", L + 0.3 * (R - L), B - 22, c.ink);
-
-      const root = xs.at(-1)!;
-      const ok = Number.isFinite(root) && Math.abs(f(root)) < 1e-4;
-      readout.textContent = ok
-        ? `x₀ = ${fmt(guess)} · Newton: ${steps} steps · bisection: ${bis.length}`
-        : `x₀ = ${fmt(guess)} · Newton stalls near a turning point`;
+    // The basins, drawn once per theme: each pixel coloured by the root
+    // Newton reaches from it, fading towards the page the longer it takes,
+    // so the fractal boundary between basins shows as fine filaments.
+    const dpr = window.devicePixelRatio || 1;
+    const basins = document.createElement("canvas");
+    basins.width = Math.round(width * dpr);
+    basins.height = Math.round(height * dpr);
+    let painted = "";
+    const HUES = [28, 188, 292];
+    const paint = (c: Ink) => {
+      const bctx = basins.getContext("2d")!;
+      const W = basins.width, H = basins.height;
+      const img = bctx.createImageData(W, H);
+      const paper = rgbOf(c.paper);
+      const dark = paper[0] + paper[1] + paper[2] < 384;
+      const cols = HUES.map((h) => hslRgb(h, 0.62, dark ? 0.5 : 0.56));
+      for (let py = 0; py < H; py++)
+        for (let px = 0; px < W; px++) {
+          const [re, im] = fromXY((px + 0.5) / dpr, (py + 0.5) / dpr);
+          const { root, steps } = newtonC(re, im, 40);
+          const o = 4 * (py * W + px);
+          const t = root < 0 ? 0 : Math.max(0, 1 - steps / 22) ** 0.9 * 0.95;
+          const col = root < 0 ? paper : cols[root];
+          img.data[o] = paper[0] + (col[0] - paper[0]) * t;
+          img.data[o + 1] = paper[1] + (col[1] - paper[1]) * t;
+          img.data[o + 2] = paper[2] + (col[2] - paper[2]) * t;
+          img.data[o + 3] = 255;
+        }
+      bctx.putImageData(img, 0, 0);
+      painted = c.paper;
     };
-    const at = pointer(canvas, signal, [0.85, 0.5], () => animate || draw());
+
+    const draw = () => {
+      const c = ink();
+      if (painted !== c.paper) paint(c);
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(basins, 0, 0, width, height);
+
+      // Axes, faint.
+      ctx.strokeStyle = c.rule;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, toY(0) + 0.5);
+      ctx.lineTo(width, toY(0) + 0.5);
+      ctx.moveTo(toX(0) + 0.5, 0);
+      ctx.lineTo(toX(0) + 0.5, height);
+      ctx.stroke();
+
+      // The roots.
+      for (const [re, im] of ROOTS) {
+        ctx.beginPath();
+        ctx.arc(toX(re), toY(im), 3.5, 0, 2 * Math.PI);
+        ctx.fillStyle = c.paper;
+        ctx.fill();
+        ctx.strokeStyle = c.ink;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // Newton's path from the pointer.
+      const [z0r, z0i] = fromXY(at.x * width, at.y * height);
+      const { root, steps, path } = newtonC(z0r, z0i, 40, true);
+      ctx.strokeStyle = c.ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let k = 0; k < path.length; k += 2) {
+        const X = toX(path[k]), Y = toY(path[k + 1]);
+        k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = c.ink;
+      for (let k = 2; k < path.length; k += 2) {
+        ctx.beginPath();
+        ctx.arc(toX(path[k]), toY(path[k + 1]), 1.8, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(toX(z0r), toY(z0i), 3.6, 0, 2 * Math.PI);
+      ctx.fill();
+      label(ctx, "z₀", toX(z0r) + 6, toY(z0i) - 6, c.ink, "left", false);
+      label(ctx, "Re", width - 5, toY(0) - 5, c.soft, "right");
+      label(ctx, "Im", toX(0) + 5, 12, c.soft);
+
+      const sign = z0i < 0 ? "−" : "+";
+      const name = root === 0 ? "the real root 2.0946" : root > 0 ? "a complex root" : "no root";
+      readout.textContent =
+        root >= 0
+          ? `z₀ = ${fmt(z0r)} ${sign} ${fmt(Math.abs(z0i))}i → ${name} in ${steps} steps (bisection on [0, 3]: ${bis})`
+          : `z₀ = ${fmt(z0r)} ${sign} ${fmt(Math.abs(z0i))}i: Newton wanders and doesn't settle`;
+    };
+    const at = pointer(canvas, signal, [0.66, 0.3], () => animate || draw());
     if (animate) loop(signal, draw);
     else draw();
   },
@@ -543,17 +569,18 @@ const diffraction: Sim = {
     const n = Math.round(side * dpr);
     const img = ctx.createImageData(n, n);
     const z = 1000, screen = 0.6; // the screen spans ±0.6 at distance 1000, the repository's units
-    const rgb = (hex: string) => {
-      const ctx2 = document.createElement("canvas").getContext("2d")!;
-      ctx2.fillStyle = hex;
-      const m = ctx2.fillStyle.match(/\w\w/g)!;
-      return m.map((v) => parseInt(v, 16));
-    };
+
     const draw = () => {
       const c = ink();
-      const [pr, pg, pb] = rgb(c.paper), [ir, ig, ib] = rgb(c.ink);
+      const [pr, pg, pb] = rgbOf(c.paper);
       const a = 0.01 + 0.05 * at.x; // the repository's aperture is 0.03
       const k = 1e6 * (0.6 + 0.9 * (1 - at.y)); // and its k is 1e6
+      // Drawn in the colour of its wavelength: the repository's range of k
+      // stretched over the visible spectrum, violet at the top, red below.
+      const lam = (2 * Math.PI) / k, lo = (2 * Math.PI) / 1.5e6, hi = (2 * Math.PI) / 0.6e6;
+      const nm = 400 + 290 * ((lam - lo) / (hi - lo));
+      const [ir, ig, ib] = spectrum(nm);
+      const hue = `rgb(${ir | 0}, ${ig | 0}, ${ib | 0})`;
       // Fraunhofer: I/I0 = (2 J1(u)/u)², u = k a sin θ.
       const I = (r: number) => {
         const u = (k * a * r) / Math.hypot(r, z);
@@ -592,8 +619,8 @@ const diffraction: Sim = {
       ctx.moveTo(left, bottom + 0.5);
       ctx.lineTo(right, bottom + 0.5);
       ctx.stroke();
-      ctx.strokeStyle = c.ink;
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = hue;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (let px = 0; px <= right - left; px++) {
         const r = (px / (right - left)) * screen;
@@ -616,7 +643,7 @@ const diffraction: Sim = {
       if (ring < screen) label(ctx, "dark ring", left + (ring / screen) * (right - left) + 4, top + 22, c.mute);
       label(ctx, "screen", 6, 13, c.mute);
       const first = ring;
-      readout.textContent = `a = ${fmt(a, 3)} · λ = ${fmt(((2 * Math.PI) / k) * 1e6, 1)}×10⁻⁶ · dark ring at ${fmt(first, 3)}`;
+      readout.textContent = `aperture ${fmt(a, 3)} · λ ≈ ${Math.round(nm)} nm · first dark ring at ${fmt(first, 3)}`;
     };
     const at = pointer(canvas, signal, [0.4, 0.4], draw);
     draw();
