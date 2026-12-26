@@ -1,5 +1,5 @@
 title: Astronomy OCSC
-order: 2
+order: 4
 place: HBCSE & IISER Mohali
 date: 2024-2026
 caption: >-
@@ -7,16 +7,16 @@ caption: >-
   a lot of coffee.
 photos:
   - caption: HBCSE cats
-    image: ../../assets/albums/ocsc/cat_ocsc_24.jpg
-  - caption: Group photo, 2026.
-    image: ../../assets/albums/ocsc/grp_ocsc_26.jpeg
-  - caption: Moon, from Kolad.
-    image: ../../assets/albums/ocsc/moon_ocsc_26.jpg
-  - caption: D-catalogue.
-    image: ../../assets/albums/ocsc/d_cat_ocsc_26.png
-  - caption: Banibrata's 10 litres of juice
-    image: ../../assets/albums/ocsc/bani_juice.jpg
+    image: "../../assets/albums/ocsc/cat_ocsc_24.jpg"
   - caption: G4 Room, after tutorial
-    image: ../../assets/albums/ocsc/g4_after_tut.jpg
+    image: "../../assets/albums/ocsc/g4_after_tut.jpg"
+  - caption: Banibrata's 10 litres of juice
+    image: "../../assets/albums/ocsc/bani_juice.jpg"
+  - caption: Moon, from Kolad.
+    image: "../../assets/albums/ocsc/moon_ocsc_26.jpg"
   - caption: GMRT telescope, Pune
-    image: ../../assets/albums/ocsc/gmrt_ocsc_26.jpg
+    image: "../../assets/albums/ocsc/gmrt_ocsc_26.jpg"
+  - caption: D-catalogue.
+    image: "../../assets/albums/ocsc/d_cat_ocsc_26.png"
+  - caption: Group photo, 2026.
+    image: "../../assets/albums/ocsc/grp_ocsc_26.jpeg"
