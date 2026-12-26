@@ -81,6 +81,24 @@ function loop(signal: AbortSignal, frame: (t: number) => void) {
 
 const fmt = (x: number, d = 2) => x.toFixed(d);
 
+/** A small label in the page's own face, set inside a figure. */
+function label(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  color: string,
+  align: CanvasTextAlign = "left",
+  italic = true,
+) {
+  const family = getComputedStyle(document.body).fontFamily || "serif";
+  ctx.font = `${italic ? "italic " : ""}10.5px ${family}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(text, x, y);
+}
+
 /* ---------- lightcurve: an eclipsing binary ---------- */
 
 const V_SUN = 4.83;
@@ -364,7 +382,7 @@ const numerical: Sim = {
     // Left: the curve and Newton's tangents. Right: the error at each step,
     // on a log scale, Newton's against bisection's.
     const split = Math.round(width * 0.6);
-    const [x0, x1, y0, y1] = [-2.6, 3.6, -16, 26];
+    const [x0, x1, y0, y1] = [-2.6, 3.6, -16, 30];
     const X = (x: number) => 4 + ((x - x0) / (x1 - x0)) * (split - 12);
     const Y = (y: number) => height - 6 - ((y - y0) / (y1 - y0)) * (height - 12);
     const STEP_MS = 520;
@@ -440,9 +458,12 @@ const numerical: Sim = {
       ctx.beginPath();
       ctx.arc(X(guess), Y(0), 3, 0, 2 * Math.PI);
       ctx.fill();
+      label(ctx, "y = x³ − 2x − 5", 6, 13, c.mute);
+      label(ctx, "x₀", X(guess), Y(0) + 15, c.soft, "center", false);
+      if (Math.abs(X(guess) - X(ROOT)) > 16) label(ctx, "root", X(ROOT), Y(0) - 8, c.mute, "center");
 
       // Convergence: log10 |x_k − root| against k.
-      const L = split + 10, R = width - 4, T = 8, B = height - 8;
+      const L = split + 10, R = width - 4, T = 18, B = height - 8;
       const N = Math.max(bis.length, 8);
       const KX = (k: number) => L + (k / N) * (R - L);
       const E = (x: number) => {
@@ -473,6 +494,12 @@ const numerical: Sim = {
         ctx.arc(KX(k), E(xs[k]), 1.8, 0, 2 * Math.PI);
         ctx.fill();
       }
+
+      label(ctx, "error", L + 4, T + 8, c.mute);
+      label(ctx, "step →", R, B - 4, c.mute, "right");
+      label(ctx, "bisection", R, E(bis[bis.length - 1]) - 6, c.mute, "right");
+      // Below bisection's line, which never gets that low: Newton's alone does.
+      label(ctx, "Newton", L + 0.3 * (R - L), B - 22, c.ink);
 
       const root = xs.at(-1)!;
       const ok = Number.isFinite(root) && Math.abs(f(root)) < 1e-4;
@@ -559,7 +586,7 @@ const diffraction: Sim = {
       }
 
       // The radial profile beside it.
-      const left = side + 14, right = width - 4, top = 10, bottom = height - 10;
+      const left = side + 14, right = width - 4, top = 12, bottom = height - 18;
       ctx.strokeStyle = c.rule;
       ctx.beginPath();
       ctx.moveTo(left, bottom + 0.5);
@@ -584,6 +611,10 @@ const diffraction: Sim = {
         ctx.stroke();
         ctx.setLineDash([]);
       }
+      label(ctx, "intensity", right, top + 8, c.mute, "right");
+      label(ctx, "r →", right, height - 5, c.mute, "right");
+      if (ring < screen) label(ctx, "dark ring", left + (ring / screen) * (right - left) + 4, top + 22, c.mute);
+      label(ctx, "screen", 6, 13, c.mute);
       const first = ring;
       readout.textContent = `a = ${fmt(a, 3)} · λ = ${fmt(((2 * Math.PI) / k) * 1e6, 1)}×10⁻⁶ · dark ring at ${fmt(first, 3)}`;
     };
