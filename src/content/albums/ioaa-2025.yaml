@@ -7,6 +7,8 @@ caption: >-
 cover: "../../assets/albums/ioaa-2025/closing_medals.jpeg"
 coverFocus: "30% 50%"
 photos:
+  - caption: Me, at closing ceremony
+    image: "../../assets/albums/ioaa-2025/closing_medals.jpeg"
   - caption: Team India, at the pre-departure camp
     image: "../../assets/albums/ioaa-2025/ind_pdc.jpg"
   - caption: Westin hotel
@@ -39,7 +41,5 @@ photos:
     image: "../../assets/albums/ioaa-2025/ioaa_uno.jpg"
   - caption: Closing ceremony
     image: "../../assets/albums/ioaa-2025/ioaa_closing.jpg"
-  - caption: Me, at closing ceremony
-    image: "../../assets/albums/ioaa-2025/closing_medals.jpeg"
   - caption: Pengu
     image: "../../assets/albums/ioaa-2025/pengu_ioaa.jpg"

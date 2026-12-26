@@ -5,25 +5,10 @@ date: September 2026
 caption: >-
   Pre-departure camp at HBCSE, then the 19th International Olympiad on Astronomy and Astrophysics in Hanoi.
 cover: "../../assets/albums/ioaa-2026/team-medals.jpg"
+coverFocus: "82% 50%"
 photos:
-  - caption: HBCSE, at night
-    image: "../../assets/albums/ioaa-2026/hbcse-night.jpg"
-  - caption: Pre-departure camp, HBCSE
-    image: "../../assets/albums/ioaa-2026/pdc-board.jpg"
-  - caption: Telescope on the HBCSE roof
-    image: "../../assets/albums/ioaa-2026/roof-telescope.jpg"
-  - caption: Moon over the roof
-    image: "../../assets/albums/ioaa-2026/roof-moon.jpg"
-  - caption: Moon, through the eyepiece
-    image: "../../assets/albums/ioaa-2026/moon-eyepiece.jpg"
-  - caption: Me, in the inflatable planetarium
-    image: "../../assets/albums/ioaa-2026/inflatable-planetarium.jpg"
-  - caption: Nehru Planetarium dome
-    image: "../../assets/albums/ioaa-2026/nehru-dome.jpg"
-  - caption: The old Carl Zeiss projector, Nehru Planetarium
-    image: "../../assets/albums/ioaa-2026/zeiss-projector.jpg"
-  - caption: Pengu, studying
-    image: "../../assets/albums/ioaa-2026/pengu-studying.jpg"
+  - caption: Team India, with medals
+    image: "../../assets/albums/ioaa-2026/team-medals.jpg"
   - caption: Team India, Mumbai airport
     image: "../../assets/albums/ioaa-2026/mumbai-airport.jpg"
   - caption: Me and Pengu, on the flight
@@ -66,7 +51,23 @@ photos:
     image: "../../assets/albums/ioaa-2026/medal.jpg"
   - caption: Me, with the medal
     image: "../../assets/albums/ioaa-2026/gold.jpg"
-  - caption: Team India, with medals
-    image: "../../assets/albums/ioaa-2026/team-medals.jpg"
   - caption: Flying home
     image: "../../assets/albums/ioaa-2026/flying-home.jpg"
+  - caption: IIT Bombay, at night
+    image: "../../assets/albums/ioaa-2026/hbcse-night.jpg"
+  - caption: Pre-departure camp, HBCSE
+    image: "../../assets/albums/ioaa-2026/pdc-board.jpg"
+  - caption: Telescope on the roof
+    image: "../../assets/albums/ioaa-2026/roof-telescope.jpg"
+  - caption: Moon over the roof
+    image: "../../assets/albums/ioaa-2026/roof-moon.jpg"
+  - caption: Moon, through the eyepiece
+    image: "../../assets/albums/ioaa-2026/moon-eyepiece.jpg"
+  - caption: Me, in the inflatable planetarium
+    image: "../../assets/albums/ioaa-2026/inflatable-planetarium.jpg"
+  - caption: Nehru Planetarium dome
+    image: "../../assets/albums/ioaa-2026/nehru-dome.jpg"
+  - caption: The old Carl Zeiss projector, Nehru Planetarium
+    image: "../../assets/albums/ioaa-2026/zeiss-projector.jpg"
+  - caption: Pengu, studying
+    image: "../../assets/albums/ioaa-2026/pengu-studying.jpg"

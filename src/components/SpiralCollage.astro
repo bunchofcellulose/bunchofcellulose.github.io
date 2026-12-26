@@ -53,16 +53,11 @@ const tiles = albums.slice(0, 4);
 const isSpiral = tiles.length === 4;
 
 /*
- * Slot 4 is the one upright panel (2 wide, 3 tall). The album whose cover is
- * most upright takes it, so a portrait cover isn't cut down to a sliver of a
- * square; the first album keeps the large square either way.
+ * Slots in reading order: the large square, the square beside it, then the
+ * bottom row left to right — slot 4 (the 2 × 3 upright panel) before slot 3.
+ * So (c) sits left of (d), as the caption lists them.
  */
-const ratio = (a: CollageAlbum) => (a.cover ? a.cover.width / a.cover.height : 1);
-const slots = tiles.map((_, i) => i + 1);
-if (isSpiral) {
-  const tallest = [1, 2, 3].reduce((best, i) => (ratio(tiles[i]) < ratio(tiles[best]) ? i : best), 3);
-  if (tallest !== 3 && ratio(tiles[tallest]) < 0.9) [slots[tallest], slots[3]] = [slots[3], slots[tallest]];
-}
+const slots = isSpiral ? [1, 2, 4, 3] : tiles.map((_, i) => i + 1);
 
 /*
  * Frames are optimised here but loaded only on first hover: the panel holds a
