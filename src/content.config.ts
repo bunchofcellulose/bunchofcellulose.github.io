@@ -344,6 +344,8 @@ const projects = defineCollection({
       title: z.string(),
       description: z.string(),
       image: image().optional(),
+      /** A render of the live site, set beside the entry on /work. */
+      site: image().optional(),
       startDate: z.coerce.date(),
       endDate: z.coerce.date().optional(),
       skills: z.array(z.string()),

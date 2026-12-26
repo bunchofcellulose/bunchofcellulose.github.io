@@ -62,6 +62,24 @@ onPage((signal) => {
     running.delete(fig);
   };
 
+  // A new width (a phone turned, a window resized) redraws at that width.
+  const widths = new WeakMap<Element, number>();
+  const ro = new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const fig = e.target.closest<HTMLElement>("[data-sim-thumb]")!;
+      const w = Math.round(e.contentRect.width);
+      const before = widths.get(e.target);
+      widths.set(e.target, w);
+      if (before === undefined || before === w || !running.has(fig)) continue;
+      stopFig(fig);
+      start(fig, figs.indexOf(fig));
+    }
+  });
+  figs.forEach((f) => {
+    const frame = f.querySelector(".simlist__frame");
+    if (frame) ro.observe(frame);
+  });
+
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -75,6 +93,7 @@ onPage((signal) => {
   figs.forEach((f) => io.observe(f));
   signal.addEventListener("abort", () => {
     io.disconnect();
+    ro.disconnect();
     running.forEach((c) => c.abort());
     running.clear();
   });

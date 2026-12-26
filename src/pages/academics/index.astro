@@ -82,6 +82,7 @@ const head = await pageHead("academics");
               title: item.title,
               href: item.href,
               note: withPages(item.note, item.pages),
+              pdf: /\.pdf$/i.test(item.href) ? item.href : undefined,
             }))}
           />
         </Section>

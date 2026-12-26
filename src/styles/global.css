@@ -2088,6 +2088,13 @@ html.zooming::view-transition-new(zoom-figure) {
     translate 0.25s ease;
 }
 
+/* Without a margin wide enough to hang it in, set it inside the column. */
+@media (max-width: 960px) {
+  .interactive .contents li::after {
+    right: 0;
+  }
+}
+
 .interactive .contents li.is-here::after {
   opacity: 1;
   translate: 0 0;

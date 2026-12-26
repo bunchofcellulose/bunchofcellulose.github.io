@@ -60,6 +60,7 @@ const items = projects.map((entry) => ({
   href: `/work/${entry.id}`,
   meta: period(entry.data.startDate, entry.data.endDate),
   note: entry.data.description,
+  site: entry.data.site && entry.data.demoLink ? { image: entry.data.site, href: entry.data.demoLink } : undefined,
 }));
 ---
 

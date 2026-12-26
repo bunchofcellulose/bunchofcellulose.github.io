@@ -11,8 +11,8 @@ import SimList from "../components/SimList.astro";
 import Notes from "../components/Notes.astro";
 import { siteConfig } from "../config";
 import { simFor } from "../scripts/sims";
-import { publishedAndRevised } from "../lib/format";
-import { byPostRecency } from "../lib/order";
+import { period, publishedAndRevised } from "../lib/format";
+import { byPostRecency, byProjectRecency } from "../lib/order";
 
 const profile = await getEntry("profile", "profile");
 if (!profile) throw new Error("Missing src/content/profile/profile.yaml");
@@ -35,6 +35,18 @@ const postItems = posts.slice(0, previewCount).map((entry) => ({
   meta: publishedAndRevised(entry.data.publishDate, entry.data.updatedDate),
   note: entry.data.description,
 }));
+
+// Projects with a live site, each with a render of it beside the entry.
+const projectItems = (await getCollection("projects"))
+  .sort(byProjectRecency)
+  .slice(0, previewCount)
+  .map((entry) => ({
+    title: entry.data.title,
+    href: `/work/${entry.id}`,
+    meta: period(entry.data.startDate, entry.data.endDate),
+    note: entry.data.description,
+    site: entry.data.site && entry.data.demoLink ? { image: entry.data.site, href: entry.data.demoLink } : undefined,
+  }));
 
 // The programs that run live in their hover preview (scripts/sims.ts), newest first.
 const simItems = (software?.data.items ?? [])
@@ -59,6 +71,7 @@ const KEYS = ["a", "b", "c", "d"];
 const contents = [
   { label: "Introduction", href: "#introduction", on: true },
   { label: "Research", href: "#research", on: sections.research && papers.length > 0 },
+  { label: "Projects", href: "#projects", on: projectItems.length > 0 },
   { label: "Simulations", href: "#simulations", on: sections.simulations && simItems.length > 0 },
   { label: "Writing", href: "#writing", on: sections.writing && postItems.length > 0 },
   { label: "Plates", href: "#plates", on: sections.plates && collageAlbums.length > 0 },
@@ -134,6 +147,14 @@ const contents = [
       sections.research && papers.length > 0 && (
         <Section heading="Research" id="research">
           <ResearchList items={papers} />
+        </Section>
+      )
+    }
+
+    {
+      projectItems.length > 0 && (
+        <Section heading="Projects" id="projects">
+          <ItemList items={projectItems} />
         </Section>
       )
     }

@@ -45,7 +45,7 @@ onPage((signal) => {
     img.src = src;
     img.alt = "";
     img.decoding = "async";
-    slot.querySelector(".worklist__page")?.replaceChildren(img);
+    slot.querySelector(".worklist__page, .item__page")?.replaceChildren(img);
     const pages = slot.querySelector("[data-pdf-pages]");
     if (pages) pages.textContent = `PDF · ${count} pp.`;
     slot.dataset.drawn = "true";

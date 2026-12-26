@@ -5,6 +5,7 @@ description: >-
 startDate: 2025-05-11
 endDate: 2025-05-30
 image: '../../assets/projects/celestial-sphere/image.png'
+site: '../../assets/projects/celestial-sphere/site.jpg'
 skills:
   - Rust
   - Dioxus

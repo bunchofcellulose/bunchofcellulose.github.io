@@ -94,19 +94,31 @@ const { items } = Astro.props;
 
   .simlist__frame canvas {
     display: block;
+    width: 100%; /* until it is mounted at the frame's own width */
   }
 
   .simlist__fig:hover .simlist__frame {
     border-color: var(--ink);
   }
 
+  /* Touch: a sideways drag steers the figure, an upward one still scrolls. */
+  .simlist__frame canvas {
+    touch-action: pan-y;
+  }
+
   @media (max-width: 560px) {
+    /* On a phone the figure goes under its text, the full width of the column. */
     .simlist > li {
       display: block;
     }
 
     .simlist__fig {
-      display: none;
+      width: 100%;
+      margin-top: 0.7rem;
+    }
+
+    .simlist__frame {
+      height: 11rem;
     }
   }
 </style>

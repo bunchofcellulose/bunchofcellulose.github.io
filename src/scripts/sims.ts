@@ -5,8 +5,9 @@
  * Each is a small port of the repository's own model to a canvas, not a
  * recording: the light curve uses lightcurve's Orbit and area_blocked, the
  * charges step with Oganesson's velocity Verlet and its Coulomb and Lorentz
- * forces, the root finder is Numerical-Methods' newton and bisection, and the
- * diffraction figure is the Fraunhofer limit of that repository's integral.
+ * forces, the integral is Numerical-Methods' composite Simpson's rule, and the
+ * diffraction figure is the Fraunhofer pattern (the aperture's Fourier
+ * transform, squared) of a window shaped like the Claude mark.
  *
  * Monochrome, from the page's own tokens, so they sit on either theme. The
  * pointer is the only control: moving across the figure changes one
@@ -331,152 +332,222 @@ const oganesson: Sim = {
 
 /* ---------- Numerical-Methods: Newton against bisection ---------- */
 
-const f = (x: number) => x ** 3 - 2 * x - 5;
-/** diff_1: the central difference. */
-const diff1 = (g: (x: number) => number, x: number, h: number) => (g(x + h) - g(x - h)) / (2 * h);
+/** The integrand: a damped wave over [0, 6], positive throughout. */
+const g = (x: number) => 1.25 + Math.sin(2.4 * x) * Math.exp(-0.25 * x);
+const G_A = 0, G_B = 6;
 
-function newtonSteps(guess: number, tol = 1e-6, h = 1e-6) {
-  const xs = [guess];
-  let x = guess, dx = 2 * tol;
-  while (Math.abs(dx) > tol && xs.length < 40 && Number.isFinite(x)) {
-    dx = f(x) / diff1(f, x, h);
-    x -= dx;
-    xs.push(x);
-  }
-  return xs;
+/** Composite Simpson's rule with n (even) intervals, as the repository's simpson. */
+function simpson(n: number) {
+  const h = (G_B - G_A) / n;
+  let sum = g(G_A) + g(G_B);
+  for (let i = 1; i < n; i++) sum += (i % 2 ? 4 : 2) * g(G_A + i * h);
+  return (sum * h) / 3;
 }
 
 const numerical: Sim = {
   label: "Simulation · Numerical-Methods",
-  title: "Newton's method",
-  hint: "Across: the starting guess.",
+  title: "Simpson's rule",
+  hint: "Across: the number of intervals.",
   height: 200,
   mount(canvas, readout, signal) {
     const { ctx, width, height } = setup(canvas, this.height);
-    const animate = !prefersReducedMotion();
-    const [x0, x1, y0, y1] = [-2.6, 3.6, -16, 30];
-    const X = (x: number) => ((x - x0) / (x1 - x0)) * width;
-    const Y = (y: number) => height - ((y - y0) / (y1 - y0)) * height;
-    const STEP_MS = 600;
-    let shown = 0, stepAt = 0, guess = NaN, restart = true;
-    // A hand on the figure restarts at once; the idle drift waits for the run to end.
-    canvas.addEventListener("pointermove", (e) => e.isTrusted && (restart = true), { signal });
+    const yMax = 2.4;
+    const X = (x: number) => ((x - G_A) / (G_B - G_A)) * width;
+    const Y = (y: number) => height - 6 - (y / yMax) * (height - 12);
+    const exact = simpson(4096);
 
-    const draw = (now = 0) => {
+    const draw = () => {
       const c = ink();
-      if (restart || !animate) { guess = x0 + 0.3 + (x1 - x0 - 0.6) * at.x; shown = 0; stepAt = now; restart = false; }
-      const xs = newtonSteps(guess);
-      const steps = Math.min(xs.length - 1, 10);
-      if (!animate) shown = steps;
-      else if (now - stepAt > STEP_MS) {
-        stepAt = now;
-        if (shown >= steps + 2) restart = true;
-        else shown++;
-      }
+      const n = 2 * Math.max(1, Math.min(10, Math.round(1 + at.x * 9))); // 2, 4, …, 20
+      const h = (G_B - G_A) / n;
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = c.rule;
-      ctx.lineWidth = 1;
+
+      // Simpson's parabolas, one through each three points, shaded to the axis.
       ctx.beginPath();
-      ctx.moveTo(0, Y(0) + 0.5);
-      ctx.lineTo(width, Y(0) + 0.5);
+      ctx.moveTo(X(G_A), Y(0));
+      for (let i = 0; i < n; i += 2) {
+        const x0 = G_A + i * h, x1 = x0 + h, x2 = x0 + 2 * h;
+        const y0 = g(x0), y1 = g(x1), y2 = g(x2);
+        for (let t = 0; t <= 24; t++) {
+          const x = x0 + (t / 24) * 2 * h;
+          // Lagrange through (x0, y0), (x1, y1), (x2, y2)
+          const p =
+            (y0 * (x - x1) * (x - x2)) / (2 * h * h) -
+            (y1 * (x - x0) * (x - x2)) / (h * h) +
+            (y2 * (x - x0) * (x - x1)) / (2 * h * h);
+          ctx.lineTo(X(x), Y(p));
+        }
+      }
+      ctx.lineTo(X(G_B), Y(0));
+      ctx.closePath();
+      ctx.fillStyle = c.rule;
+      ctx.fill();
+      ctx.strokeStyle = c.mute;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // The panel edges, and the function itself on top.
+      ctx.strokeStyle = c.mute;
+      ctx.beginPath();
+      for (let i = 1; i < n; i += 2) {
+        ctx.moveTo(X(G_A + (i + 1) * h) + 0.5, Y(0));
+        ctx.lineTo(X(G_A + (i + 1) * h) + 0.5, Y(g(G_A + (i + 1) * h)));
+      }
       ctx.stroke();
       ctx.strokeStyle = c.ink;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       for (let px = 0; px <= width; px++) {
-        const x = x0 + (px / width) * (x1 - x0);
-        px ? ctx.lineTo(px, Y(f(x))) : ctx.moveTo(px, Y(f(x)));
+        const x = G_A + (px / width) * (G_B - G_A);
+        px ? ctx.lineTo(px, Y(g(x))) : ctx.moveTo(px, Y(g(x)));
       }
       ctx.stroke();
-      for (let k = 0; k < Math.min(shown, steps); k++) {
-        const a = xs[k], b = xs[k + 1];
-        if (!Number.isFinite(b)) break;
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = c.mute;
-        ctx.setLineDash([2, 2]);
-        ctx.beginPath();
-        ctx.moveTo(X(a), Y(0));
-        ctx.lineTo(X(a), Y(f(a)));
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.strokeStyle = c.soft;
-        ctx.beginPath();
-        ctx.moveTo(X(a), Y(f(a)));
-        ctx.lineTo(X(b), Y(0));
-        ctx.stroke();
-      }
       ctx.fillStyle = c.ink;
-      ctx.beginPath();
-      ctx.arc(X(guess), Y(0), 3, 0, 2 * Math.PI);
-      ctx.fill();
-      const root = xs.at(-1)!;
-      readout.textContent = Number.isFinite(root) && Math.abs(f(root)) < 1e-4
-        ? `x₀ = ${fmt(guess)} → ${root.toFixed(6)} in ${xs.length - 1} steps`
-        : `x₀ = ${fmt(guess)}: no convergence`;
+      for (let i = 0; i <= n; i++) {
+        ctx.beginPath();
+        ctx.arc(X(G_A + i * h), Y(g(G_A + i * h)), 2, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      const est = simpson(n);
+      readout.textContent = `n = ${n}: ${est.toFixed(6)} (exact ${exact.toFixed(6)})`;
     };
-    const at = pointer(canvas, signal, [0.85, 0.5], () => animate || draw());
-    if (animate) loop(signal, draw);
-    else draw();
+    const at = pointer(canvas, signal, [0.15, 0.5], draw);
+    draw();
   },
 };
 
-/* ---------- diffraction: a circular aperture ---------- */
+/* ---------- diffraction: a window shaped like the Claude mark ---------- */
 
-/** J1(x), Numerical Recipes' rational approximation. */
-function besselJ1(x: number) {
-  const ax = Math.abs(x);
-  if (ax < 8) {
-    const y = x * x;
-    const p = x * (72362614232.0 + y * (-7895059235.0 + y * (242396853.1 + y * (-2972611.439 + y * (15704.4826 + y * -30.16036606)))));
-    const q = 144725228442.0 + y * (2300535178.0 + y * (18583304.74 + y * (99447.43394 + y * (376.9991397 + y))));
-    return p / q;
+/** In-place radix-2 FFT of (re, im), length a power of two. */
+function fft(re: Float64Array, im: Float64Array) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
   }
-  const z = 8 / ax, y = z * z, xx = ax - 2.356194491;
-  const p = 1 + y * (0.183105e-2 + y * (-0.3516396496e-4 + y * (0.2457520174e-5 + y * -0.240337019e-6)));
-  const q = 0.04687499995 + y * (-0.2002690873e-3 + y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
-  const ans = Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * p - z * Math.sin(xx) * q);
-  return x < 0 ? -ans : ans;
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (-2 * Math.PI) / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti;
+        re[a] += tr; im[a] += ti;
+        [cr, ci] = [cr * wr - ci * wi, cr * wi + ci * wr];
+      }
+    }
+  }
+}
+
+/** The aperture: a starburst of tapered rays of uneven length, after the Claude mark. */
+function drawMark(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  const LENGTHS = [1, 0.78, 0.92, 0.7, 0.96, 0.82, 0.74, 1, 0.86, 0.72, 0.9];
+  ctx.beginPath();
+  LENGTHS.forEach((len, i) => {
+    const th = (i / LENGTHS.length) * 2 * Math.PI - Math.PI / 2 + (i % 2 ? 0.05 : -0.03);
+    const tip = r * len, w0 = r * 0.16, w1 = r * 0.075;
+    const ux = Math.cos(th), uy = Math.sin(th), vx = -uy, vy = ux;
+    ctx.moveTo(cx + vx * w0, cy + vy * w0);
+    ctx.lineTo(cx + ux * tip + vx * w1, cy + uy * tip + vy * w1);
+    ctx.arc(cx + ux * tip, cy + uy * tip, w1, th + Math.PI / 2, th - Math.PI / 2, true);
+    ctx.lineTo(cx - vx * w0, cy - vy * w0);
+    ctx.closePath();
+  });
+  ctx.moveTo(cx + r * 0.22, cy);
+  ctx.arc(cx, cy, r * 0.22, 0, 2 * Math.PI);
+  ctx.fill("nonzero");
+}
+
+/** |F|² of the aperture on an N × N grid, centred, as log intensity in 0..1. */
+let markPattern: Float32Array | null = null;
+const N_FFT = 256;
+function pattern() {
+  if (markPattern) return markPattern;
+  const N = N_FFT;
+  const off = document.createElement("canvas");
+  off.width = off.height = N;
+  const o = off.getContext("2d")!;
+  o.fillStyle = "#fff";
+  drawMark(o, N / 2, N / 2, N * 0.11);
+  const px = o.getImageData(0, 0, N, N).data;
+  const re = new Float64Array(N * N), im = new Float64Array(N * N);
+  for (let i = 0; i < N * N; i++) re[i] = px[4 * i] / 255;
+  const rr = new Float64Array(N), ri = new Float64Array(N);
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) { rr[x] = re[y * N + x]; ri[x] = im[y * N + x]; }
+    fft(rr, ri);
+    for (let x = 0; x < N; x++) { re[y * N + x] = rr[x]; im[y * N + x] = ri[x]; }
+  }
+  for (let x = 0; x < N; x++) {
+    for (let y = 0; y < N; y++) { rr[y] = re[y * N + x]; ri[y] = im[y * N + x]; }
+    fft(rr, ri);
+    for (let y = 0; y < N; y++) { re[y * N + x] = rr[y]; im[y * N + x] = ri[y]; }
+  }
+  const out = new Float32Array(N * N);
+  let max = 0;
+  for (let i = 0; i < N * N; i++) max = Math.max(max, re[i] * re[i] + im[i] * im[i]);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const i = ((y + N / 2) % N) * N + ((x + N / 2) % N); // shift the zero frequency to the centre
+      const I = (re[i] * re[i] + im[i] * im[i]) / max;
+      out[y * N + x] = Math.max(0, 1 + Math.log10(I + 1e-12) / 3.2); // 3.2 decades of brightness
+    }
+  return (markPattern = out);
 }
 
 const diffraction: Sim = {
   label: "Simulation · diffraction",
-  title: "Diffraction",
-  hint: "Across: aperture radius. Up and down: wavelength.",
+  title: "Diffraction through a Claude-shaped window",
+  hint: "Across: turn the window. Up and down: wavelength.",
   height: 180,
   mount(canvas, readout, signal) {
     const { ctx, width, height } = setup(canvas, this.height);
     const dpr = window.devicePixelRatio || 1;
     const W = Math.round(width * dpr), H = Math.round(height * dpr);
     const img = ctx.createImageData(W, H);
-    const z = 1000, screen = 0.6; // ±0.6 across the height at distance 1000, the repository's units
+    const P = pattern(), N = N_FFT;
 
     const draw = () => {
       const c = ink();
       const [pr, pg, pb] = rgbOf(c.paper), [ir, ig, ib] = rgbOf(c.ink);
-      const a = 0.01 + 0.05 * at.x; // the repository's aperture is 0.03
-      const k = 1e6 * (0.6 + 0.9 * (1 - at.y)); // and its k is 1e6
-      // Fraunhofer: I/I0 = (2 J1(u)/u)², u = k a sin θ.
-      const I = (r: number) => {
-        const u = (k * a * r) / Math.hypot(r, z);
-        return u < 1e-9 ? 1 : ((2 * besselJ1(u)) / u) ** 2;
-      };
-      const unit = (2 * screen) / H;
+      const th = at.x * (2 * Math.PI) / 11; // the mark repeats every eleventh of a turn
+      const zoom = (0.8 + 1.2 * at.y) * (H / N) * 2.2; // longer wavelength spreads the pattern wider
+      const cos = Math.cos(th), sin = Math.sin(th);
       for (let py = 0; py < H; py++)
         for (let px = 0; px < W; px++) {
-          const x = (px + 0.5 - W / 2) * unit, y = (py + 0.5 - H / 2) * unit;
-          // A gamma lifts the faint rings into view, as the original's exponential did.
-          const v = I(Math.hypot(x, y)) ** 0.3;
+          const dx = (px - W / 2) / zoom, dy = (py - H / 2) / zoom;
+          // Bilinear between the four nearest samples of the transform.
+          const u = N / 2 + dx * cos + dy * sin, v = N / 2 - dx * sin + dy * cos;
+          const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0;
+          let val = 0;
+          if (u0 >= 0 && u0 < N - 1 && v0 >= 0 && v0 < N - 1) {
+            const i = v0 * N + u0;
+            val = (P[i] * (1 - fu) + P[i + 1] * fu) * (1 - fv) + (P[i + N] * (1 - fu) + P[i + N + 1] * fu) * fv;
+            val = val ** 1.4;
+          }
           const o = 4 * (py * W + px);
-          img.data[o] = pr + (ir - pr) * v;
-          img.data[o + 1] = pg + (ig - pg) * v;
-          img.data[o + 2] = pb + (ib - pb) * v;
+          img.data[o] = pr + (ir - pr) * val;
+          img.data[o + 1] = pg + (ig - pg) * val;
+          img.data[o + 2] = pb + (ib - pb) * val;
           img.data[o + 3] = 255;
         }
       ctx.putImageData(img, 0, 0);
-      const first = (3.8317 * z) / (k * a);
-      readout.textContent = `a = ${fmt(a, 3)}, first dark ring at r = ${fmt(first, 3)}`;
+      // The window itself, small, in the corner.
+      ctx.save();
+      ctx.translate(16, height - 16);
+      ctx.rotate(th);
+      ctx.fillStyle = c.mute;
+      drawMark(ctx, 0, 0, 10);
+      ctx.restore();
+      readout.textContent = `window turned ${Math.round((th * 180) / Math.PI)}°`;
     };
-    const at = pointer(canvas, signal, [0.4, 0.4], draw);
+    const at = pointer(canvas, signal, [0.3, 0.4], draw);
     draw();
   },
 };
