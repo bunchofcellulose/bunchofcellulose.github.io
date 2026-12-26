@@ -100,34 +100,6 @@ const { items } = Astro.props;
     border-color: var(--ink);
   }
 
-  .simlist__cap {
-    display: grid;
-    gap: 0.1rem;
-    width: 100%;
-    text-align: center;
-    font-family: var(--font-serif);
-    font-size: 0.78rem;
-    line-height: 1.3;
-    color: var(--ink-mute);
-  }
-
-  .simlist__name {
-    font-style: italic;
-  }
-
-  /* The program's own readout, two lines held so the row doesn't jump. */
-  .simlist__readout {
-    min-height: 2.6em;
-    font-size: 0.72rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-mute);
-  }
-
-  .simlist__fig:hover .simlist__name,
-  .simlist__fig:hover .simlist__readout {
-    color: var(--ink);
-  }
-
   @media (max-width: 560px) {
     .simlist > li {
       display: block;
