@@ -1,12 +1,12 @@
 ---
 title: AO Guide
 description: >-
-  A free, online, and comprehensive guide to mastery of Astronomy Olympiads with structured content, practice problems, and community resources.
+  A free guide to astronomy olympiads: theory pages, past papers from IOAA, INAO, USAAAO, BAAO and more, with solutions and results.
 image: '../../assets/projects/ao-guide/image.png'
 site: '../../assets/projects/ao-guide/site.jpg'
 startDate: 2025-04-06
 skills:
-  - Hugo
+  - SvelteKit
   - KaTeX
   - Pedagogy
   - Astronomy

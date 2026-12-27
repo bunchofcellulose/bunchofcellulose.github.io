@@ -14,6 +14,7 @@ import { siteConfig } from "../config";
 /** Profiles elsewhere that are the same person (`sameAs`), beyond the contacts. */
 const ELSEWHERE = [
   "https://www.aoguide.app/olympiads/ioaa/results/in/akshat-srivastava",
+  "https://www.aoguide.app/olympiads/usaaao/results/students/akshat-srivastava",
   "https://lichess.org/@/Alumin112",
 ];
 
