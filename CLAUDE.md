@@ -210,7 +210,6 @@ there.
 | `album-viewer.ts` | `/plates`: the viewer over each album's contact sheet (below) |
 | `zoom.ts` | Click a figure's photograph (portrait, viewer plate, essay figure, prose image — never one inside a link) and it glides out to fill the window via a view transition (`zoom-figure`, `html.zooming`), caption beneath; click, Escape or scroll glides it back. Over the viewer plate and essay figures, printer's crop marks draw in at the corners with a mono proof line ("4:3 · 1400 × 1050 px"); a magnifying loupe was tried and removed |
 | `paper-thumbs.ts` | Fallback only: draws a research paper's first page in the browser for an entry whose build-time render failed (`a[data-pdf-thumb]` is set only then), small, in idle time, cached in localStorage |
-| `focus-dim.ts` | Focus by subtraction: the entry under the pointer keeps `.is-focus`, its list `.has-focus`, and siblings drop to 45%. A class rather than `:has(:hover)` so the gap between entries keeps the last entry focused; with `:hover`, scrolling past entries flashed the whole list on and off |
 | `scrolling.ts` | Only while the page is *flicked* (smoothed speed over 2.2 px/ms, burst past 450px — a slow or short scroll is someone reading, and pausing hover then broke their flow), `html.is-scrolling` sets `pointer-events: none` on `main` and the collage until it has been still 180ms, so text sliding under a still pointer doesn't flicker through every hover state. Also gives every off-site link, and every same-site PDF (CV, portfolio, papers, booklets), `target="_blank"` |
 | `filter.ts` | Keyword filters inside `[data-filter-scope]` (the writing index) |
 | `glossary.ts` | Wraps abbreviations from a page's `<script type="application/json" id="glossary">` in `.gloss` (expansion via the preview), and makes `.keywords [data-keyword]` live: hover marks every mention with the CSS Custom Highlight API (`::highlight(keyword)`, no DOM change) and shows the count; click steps through them |
@@ -226,15 +225,14 @@ section by link draws a rule under its heading (`:target`).
 
 Previews also cover external links (hostname and the entry's note) and
 `mailto:` links. A PDF whose pages can't be drawn still previews as its entry
-title and filename. Lists and the introduction "focus by subtraction": the
-hovered entry or paragraph stays in ink and its siblings drop to 45% opacity.
+title and filename.
 Header links draw a 1.5px rule in under the pointer.
 
 A "develop" animation (portrait coming up from a grey print) was tried and
 removed — it looked wrong. Don't reintroduce filter fades on photographs.
 Relative dates share one grid cell with the
 original (`.date-orig` / `.date-ago`, `display: inline-grid`), so the column is
-always as wide as the wider of the two and hover cross-fades one into the other
+always as wide as the wider of the two and hover swaps one for the other at once
 with nothing moving. A plain text swap rewrapped long titles and moved links out
 from under the pointer (silently breaking their previews); an absolute overlay
 let the longer original show at its edge.
@@ -245,7 +243,7 @@ homepage slideshow frames drift to 1.04 like a rostrum camera. The drift is a *t
 click now enlarges rather than advancing; ←/→ still step.
 
 Pure-CSS hover touches on interactive pages (global.css §16.7), after the
-typographic hovers on lunalgia.me: index titles glide 0.3rem right, Contents
+typographic hovers on lunalgia.me: Contents
 leaders darken, and a paragraph shows its `¶N` in the margin. Page previews show
 a page's own `og:image` when it isn't the default share card.
 
@@ -316,7 +314,7 @@ captions against that.
 - **Over the date cell itself the original date stays** (it may hold an abbreviation, "USAAAO, 2026", being read); the relative date shows when the pointer is elsewhere in the row.
 - **IOAA entries put the olympiad in the right-hand column** ("IOAA, Oct 2026") and the host city in the note ("…, held in Hanoi, Vietnam").
 - **Relative dates follow revision**: an entry dated "Oct 2025 · rev. Mar 2026" reads "rev. 9 months ago" on hover.
-- **Short sub-pages open with `InlineContents`** ("Astronomy 8 · Physics 8 · …"): `/links` and `/honors`. `links.yaml` sections take `columns: true` to set short entries two abreast (Cool people); `LinkList` sets the host right in mono where a date would stand, and a ↗ slides in after the name, outside the link so the underline stops at the name.
+- **Short sub-pages open with `InlineContents`** ("Astronomy 8 · Physics 8 · …"): `/links` and `/honors`. `links.yaml` sections take `columns: true` to set short entries two abreast (Cool people); `LinkList` sets the host right in mono where a date would stand, and a ↗ appears after the name on hover, outside the link so the underline stops at the name.
 - **`/academics`** is one numbered section per semester, each a booktabs
   table (Code, Course, AU, Booklet) captioned with the period and the unit
   total. Booklets are PDFs the owner wrote (the whole course in one document),
@@ -349,7 +347,9 @@ eyebrow labels over page titles ("Index", "Appendix A", "Essay"), the Work page'
 leaders and viewport "page numbers" in Contents, the folio's "p. N of M",
 the footer's "Compiled … rev." stamp and Print button, ¶ marks in the
 margin, the radial theme wipe (now a plain cross-fade), the title ink-in and console report (`ink.ts`),
-dimming of intro paragraphs and of the other collage panels, the nav's
+dimming of intro paragraphs, of the other collage panels and of the entries
+around the hovered one (`focus-dim.ts`), index titles sliding right on hover,
+the fade between a date and its relative form, the nav's
 sliding underline and letter-spacing hovers, and pipes between nav links.
 Dates, years and counts are set in the serif with old-style tabular figures;
 mono is for addresses, URLs and code only. The glossary marks only the first

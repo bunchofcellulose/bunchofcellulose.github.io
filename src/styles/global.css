@@ -1746,7 +1746,6 @@ table td {
 .is-dated > .date-ago {
   grid-area: 1 / 1;
   white-space: nowrap;
-  transition: opacity 0.2s ease;
 }
 
 .date-ago {
@@ -1763,20 +1762,8 @@ table td {
   opacity: 1;
 }
 
-/* Index entries glide a few points right under the pointer, the way an eye
-   moves to the line it has chosen. */
-.interactive :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name) {
-  display: inline-block;
-  transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.interactive li:hover > * > :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name),
-.interactive li:hover > :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name) {
-  translate: 0.3rem 0;
-}
-
 /* Contents with dotted leaders and page numbers, as a printed one is set.
-   The leader darkens and the entry glides under the pointer. */
+   The leader darkens under the pointer. */
 .contents li.has-leader {
   display: flex;
   align-items: baseline;
@@ -1797,14 +1784,6 @@ table td {
   font-size: 0.9rem;
   color: var(--ink-mute);
   font-variant-numeric: tabular-nums;
-}
-
-.contents li.has-leader a {
-  transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.contents li.has-leader:hover a {
-  translate: 0.3rem 0;
 }
 
 .contents li.has-leader:hover .contents__leader {
@@ -2155,23 +2134,6 @@ html.zooming::view-transition-new(zoom-figure) {
 .keycard dd {
   margin: 0;
   color: var(--ink-soft);
-}
-
-/* Focus by subtraction (focus-dim.ts). The entry being read stays in ink and
-   its neighbours step back, as a reader's eye narrows to one line. No colour
-   is added; only contrast is taken away. The focused entry is a class, not
-   :hover, so crossing the gap between entries never flashes the whole list. */
-.interactive .dims > * {
-  transition: opacity 0.35s ease;
-}
-
-.interactive .dims.has-focus > :not(.is-focus) {
-  opacity: 0.45;
-}
-
-/* A table row is read across, so the others step back a little further. */
-.interactive tbody.dims.has-focus > tr:not(.is-focus) {
-  opacity: 0.4;
 }
 
 /* A footnote under the pointer marks the marker that cites it (focus.ts). */
