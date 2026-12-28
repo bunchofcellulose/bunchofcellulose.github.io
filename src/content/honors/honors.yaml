@@ -99,12 +99,6 @@ scores:
   - exam: SAT (Superscore)
     year: "2025"
     score: 730 EBRW, 800 Math
-  - exam: CBSE Grade XII Board Examination
-    year: "2026"
-    score: 94.8%
-  - exam: CBSE Grade X Board Examination
-    year: "2024"
-    score: 98.0%
 
 # Rendered as footnotes, numbered by where each is first cited in the listings
 # above — so this order is documentation, not the page's. Every entry must be
