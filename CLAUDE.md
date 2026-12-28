@@ -243,7 +243,8 @@ homepage slideshow frames drift to 1.04 like a rostrum camera. The drift is a *t
 click now enlarges rather than advancing; ←/→ still step.
 
 Pure-CSS hover touches on interactive pages (global.css §16.7), after the
-typographic hovers on lunalgia.me: Contents
+typographic hovers on lunalgia.me: index titles, FAQ questions and the first
+cell of a table row glide 0.3rem right, Contents
 leaders darken, and a paragraph shows its `¶N` in the margin. Page previews show
 a page's own `og:image` when it isn't the default share card.
 
@@ -314,7 +315,7 @@ captions against that.
 - **Over the date cell itself the original date stays** (it may hold an abbreviation, "USAAAO, 2026", being read); the relative date shows when the pointer is elsewhere in the row.
 - **IOAA entries put the olympiad in the right-hand column** ("IOAA, Oct 2026") and the host city in the note ("…, held in Hanoi, Vietnam").
 - **Relative dates follow revision**: an entry dated "Oct 2025 · rev. Mar 2026" reads "rev. 9 months ago" on hover.
-- **Short sub-pages open with `InlineContents`** ("Astronomy 8 · Physics 8 · …"): `/links` and `/honors`. `links.yaml` sections take `columns: true` to set short entries two abreast (Cool people); `LinkList` sets the host right in mono where a date would stand, and a ↗ appears after the name on hover, outside the link so the underline stops at the name.
+- **Short sub-pages open with `InlineContents`** ("Astronomy 8 · Physics 8 · …"): `/links` and `/honors`. `links.yaml` sections take `columns: true` to set short entries two abreast (Cool people); `LinkList` sets the host right in mono where a date would stand, and a ↗ slides in after the name on hover, outside the link so the underline stops at the name.
 - **`/academics`** is one numbered section per semester, each a booktabs
   table (Code, Course, AU, Booklet) captioned with the period and the unit
   total. Booklets are PDFs the owner wrote (the whole course in one document),
@@ -348,7 +349,7 @@ leaders and viewport "page numbers" in Contents, the folio's "p. N of M",
 the footer's "Compiled … rev." stamp and Print button, ¶ marks in the
 margin, the radial theme wipe (now a plain cross-fade), the title ink-in and console report (`ink.ts`),
 dimming of intro paragraphs, of the other collage panels and of the entries
-around the hovered one (`focus-dim.ts`), index titles sliding right on hover,
+around the hovered one (`focus-dim.ts`; the titles' slide stays),
 the fade between a date and its relative form, the nav's
 sliding underline and letter-spacing hovers, and pipes between nav links.
 Dates, years and counts are set in the serif with old-style tabular figures;

@@ -1762,8 +1762,28 @@ table td {
   opacity: 1;
 }
 
+/* Index entries glide a few points right under the pointer, the way an eye
+   moves to the line it has chosen: an entry's title, a question in the FAQ,
+   the first cell of a table row. Nothing fades, and the neighbours stay put. */
+.interactive :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name),
+.interactive .faqlist__question {
+  display: inline-block;
+}
+
+.interactive :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name),
+.interactive .faqlist__question,
+.interactive .table-wrap tbody > tr > :first-child {
+  transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.interactive li:hover :is(.item__title, .entry__title, .worklist__title, .posts__role, .linklist__name),
+.interactive .faqlist__row:hover > .faqlist__question,
+.interactive .table-wrap tbody > tr:hover > :first-child {
+  translate: 0.3rem 0;
+}
+
 /* Contents with dotted leaders and page numbers, as a printed one is set.
-   The leader darkens under the pointer. */
+   The leader darkens and the entry glides under the pointer. */
 .contents li.has-leader {
   display: flex;
   align-items: baseline;
@@ -1784,6 +1804,14 @@ table td {
   font-size: 0.9rem;
   color: var(--ink-mute);
   font-variant-numeric: tabular-nums;
+}
+
+.contents li.has-leader a {
+  transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.contents li.has-leader:hover a {
+  translate: 0.3rem 0;
 }
 
 .contents li.has-leader:hover .contents__leader {
