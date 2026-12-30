@@ -3,6 +3,7 @@ title: Frullol
 description: >-
   Integration bee practice: 7,375 integrals matched to your rating, and 354 past papers to sit against the clock.
 startDate: 2026-12-30
+endDate: 2026-12-30
 image: '../../assets/projects/frullol/image.png'
 site: '../../assets/projects/frullol/site.jpg'
 skills:
