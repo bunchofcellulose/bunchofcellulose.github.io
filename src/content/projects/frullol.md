@@ -1,7 +1,7 @@
 ---
 title: Frullol
 description: >-
-  Integration bee practice: 7,375 integrals matched to your rating, and 354 past papers to sit against the clock.
+  Integration bee practice, with integrals matched to your rating and past papers to sit against the clock.
 startDate: 2026-12-30
 endDate: 2026-12-30
 image: '../../assets/projects/frullol/image.png'
@@ -16,7 +16,7 @@ sourceLink: https://github.com/bunchofcellulose/frullol
 ---
 ## Overview
 
-Frullol is a site for practising for integration bees. It has 7,375 integrals, collected from bees at MIT, Berkeley, Cambridge and elsewhere. 6,767 of them are also in my [integration workbook](/assets/academics/integration-workbook.pdf).
+Frullol is a site for practising for integration bees. Its integrals are collected from bees at MIT, Berkeley, Cambridge and elsewhere, and I keep adding more. Many of them are also in my [integration workbook](/assets/academics/integration-workbook.pdf).
 
 ## Practice
 
@@ -26,7 +26,7 @@ Both you and the integrals have ratings, as in chess. The integrals are in order
 
 ## Mocks
 
-354 past papers can be sat as mocks, with the competition's own time limit where it is known. You can also set a mock by difficulty. When you finish or time runs out, you see the answers and mark yourself.
+Past papers can be sat as mocks, with the competition's own time limit where it is known. You can also set a mock by difficulty. When you finish or time runs out, you see the answers and mark yourself.
 
 ## Everything else
 
