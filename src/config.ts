@@ -41,6 +41,8 @@ export interface SiteConfig {
   };
   /** How many research entries and essays the homepage shows. */
   previewCount: number;
+  /** How many projects the homepage shows. */
+  projectCount: number;
   /** How many albums are laid out in the front-page collage. */
   collageCount: number;
 }
@@ -57,6 +59,7 @@ export const siteConfig: SiteConfig = {
     plates: true,
   },
   previewCount: 3,
+  projectCount: 2,
   collageCount: 4,
 };
 

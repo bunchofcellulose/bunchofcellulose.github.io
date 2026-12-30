@@ -20,7 +20,7 @@ if (!profile) throw new Error("Missing src/content/profile/profile.yaml");
 const research = await getEntry("research", "research");
 const software = await getEntry("software", "software");
 
-const { previewCount, collageCount, sections } = siteConfig;
+const { previewCount, projectCount, collageCount, sections } = siteConfig;
 
 const albums = (await getCollection("albums")).sort(
   (a, b) => a.data.order - b.data.order,
@@ -39,7 +39,7 @@ const postItems = posts.slice(0, previewCount).map((entry) => ({
 // Projects with a live site, each with a render of it beside the entry.
 const projectItems = (await getCollection("projects"))
   .sort(byProjectRecency)
-  .slice(0, previewCount)
+  .slice(0, projectCount)
   .map((entry) => ({
     title: entry.data.title,
     href: `/work/${entry.id}`,

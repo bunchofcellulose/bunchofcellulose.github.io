@@ -595,7 +595,8 @@ image (essays, projects) use that instead; everything else falls back to the car
   rollup, postcss) — build-time only, nothing reaches the browser.
 - No maths renderer (KaTeX/MathJax) is installed. If posts start needing
   equations, that is the one paper convention still missing.
-- `siteConfig.previewCount` (3) caps the homepage index sections;
+- `siteConfig.previewCount` (3) caps the homepage index sections, except
+  Projects, which `projectCount` (2) caps;
   `collageCount` (4) caps the collage.
 - `/work` runs Research → Experience → Projects → Simulations.
 - **Index order lives in `src/lib/order.ts`**, not inline in each page, so the
