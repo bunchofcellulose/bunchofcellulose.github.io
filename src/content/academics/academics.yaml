@@ -105,10 +105,10 @@ sections:
         pages: 350
       - title: Integration Bee workbook
         note: >-
-          1795 integrals with answers, arranged from easiest to hardest, for the
-          UK University Integration Bee.
+          6,767 integrals with answers, arranged from easiest to hardest, with
+          links to the bees and contests they come from where known.
         href: /assets/academics/integration-workbook.pdf
-        pages: 106
+        pages: 371
       - title: Integration Bee cheatsheet
         note: Series expansions and standard results for the Integration Bee.
         href: /assets/academics/integration-cheatsheet.pdf
